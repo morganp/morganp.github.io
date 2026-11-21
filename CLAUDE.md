@@ -170,7 +170,7 @@ ls output/*.png output/*.jpg 2>/dev/null | wc -l
 
 Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WEBAPPS`. Each app is a git submodule under `content/`.
 
-**Serving convention:** Submodule repos with a `public/` subfolder are served via `make copy-webapps`, which rsyncs only `public/` into `output/<name>/`. This keeps `CLAUDE.md`, `HANDOFF.md`, and other repo metadata off the public site. Submodules without `public/` (Wavedrom Editor, Drum Rudiments) are listed in `STATIC_PATHS` and copied by Pelican directly.
+**Serving convention:** Submodule repos with a `public/` subfolder are served via `make copy-webapps`, which rsyncs only `public/` into `output/<name>/`. This keeps `CLAUDE.md`, `HANDOFF.md`, and other repo metadata off the public site. Submodules without `public/` (Wavedrom Editor) are listed in `STATIC_PATHS` and copied by Pelican directly.
 
 | App | Submodule | Source repo | Branch/ref | Served via |
 |-----|-----------|-------------|------------|------------|
@@ -178,7 +178,7 @@ Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WE
 | OpenSCAD GUI | `content/openscad-gui` | `github.com/morganp/OpenSCAD-GUI` | `main` | `copy-webapps` (has `public/`) |
 | Fretdrom Editor | `content/fretdrom-editor` | `github.com/morganp/fretdrom-editor` | `main` | `copy-webapps` (has `public/`) |
 | Wavedrom Editor | `content/wavedrom-editor` | `github.com/morganp/wavedrom-editor` | `dist` (CI-built standalone) | `STATIC_PATHS` |
-| Drum Rudiments | `content/drum_rudiments` | — | static files, no upstream repo yet | `STATIC_PATHS` |
+| Drum Rudiments | `content/drum_rudiments` | `github.com/morganp/drum-rudiments` | `main` | `copy-webapps` (has `public/`) |
 | LPI Network Explorer | `content/amba-lpi-network-explorer` | `github.com/morganp/amba-lpi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | APB Network Explorer | `content/amba-apb-network-explorer` | `github.com/morganp/amba-apb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AXI Network Explorer | `content/amba-axi-network-explorer` | `github.com/morganp/amba-axi-network-explorer` | `main` | `copy-webapps` (single file, see below) |

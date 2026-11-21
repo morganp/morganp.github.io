@@ -59,6 +59,7 @@ copy-webapps:
 	rsync -a --delete "$(BASEDIR)/content/openscad-gui/public/" "$(OUTPUTDIR)/openscad-gui/"
 	rsync -a --delete "$(BASEDIR)/content/fretdrom-editor/public/" "$(OUTPUTDIR)/fretdrom-editor/"
 	rsync -a --delete "$(BASEDIR)/content/stem-academy/public/" "$(OUTPUTDIR)/stem-academy/"
+	rsync -a --delete "$(BASEDIR)/content/drum_rudiments/public/" "$(OUTPUTDIR)/drum_rudiments/"
 
 html:
 	"$(PELICAN)" "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(CONFFILE)" $(PELICANOPTS)
