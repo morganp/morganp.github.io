@@ -14,7 +14,7 @@ covers the diagram source only, never the renderer version.
 | ` ```fretboard ` | `pelican-fretboard` | `341faff7` | `fretdrom` (npm global, linked to a local checkout) | 0.4.0 | `content/images/fretboard/` |
 | ` ```dot ` | `pelican-fsm` | `887f1683` | `dot` (Homebrew graphviz) | 16.1.0 (20260904.0139) | `content/images/fsm/` |
 | ` ```mermaid ` | `pelican-fsm` | `887f1683` | `mmdc` (`@mermaid-js/mermaid-cli`) | 11.12.0 | `content/images/fsm/` |
-| ` ```wavedrom ` | `pelican-wavedrom` | `12f317a3` | `wavedrom-cli` | 3.2.0 | `content/images/wavedrom/` |
+| ` ```wavedrom ` | `pelican-wavedrom` | `4a9d7161` | `wavedrom-cli` | 3.2.0 | `content/images/wavedrom/` |
 
 Supporting versions on this machine: Python 3.15.2, Pelican 4.12.0, Node
 v26.9.0.

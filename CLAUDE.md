@@ -92,7 +92,7 @@ Run `make` with no args to see all targets.
 2. **Content Creation**: When creating new posts, always use Markdown (`.md`) format.
 2. **Metadata**: Ensure all content files contain the necessary Pelican metadata header (Title, Date, Category, Tags, Slug).
 3. **Drafts**: Always create new posts with `Status: draft` in metadata. Never publish on creation unless explicitly asked.
-4. **Links**: Use `|filename|` for internal linking to ensure correct paths.
+4. **Links**: Use `{filename}` for internal links to other posts, for example `[text]({filename}/posts/Other_Post.md)`.
 5. **Images**: Store images in `content/images/` and reference them correctly.
    - Display images must be no wider than 900px and optimised for fast loading.
    - For generated images: produce a full-res version (suffix `-HQ.png`) and a 900px display version (suffix `-900w.png`) using `sips -Z 900 HQ.png --out 900w.png`.
