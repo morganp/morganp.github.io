@@ -15,7 +15,7 @@ This post is for engineers who use Claude Code daily and still approve most comm
 
 Earlier models stopped early and needed reminders, so the advice was to write rules with emphasis: capitals, `IMPORTANT`, `never`. Hallie reports that current models read the codebase well enough that emphatic rules now cause harm. The model makes more tool calls and returns a worse result.
 
-Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not. The `/doctor prompt-audit` command checks `CLAUDE.md` files and skills for outdated or conflicting instructions.
+Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not.
 
 ❌ Two lines from this blog's file fail that rule:
 
@@ -30,6 +30,14 @@ Her rule for the file is short: keep only the facts that Claude cannot see in th
 - `make github` takes 35 to 40 minutes. Run it in the background.
 - The devserver and the deploy both write to `output/`. Stop the devserver first.
 ```
+
+One command runs the same review across the whole configuration. Type it at the Claude Code prompt:
+
+```text
+/doctor prompt-audit
+```
+
+It checks `CLAUDE.md` files and skills for outdated or conflicting instructions. Hallie recommends running it after each model change, to find the rules that the new model no longer needs.
 
 ## Auto mode approves, deny rules guarantee
 
