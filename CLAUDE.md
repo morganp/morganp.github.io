@@ -4,14 +4,6 @@ Pelican static site generator blog, hosted on GitHub Pages at lizard-spock.co.uk
 
 Renderer versions and the diagram cache policy live in `AGENTS.md`.
 
-## Core Structure
-- `content/`: Contains all Markdown/reStructuredText articles and pages.
-- `content/pages/`: Static pages (About, Contact, etc.).
-- `themes/`: Custom Pelican themes.
-- `output/`: Generated HTML (do not manually edit this).
-- `pelicanconf.py`: Local development configuration.
-- `publishconf.py`: Production/Publishing configuration.
-
 ## Commands
 - before python, make commands run `source ./venv/bin/activate`
 - do not use em-dash in posts.
@@ -41,6 +33,11 @@ It carries two blocking gates that have been skipped before:
    Showing means running `open <path>` so it appears on screen. Reading the
    image into your own context is not showing it, describing it is not showing
    it, and neither is quoting a path for the user to open themselves.
+
+Hooks in `.claude/hooks/` back both gates with a permission prompt:
+`gate-new-post.sh` on writing a new file under `content/posts/`, and
+`gate-fullsize-image.sh` on any `generate-image.ts` run that is not
+`--size 512px`. The prompts are a backstop. Stop and ask before reaching them.
 
 House style facts, needed when editing existing posts too:
 
@@ -72,13 +69,13 @@ make clean                  # remove output/
 ```
 Run `make` with no args to see all targets.
 
-> **Deploy time:** `make github` takes **35 to 40 minutes**, not 12. Always run in
-> background and tell the user the real figure before starting. The breakdown as
-> of 2026-08-19, ~453 articles:
-> - Pelican build: ~15 min
-> - `copy-webapps` rsync: ~20 min, almost all of it `stem-academy`, which is 270
->   files and 57 MB of 4-5 MB mascot PNGs read off iCloud Drive
-> - `ghp-import` plus push: a few minutes
+> **Deploy time:** `make github` takes about 1 minute, measured 2026-12-05 at
+> 477 articles with the repository at `~/code/web/`. Tell the user that figure
+> before starting.
+>
+> It took 35 to 40 minutes while the repository sat on iCloud Drive, where every
+> file read was slow. If a deploy runs long again, check whether the repository
+> or a webapp submodule is back on iCloud Drive.
 >
 > **Never leave a devserver running during a deploy.** `make devserver` writes to
 > the same `output/` that `make github` builds into, and `publishconf.py` sets
@@ -179,6 +176,7 @@ Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WE
 | Fretdrom Editor | `content/fretdrom-editor` | `github.com/morganp/fretdrom-editor` | `main` | `copy-webapps` (has `public/`) |
 | Wavedrom Editor | `content/wavedrom-editor` | `github.com/morganp/wavedrom-editor` | `dist` (CI-built standalone) | `STATIC_PATHS` |
 | Drum Rudiments | `content/drum_rudiments` | `github.com/morganp/drum-rudiments` | `main` | `copy-webapps` (has `public/`) |
+| STEM Academy | `content/stem-academy` | `github.com/morganp/lizard-spock-stem-academy` | `main` | `copy-webapps` (has `public/`) |
 | LPI Network Explorer | `content/amba-lpi-network-explorer` | `github.com/morganp/amba-lpi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | APB Network Explorer | `content/amba-apb-network-explorer` | `github.com/morganp/amba-apb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AXI Network Explorer | `content/amba-axi-network-explorer` | `github.com/morganp/amba-axi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
