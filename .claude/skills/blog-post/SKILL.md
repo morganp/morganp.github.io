@@ -225,7 +225,7 @@ for f in *-HQ.png; do sips -Z 900 "$f" --out "${f%-HQ.png}-900w.png"; done
 9. Embed as a linked pair so the full resolution opens on click:
 
 ```markdown
-[![descriptive alt text]({attach}/images/<Cat>/<Article>/NN-name-900w.png)]({attach}/images/<Cat>/<Article>/NN-name-HQ.png)
+[![descriptive alt text]({static}/images/<Cat>/<Article>/NN-name-900w.png)]({static}/images/<Cat>/<Article>/NN-name-HQ.png)
 ```
 
 Alt text describes the content for a reader who cannot see it. Never `![image]`.
@@ -265,7 +265,7 @@ then `make clean`, then `make html`.
 3. Stage only the post folder and its image folder. Never `git add -A`, since the working tree carries unrelated drafts.
 4. Commit with no `Co-Authored-By` trailer and no em dashes.
 5. Push `main`.
-6. Deploy in the background and tell the user it takes about 12 minutes:
+6. Deploy in the background and tell the user the expected time first. `CLAUDE.md` holds the current figure:
 
 ```bash
 make github    # run_in_background: true

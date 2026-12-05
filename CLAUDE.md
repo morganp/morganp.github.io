@@ -26,10 +26,9 @@ Renderer versions and the diagram cache policy live in `AGENTS.md`.
 
 ## Writing a Post
 
-**Invoke the `blog-post` skill** (`.claude/skills/blog-post/`) before writing any
-post or generating any image for this blog. Not "keep it in mind": call it with
-the Skill tool, first, every time. It covers narrative structure, prose passes,
-image generation, build verification and deploy.
+Invoke the `blog-post` skill (`.claude/skills/blog-post/`) with the Skill tool before
+writing any post or generating any image for this blog, because it carries the two
+approval gates and the image pipeline that the steps here depend on.
 
 It carries two blocking gates that have been skipped before:
 
@@ -106,7 +105,7 @@ Run `make` with no args to see all targets.
 
 ## Architecture
 
-- **content/posts/** — Blog posts (~410 markdown files, `.md` and legacy `.markdown`)
+- **content/posts/** — Blog posts (`.md` and legacy `.markdown`)
 - **content/pages/** — Static pages (about.md, CNAME)
 - **content/images/** — Image assets organized by category subfolder
 - **content/pdf/** — pdf assets
@@ -114,20 +113,21 @@ Run `make` with no args to see all targets.
 - **publishconf.py** — Production config (absolute URLs, Atom feeds, DELETE_OUTPUT_DIRECTORY=True)
 - **output/** — Generated site (gitignored, deployed via ghp-import to gh-pages)
 
-Theme is Pelican's built-in "simple" theme with Jinja2 templates. Template pages for tag/index.html and category/index.html are configured in pelicanconf.py.
+Theme is the custom `themes/lizard-spock` theme, set by `THEME` in `pelicanconf.py`. Template pages for tag/index.html and category/index.html are configured in pelicanconf.py.
 
 ## Post Metadata Template
 ```markdown
 Title: [Title]
-Date: 2025-02-19
+Date: YYYY-MM-DD
 Category: [Category]
 Tags: [Tag1, Tag2]
 Slug: [slug-name]
 Author: [Your Name]
 Summary: [Short summary]
-Status: published
+Status: draft
 
 Body goes here.
+```
 
 Categories: Engineering, Home & Garden, Hardware & Homelab, Music, Photography, Programming, Unix & Tools, Outdoor
 
@@ -164,7 +164,7 @@ ls output/*.png output/*.jpg 2>/dev/null | wc -l
 
 ## Deployment Flow
 
-`make github` runs: `pelican content -s publishconf.py` → `ghp-import output -b gh-pages` → `git push origin gh-pages`
+`make github` runs: `pelican content -s publishconf.py` → `make copy-webapps` → `ghp-import` to `gh-pages` → `git push origin gh-pages --force`
 
 ## Web Apps (Tools Dropdown)
 
