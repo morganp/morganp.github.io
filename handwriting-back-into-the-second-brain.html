@@ -89,7 +89,7 @@ a zip archive:</p>
 Each <code>.rm</code> file holds only the ink, and only pages with ink have one, so there
 is no need to compare the page against the original render. The rmscene library
 parses the version 6 format into strokes, and each stroke is a list of points:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">rm_strokes</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">rm_strokes</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">read_blocks</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
@@ -168,7 +168,7 @@ applied, so a misread instruction cannot demote a task.</p>
 maps one to the other. The sheet is a blank page at the brief's size, 509 by
 679 points, with five crosshairs at known positions. <code>calibration_sheet.py</code>
 draws it:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span> <span class="nn">reportlab.pdfgen</span> <span class="kn">import</span> <span class="n">canvas</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">reportlab.pdfgen</span><span class="w"> </span><span class="kn">import</span> <span class="n">canvas</span>
 
 <span class="n">W</span><span class="p">,</span> <span class="n">H</span> <span class="o">=</span> <span class="mi">509</span><span class="p">,</span> <span class="mi">679</span>
 <span class="n">TARGETS</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">&quot;CIRCLE&quot;</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;TRIANGLE&quot;</span><span class="p">,</span> <span class="mi">409</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
@@ -210,7 +210,7 @@ real brief: each tick should sit inside its box.</p>
 <h2>Assigning ink to rows</h2>
 <p>The brief draws each checkbox as a 7 by 7 point stroked rectangle, as described
 in part 2. rmocr finds them in the page's drawing commands, not in the image:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">checkbox_rects</span><span class="p">(</span><span class="n">page</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">checkbox_rects</span><span class="p">(</span><span class="n">page</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;7x7 stroked squares from the content stream, in top-left origin space.&quot;&quot;&quot;</span>
     <span class="n">rx</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rb</span><span class="s2">&quot;(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+re&quot;</span><span class="p">)</span>
     <span class="n">H</span> <span class="o">=</span> <span class="n">page</span><span class="o">.</span><span class="n">rect</span><span class="o">.</span><span class="n">height</span>
@@ -273,7 +273,7 @@ to run on a vault with uncommitted changes, so a writeback commit only ever
 holds writeback edits.</p>
 <p>A ledger in <code>state/applied.json</code> records each applied edit. The key is a hash of
 the document, page, action, operation and content:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">key</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="n">edit</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="n">edit</span><span class="p">):</span>
     <span class="n">a</span> <span class="o">=</span> <span class="n">edit</span><span class="p">[</span><span class="s2">&quot;action&quot;</span><span class="p">]</span>
     <span class="n">raw</span> <span class="o">=</span> <span class="s2">&quot;|&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">doc_id</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">edit</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;page&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)),</span> <span class="n">edit</span><span class="p">[</span><span class="s2">&quot;op&quot;</span><span class="p">],</span>
                     <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;id&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span> <span class="n">_payload</span><span class="p">(</span><span class="n">edit</span><span class="p">)])</span>

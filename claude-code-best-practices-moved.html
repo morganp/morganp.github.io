@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+        <head>
+                        <meta charset="utf-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <meta name="generator" content="Pelican" />
+                        <title>Claude Code best practices have moved</title>
+                        <link rel="stylesheet" href="./theme/css/main.css" />
+                                <link rel="stylesheet" type="text/css" href="/static/custom.css" />
+                                <link href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lizard-Spock Atom Feed" />
+                        <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+                             crossorigin="anonymous"></script>
+    <meta name="description" content="Notes on Lydia Hallie's talk on rethinking Claude Code best practices, applied to the CLAUDE.md, permissions and hooks of this blog's own repository." />
+        </head>
+
+        <body id="index" class="home">
+                <header id="banner" class="body">
+                        <h1><a href="./">Lizard-Spock</a></h1>
+                        <nav><ul>
+                                                <li><a href="./pages/about.html">About</a></li>
+                                                        <li><a href="./category/home-garden.html">Home & Garden</a></li>
+                                                        <li><a href="./category/music.html">Music</a></li>
+                                                        <li><a href="./category/outdoor.html">Outdoor</a></li>
+                                                        <li><a href="./category/photography.html">Photography</a></li>
+                                                        <li><a href="./category/woodwork.html">Woodwork</a></li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tech &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                        <li><a href="./category/engineering.html">Engineering</a></li>
+                                                                        <li><a href="./category/hardware-homelab.html">Hardware & Homelab</a></li>
+                                                                        <li><a href="./category/programming.html">Programming</a></li>
+                                                                        <li><a href="./category/unix-tools.html">Unix & Tools</a></li>
+                                                </ul>
+                                        </li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tools &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                <li><a href="./drum_rudiments/">Drum Rudiments</a></li>
+                                                                <li><a href="./wavedrom-editor/">Wavedrom Editor</a></li>
+                                                                <li><a href="./fretdrom-editor/">Fretdrom Editor</a></li>
+                                                                <li><a href="./amba-explorer/">AMBA Explorer</a></li>
+                                                                <li><a href="./openscad-gui/">OpenSCAD GUI</a></li>
+                                                                <li><a href="./stem-academy/">STEM Academy</a></li>
+                                                </ul>
+                                        </li>
+                        </ul></nav>
+                </header><!-- /#banner -->
+  <section id="content" class="body">
+    <article>
+      <header>
+        <h1 class="entry-title">
+          <a href="./claude-code-best-practices-moved.html" rel="bookmark"
+             title="Permalink to Claude Code best practices have moved">Claude Code best practices have moved</a></h1>
+      </header>
+
+      <div class="entry-content">
+<footer class="post-info">
+        <abbr class="published" title="2026-12-05T00:00:00+00:00">
+                Published: Sat 05 December 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="./author/morganp.html">morganp</a>
+                </address>
+        <p>In <a href="./category/programming.html">Programming</a>.</p>
+<p>tags: <a href="./tag/claude-code.html">claude-code</a> <a href="./tag/ai-agents.html">ai-agents</a> <a href="./tag/permissions.html">permissions</a> <a href="./tag/hooks.html">hooks</a> <a href="./tag/sandbox.html">sandbox</a> </p>        
+</footer><!-- /.post-info -->        <p>The <code>CLAUDE.md</code> file in this blog's repository has a line in bold that begins <code>Never</code>. Another ends <code>first, every time</code>. Each line arrived the day after Claude Code did the wrong thing, and no line has been removed since. The model reading that file has been replaced several times.</p>
+<p>This post is for engineers who use Claude Code daily and still approve most commands by hand. It follows Lydia Hallie's 17-minute talk, <a href="https://www.youtube.com/watch?v=vlfCjWuv4es">Rethinking Claude Code Best Practices</a>. It applies each point to that repository.</p>
+<h2>Instructions written for an older model</h2>
+<p>Earlier models stopped early and needed reminders, so the advice was to write rules with emphasis: capitals, <code>IMPORTANT</code>, <code>never</code>. Hallie reports that current models read the codebase well enough that emphatic rules now cause harm. The model makes more tool calls and returns a worse result.</p>
+<p>Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not. The <code>/doctor prompt-audit</code> command checks <code>CLAUDE.md</code> files and skills for outdated or conflicting instructions.</p>
+<p>❌ Two lines from this blog's file fail that rule:</p>
+<div class="highlight"><pre><span></span><code><span class="k">-</span><span class="w"> </span><span class="sb">`content/`</span>: Contains all Markdown/reStructuredText articles and pages.
+<span class="k">-</span><span class="w"> </span><span class="sb">`output/`</span>: Generated HTML (do not manually edit this).
+</code></pre></div>
+
+<p>✅ Two facts pass it, because no file in the repository records them:</p>
+<div class="highlight"><pre><span></span><code><span class="k">-</span><span class="w"> </span><span class="sb">`make github`</span> takes 35 to 40 minutes. Run it in the background.
+<span class="k">-</span><span class="w"> </span>The devserver and the deploy both write to <span class="sb">`output/`</span>. Stop the devserver first.
+</code></pre></div>
+
+<h2>Auto mode approves, deny rules guarantee</h2>
+<p>Auto mode runs a separate classifier on every action except reading and editing project files. It approves commands that it judges safe, such as running tests, and blocks the rest. The classifier takes its policy from plain English under <code>autoMode.environment</code>: which repositories, buckets and domains to trust. It reads that key from <code>~/.claude/settings.json</code>, not from the project settings.</p>
+<p>Hallie quotes an Anthropic study that compared the classifier with people. People caught about 14% of clearly dangerous commands. Auto mode blocked 89%. That leaves about 1 dangerous command in 10 that still runs.</p>
+<p>A deny rule removes that risk for a specific action. Claude Code checks deny rules before the classifier, and a matching tool call never reaches the classifier.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;permissions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;deny&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Read(./.env)&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Read(**/.env)&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Her test for choosing between a rule and the model is one question: if Claude gets this wrong once, can the result be taken back? Wrong code can be reverted. Discarded uncommitted changes and an API key printed into a transcript cannot.</p>
+<h2>Permissions stop at the tool call</h2>
+<p>A permission decides whether a tool call runs. It does not limit the files and hosts the command reaches once it is running. <code>npm test</code> passes every check, then executes dependency code that nobody reviewed. A compromised dependency can read <code>.env</code> or the SSH keys and send them to a remote server.</p>
+<p>A sandbox moves the limit into the operating system. The <code>/sandbox</code> command enables it. Claude Code merges the <code>Read</code> deny rules into the sandbox, so the rule applies to the command and to every child process it starts. Unapproved hosts are unreachable. Reads stay open across most of the machine by default, so <code>~/.ssh</code> needs its own entry in <code>sandbox.filesystem.denyRead</code>.</p>
+<p><img alt="FSM diagram" src="./images/fsm/fsm_7bdadb3ece358fbfaa4667516d971445.svg"></p>
+<p>The sandbox covers shell commands only. Hooks, MCP (Model Context Protocol) servers and Claude's own file tools still run on the laptop, beside everything stored there.</p>
+<h2>A cloud session leaves the secrets behind</h2>
+<p>A cloud session removes that remaining exposure. The product name is Claude Code on the web, and each session runs on a virtual machine that Anthropic hosts. The Pro, Max, Ultra, Team and Enterprise plans include it. A session counts against the same usage limits as local Claude Code, with no separate charge for the machine.</p>
+<p>Start one at <code>claude.ai/code</code>, or from a terminal after pushing the branch:</p>
+<div class="highlight"><pre><span></span><code>claude<span class="w"> </span>--cloud<span class="w"> </span><span class="s2">&quot;Move the auth module to the new API&quot;</span>
+</code></pre></div>
+
+<p>The machine holds a fresh clone of the GitHub remote, so <code>.env</code> and the SSH keys are absent. Network access starts limited to package registries and GitHub. An API key goes in the environment as a network secret, and a proxy attaches it after the request leaves the machine.</p>
+<p>The cloud machine is disposable, but a pushed commit or a sent message is not. Auto mode and the deny rules still apply there. Commit the deny rules to the repository so that they travel with the clone.</p>
+<h2>Checks that return pass or fail</h2>
+<p>A person who approves every command has already seen every change. A session that runs for hours needs another source of that confidence. Hallie's answer is verification points: a test, a build or a screenshot, each returning pass or fail. Reviewing those points takes less time than reviewing the final diff.</p>
+<p>A prompt can ask for those checks, but a prompt is a request, not a guarantee. A hook is a script that Claude Code runs at a fixed point, such as after each file edit or before the session finishes. One detail decides whether the hook has any effect: exit code 2 sends the error text back to Claude, and exit code 1 lets the action proceed. On <code>PreToolUse</code>, <code>TaskCompleted</code> and <code>Stop</code>, exit code 2 also blocks the action.</p>
+<p>This blog has a rule that exists only as bold text in <code>CLAUDE.md</code>: never deploy while the devserver is running. A wrong deploy breaks every link on the live site, so the rule fails the take-it-back test. As a <code>PreToolUse</code> hook on the Bash tool, the rule becomes a script:</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/bash</span>
+<span class="c1"># Block a deploy while the Pelican devserver is running.</span>
+<span class="nv">command</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">&#39;.tool_input.command&#39;</span><span class="k">)</span>
+
+<span class="k">if</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$command</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>*<span class="s2">&quot;make github&quot;</span>*<span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pgrep<span class="w"> </span>-f<span class="w"> </span><span class="s2">&quot;pelican -lr&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;Devserver is running. Stop it before deploying.&quot;</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">    </span><span class="nb">exit</span><span class="w"> </span><span class="m">2</span>
+<span class="k">fi</span>
+<span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+
+<h2>A coordinator starts the sessions</h2>
+<p>Several cloud sessions can run in parallel, each on its own machine. CI (continuous integration) then becomes the one check that every session shares, because each session ends in a PR (pull request). With Auto-fix turned on for a PR, Claude reads a failed check and pushes a fix before a person looks.</p>
+<p>Hallie's team sets review depth by risk:</p>
+<ul>
+<li>Documentation and copy changes merge when the automated checks pass.</li>
+<li>Ordinary product changes need 1 human reviewer.</li>
+<li>Risky changes need 2 human reviewers.</li>
+</ul>
+<p>Every PR also gets a Code Review pass first: several agents find problems in parallel and a verify step drops the false positives.</p>
+<p>The next step removes the person who starts each session. Projects, in public beta, provides this. A coordinator conversation splits the work, starts a thread for each task and sends back any result that fails its checks. The coordinator needs a model that judges well. The threads need a model that builds well. The project settings hold the two models separately.</p>
+<h2>Where each old habit went</h2>
+<p>No practice from the start of the year has disappeared. Each one has moved from the person at the keyboard to the model, the harness or the environment.</p>
+<table>
+<thead>
+<tr>
+<th>Old habit</th>
+<th>New owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steer the session</td>
+<td>The model</td>
+</tr>
+<tr>
+<td>Approve each command</td>
+<td>Auto mode</td>
+</tr>
+<tr>
+<td>Restrict Claude</td>
+<td>Deny rules, sandbox, cloud session</td>
+</tr>
+<tr>
+<td>Check the output</td>
+<td>Tests, hooks, CI</td>
+</tr>
+<tr>
+<td>Start each session</td>
+<td>A Projects coordinator</td>
+</tr>
+</tbody>
+</table>
+<p>Hallie's closing advice is to hand over one task far larger than usual and run it in the cloud. The point where that session stops and waits for a person is the next job to hand over.</p>
+      </div><!-- /.entry-content -->
+
+    </article>
+  </section>
+                <section id="extras" class="body">
+                                <div class="social">
+                                        <h2>social</h2>
+                                        <ul>
+                                                        <li><a href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a></li>
+
+                                                        <li><a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a></li>
+                                        </ul>
+                                </div><!-- /.social -->
+                </section><!-- /#extras -->
+
+                <footer id="contentinfo" class="body">
+                        <address id="about" class="vcard body">
+                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
+                        </address><!-- /#about -->
+
+                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
+                </footer><!-- /#contentinfo -->
+
+        </body>
+</html>
