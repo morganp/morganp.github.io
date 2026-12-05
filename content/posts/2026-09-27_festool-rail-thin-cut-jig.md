@@ -9,15 +9,15 @@ Slug: festool-rail-thin-cut-jig
 
 Cutting a stack of strips the same width with a guide rail means measuring and marking every one. This clip removes the measuring. It hooks into the T-slot along the back edge of a Festool FS rail, wraps around that edge, and returns under the rail as a thin leg. The end of the leg is a stop: push the edge of the board against it and the rail's cutting edge sits 165mm in.
 
-![Jig, three quarter view]({attach}/images/festool-thincut/view_iso.png)
+![Jig, three quarter view]({static}/images/festool-thincut/view_iso.png)
 
 Looking along the rail, the key sits in the top slot and the C wraps the back edge. The leg under the rail should match the thickness of the board being cut, so it stands on the bench and holds up the back of the rail instead of letting it tip. The model makes the leg 0.3mm thinner than the material so it never lifts the rail. The one I printed has a 6mm leg, for 6.3mm stock.
 
-![End view along the rail, jig in blue]({attach}/images/festool-thincut/view_end.png)
+![End view along the rail, jig in blue]({static}/images/festool-thincut/view_end.png)
 
 The strip width is embossed on the top of the jig. It is generated from the same parameter that places the stop, so change the width and the label follows.
 
-![Cut width embossed on top]({attach}/images/festool-thincut/view_label.png)
+![Cut width embossed on top]({static}/images/festool-thincut/view_label.png)
 
 ## Calibrating it
 

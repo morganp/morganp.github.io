@@ -63,7 +63,7 @@ This creates a draft post in `content/posts/` with filename `YYYY-MM-DD_Title.md
 ### Build & Serve Commands
 
 ```bash
-source venv/bin/activate    # activate Python 3.13 venv first
+source venv/bin/activate    # activate Python 3.15 venv first
 
 make devserver              # build + serve with auto-regenerate at localhost:8000
 make html                   # one-off build

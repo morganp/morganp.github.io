@@ -16,7 +16,7 @@ covers the diagram source only, never the renderer version.
 | ` ```mermaid ` | `pelican-fsm` | `887f1683` | `mmdc` (`@mermaid-js/mermaid-cli`) | 11.12.0 | `content/images/fsm/` |
 | ` ```wavedrom ` | `pelican-wavedrom` | `12f317a3` | `wavedrom-cli` | 3.2.0 | `content/images/wavedrom/` |
 
-Supporting versions on this machine: Python 3.13.15, Pelican 4.12.0, Node
+Supporting versions on this machine: Python 3.15.2, Pelican 4.12.0, Node
 v26.9.0.
 
 Install the renderers with:
