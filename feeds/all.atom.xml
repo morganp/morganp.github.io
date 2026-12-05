@@ -3,7 +3,7 @@
 &lt;p&gt;This post is for engineers who use Claude Code daily and still approve most commands by hand. It follows Lydia Hallie's 17-minute talk, &lt;a href="https://www.youtube.com/watch?v=vlfCjWuv4es"&gt;Rethinking Claude Code Best Practices&lt;/a&gt;. It applies each point to that repository.&lt;/p&gt;
 &lt;h2&gt;Instructions written for an older model&lt;/h2&gt;
 &lt;p&gt;Earlier models stopped early and needed reminders, so the advice was to write rules with emphasis: capitals, &lt;code&gt;IMPORTANT&lt;/code&gt;, &lt;code&gt;never&lt;/code&gt;. Hallie reports that current models read the codebase well enough that emphatic rules now cause harm. The model makes more tool calls and returns a worse result.&lt;/p&gt;
-&lt;p&gt;Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not. The &lt;code&gt;/doctor prompt-audit&lt;/code&gt; command checks &lt;code&gt;CLAUDE.md&lt;/code&gt; files and skills for outdated or conflicting instructions.&lt;/p&gt;
+&lt;p&gt;Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not.&lt;/p&gt;
 &lt;p&gt;❌ Two lines from this blog's file fail that rule:&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="k"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="sb"&gt;`content/`&lt;/span&gt;: Contains all Markdown/reStructuredText articles and pages.
 &lt;span class="k"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="sb"&gt;`output/`&lt;/span&gt;: Generated HTML (do not manually edit this).
@@ -14,6 +14,11 @@
 &lt;span class="k"&gt;-&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;The devserver and the deploy both write to &lt;span class="sb"&gt;`output/`&lt;/span&gt;. Stop the devserver first.
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 
+&lt;p&gt;One command runs the same review across the whole configuration. Type it at the Claude Code prompt:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;/doctor prompt-audit
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;It checks &lt;code&gt;CLAUDE.md&lt;/code&gt; files and skills for outdated or conflicting instructions. Hallie recommends running it after each model change, to find the rules that the new model no longer needs.&lt;/p&gt;
 &lt;h2&gt;Auto mode approves, deny rules guarantee&lt;/h2&gt;
 &lt;p&gt;Auto mode runs a separate classifier on every action except reading and editing project files. It approves commands that it judges safe, such as running tests, and blocks the rest. The classifier takes its policy from plain English under &lt;code&gt;autoMode.environment&lt;/code&gt;: which repositories, buckets and domains to trust. It reads that key from &lt;code&gt;~/.claude/settings.json&lt;/code&gt;, not from the project settings.&lt;/p&gt;
 &lt;p&gt;Hallie quotes an Anthropic study that compared the classifier with people. People caught about 14% of clearly dangerous commands. Auto mode blocked 89%. That leaves about 1 dangerous command in 10 that still runs.&lt;/p&gt;

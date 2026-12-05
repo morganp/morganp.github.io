@@ -7,6 +7,7 @@
                         <title>Claude Code best practices have moved</title>
                         <link rel="stylesheet" href="./theme/css/main.css" />
                                 <link rel="stylesheet" type="text/css" href="/static/custom.css" />
+                                <link href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lizard-Spock Atom Feed" />
                         <meta name="google-adsense-account" content="ca-pub-3722123143991195">
                         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
                              crossorigin="anonymous"></script>
@@ -68,7 +69,7 @@
 <p>This post is for engineers who use Claude Code daily and still approve most commands by hand. It follows Lydia Hallie's 17-minute talk, <a href="https://www.youtube.com/watch?v=vlfCjWuv4es">Rethinking Claude Code Best Practices</a>. It applies each point to that repository.</p>
 <h2>Instructions written for an older model</h2>
 <p>Earlier models stopped early and needed reminders, so the advice was to write rules with emphasis: capitals, <code>IMPORTANT</code>, <code>never</code>. Hallie reports that current models read the codebase well enough that emphatic rules now cause harm. The model makes more tool calls and returns a worse result.</p>
-<p>Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not. The <code>/doctor prompt-audit</code> command checks <code>CLAUDE.md</code> files and skills for outdated or conflicting instructions.</p>
+<p>Her rule for the file is short: keep only the facts that Claude cannot see in the code. A legacy service that no source file references belongs there. The technology stack and the folder layout do not.</p>
 <p>❌ Two lines from this blog's file fail that rule:</p>
 <div class="highlight"><pre><span></span><code><span class="k">-</span><span class="w"> </span><span class="sb">`content/`</span>: Contains all Markdown/reStructuredText articles and pages.
 <span class="k">-</span><span class="w"> </span><span class="sb">`output/`</span>: Generated HTML (do not manually edit this).
@@ -79,6 +80,11 @@
 <span class="k">-</span><span class="w"> </span>The devserver and the deploy both write to <span class="sb">`output/`</span>. Stop the devserver first.
 </code></pre></div>
 
+<p>One command runs the same review across the whole configuration. Type it at the Claude Code prompt:</p>
+<div class="highlight"><pre><span></span><code>/doctor prompt-audit
+</code></pre></div>
+
+<p>It checks <code>CLAUDE.md</code> files and skills for outdated or conflicting instructions. Hallie recommends running it after each model change, to find the rules that the new model no longer needs.</p>
 <h2>Auto mode approves, deny rules guarantee</h2>
 <p>Auto mode runs a separate classifier on every action except reading and editing project files. It approves commands that it judges safe, such as running tests, and blocks the rest. The classifier takes its policy from plain English under <code>autoMode.environment</code>: which repositories, buckets and domains to trust. It reads that key from <code>~/.claude/settings.json</code>, not from the project settings.</p>
 <p>Hallie quotes an Anthropic study that compared the classifier with people. People caught about 14% of clearly dangerous commands. Auto mode blocked 89%. That leaves about 1 dangerous command in 10 that still runs.</p>
@@ -170,6 +176,7 @@
                                 <div class="social">
                                         <h2>social</h2>
                                         <ul>
+                                                        <li><a href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a></li>
 
                                                         <li><a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a></li>
                                         </ul>
