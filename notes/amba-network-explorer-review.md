@@ -75,7 +75,7 @@ Verified against Arm IHI 0022E (ID033013) full text, fetched from documentation-
 
 ## ATB
 
-Checked against IHI 0032C, 0032A and the CoreSight TRM.
+Checked against IHI 0032C, 0032A and the CoreSight TRM. **Status: confirmed errors 1 to 4 fixed (2026-12-06)**, plus the ID allocation, ATCLKEN, async bridge and ENS wording. Still open: register names and EnS reset value, IDFILTER polarity, ATWAKEUP direction, no handshake-rule break-it messages.
 
 ATB explorer review (read-only, nothing changed). Checked against Arm IHI 0032C (Issue C, text extracted from Arm's PDF), IHI 0032A for the v1.0 ID rule, and the CoreSight SoC-400 TRM (100536_0302_09) for funnel, replicator and bridges. File: /private/tmp/claude-501/s/856588824142/scratchpad/review/atb/template.html
 
