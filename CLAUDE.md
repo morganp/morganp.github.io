@@ -183,6 +183,7 @@ Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WE
 | ATB Network Explorer | `content/amba-atb-network-explorer` | `github.com/morganp/amba-atb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AHB Network Explorer | `content/amba-ahb-network-explorer` | `github.com/morganp/amba-ahb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AXI-Stream Network Explorer | `content/amba-axi-stream-network-explorer` | `github.com/morganp/amba-axi-stream-network-explorer` | `main` | `copy-webapps` (single file, renamed on copy, see below) |
+| CHI Network Explorer | `content/amba-chi-network-explorer` | `github.com/morganp/amba-chi-network-explorer` | `main` | `copy-webapps` (single file, renamed on copy, see below) |
 
 **Single-page externals folded into AMBA Explorer.** `amba-lpi-network-explorer`,
 `amba-apb-network-explorer`, `amba-axi-network-explorer`, `amba-atb-network-explorer` and
@@ -198,6 +199,7 @@ content/amba-axi-network-explorer/public/AXI-Network-Explorer.html
 content/amba-atb-network-explorer/public/ATB-Network-Explorer.html
 content/amba-ahb-network-explorer/public/AHB-Network-Explorer.html
 content/amba-axi-stream-network-explorer/public/ProtocolExplorer.html   -> AXI-Stream-Network-Explorer.html
+content/amba-chi-network-explorer/public/ProtocolExplorer.html   -> CHI-Network-Explorer.html
 ```
 
 Repos built by Claude artifacts keep the artifact's file name, `public/ProtocolExplorer.html`.
@@ -216,7 +218,7 @@ A bump that renames a source file fails loudly, since rsync errors on a missing
 source path. Check after any bump of these submodules:
 
 ```bash
-ls content/amba-{lpi,apb,axi,atb,ahb,axi-stream}-network-explorer/public/
+ls content/amba-{lpi,apb,axi,atb,ahb,axi-stream,chi}-network-explorer/public/
 ```
 
 ### Updating a webapp submodule
