@@ -110,7 +110,7 @@ Signal names, ID ranges, the handshake, ATBYTES sizing, flush timing and SYNCREQ
 
 ## APB
 
-Checked against IHI 0024E.
+Checked against IHI 0024E. **Status: confirmed errors fixed (2026-12-06)** except the unverified CMSDK, NIC-400 and SP805 claims.
 
 Checked against Arm IHI 0024E (PDF fetched from documentation-service.arm.com and text-extracted). Line numbers refer to `/private/tmp/claude-501/s/856588824142/scratchpad/review/apb/template.html`. Nothing was edited.
 
@@ -178,7 +178,7 @@ Extracted spec text: /private/tmp/claude-501/s/856588824142/scratchpad/axis-spec
 
 ## CHI
 
-Checked against the CMN-700 TRM. The CHI spec (IHI 0050) was not retrieved, so this review is medium confidence.
+Checked against the CMN-700 TRM. The CHI spec (IHI 0050) was not retrieved, so this review is medium confidence. **Status: confirmed errors fixed (2026-12-06)**: snoop flits have no TgtID, RN-D snoops, TXREQLCRDV, DAT flit counts, XP ports, DN, default target note, SnpRespData direction, em dashes. Still open: snoop filter dirtiness simplification, missing break-it cases.
 
 Checked against CMN-700 TRM r3p2 (102308_0302_07, text extracted locally) and CHI from memory plus an Arm community answer; the IHI 0050 PDF itself was not retrieved, so CHI section numbers are not given. Nothing was edited.
 
@@ -212,6 +212,8 @@ Checked against CMN-700 TRM r3p2 (102308_0302_07, text extracted locally) and CH
 
 ## AHB
 
+ **Status: confirmed errors fixed (2026-12-06)** except HRESP blank outside a data phase, mux HREADY naming and the unverifiable hang and withdraw claims.
+
 Spec: Arm IHI 0033C (2021, AHB-Lite and AHB5), fetched. Line numbers refer to the unpacked template.
 
 **Confirmed errors**
@@ -237,6 +239,8 @@ Spec: Arm IHI 0033C (2021, AHB-Lite and AHB5), fetched. Line numbers refer to th
 Signal names and directions, HTRANS and HBURST encodings, address and data pipelining, ERROR timing (two cycles), WRAP4 sequence, default subordinate behaviour, mux select retiming. No invented signals. No "break it" messages. Manager and Subordinate wording throughout, with the older-terms note at L105.
 
 ## AXI
+
+ **Status: confirmed errors fixed (2026-12-06)**; omissions (4KB boundary, exclusives, VALID independence) and NIC-400 claims still open.
 
 Spec: Arm IHI 0022 Issue H.c (cross-checked against Issue L), fetched. Line numbers refer to the unpacked template.
 
