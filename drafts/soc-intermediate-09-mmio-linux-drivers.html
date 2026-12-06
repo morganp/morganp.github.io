@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+        <head>
+                        <meta charset="utf-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <meta name="generator" content="Pelican" />
+                        <title>SoC Intermediate 09: Memory-mapped I/O and Linux drivers</title>
+                        <link rel="stylesheet" href="../theme/css/main.css" />
+                                <link rel="stylesheet" type="text/css" href="/static/custom.css" />
+                        <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+                             crossorigin="anonymous"></script>
+    <meta name="description" content="Why a device register is not memory, how the compiler, the CPU and the interconnect each treat it as memory unless told otherwise, and how a Linux..." />
+        </head>
+
+        <body id="index" class="home">
+                <header id="banner" class="body">
+                        <h1><a href="../">Lizard-Spock</a></h1>
+                        <nav><ul>
+                                                <li><a href="../pages/about.html">About</a></li>
+                                                        <li><a href="../category/home-garden.html">Home & Garden</a></li>
+                                                        <li><a href="../category/music.html">Music</a></li>
+                                                        <li><a href="../category/outdoor.html">Outdoor</a></li>
+                                                        <li><a href="../category/photography.html">Photography</a></li>
+                                                        <li><a href="../category/woodwork.html">Woodwork</a></li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tech &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                        <li><a href="../category/engineering.html">Engineering</a></li>
+                                                                        <li><a href="../category/hardware-homelab.html">Hardware & Homelab</a></li>
+                                                                        <li><a href="../category/programming.html">Programming</a></li>
+                                                                        <li><a href="../category/unix-tools.html">Unix & Tools</a></li>
+                                                </ul>
+                                        </li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tools &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                <li><a href="../drum_rudiments/">Drum Rudiments</a></li>
+                                                                <li><a href="../wavedrom-editor/">Wavedrom Editor</a></li>
+                                                                <li><a href="../fretdrom-editor/">Fretdrom Editor</a></li>
+                                                                <li><a href="../amba-explorer/">AMBA Explorer</a></li>
+                                                                <li><a href="../openscad-gui/">OpenSCAD GUI</a></li>
+                                                                <li><a href="../stem-academy/">STEM Academy</a></li>
+                                                </ul>
+                                        </li>
+                        </ul></nav>
+                </header><!-- /#banner -->
+  <section id="content" class="body">
+    <article>
+      <header>
+        <h1 class="entry-title">
+          <a href="../drafts/soc-intermediate-09-mmio-linux-drivers.html" rel="bookmark"
+             title="Permalink to SoC Intermediate 09: Memory-mapped I/O and Linux drivers">SoC Intermediate 09: Memory-mapped I/O and Linux drivers</a></h1>
+      </header>
+
+      <div class="entry-content">
+<footer class="post-info">
+        <abbr class="published" title="2026-11-28T00:00:00+00:00">
+                Published: Sat 28 November 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="../author/morganp.html">morganp</a>
+                </address>
+        <p>In <a href="../category/engineering.html">Engineering</a>.</p>
+<p>tags: <a href="../tag/soc.html">SoC</a> <a href="../tag/hardware.html">Hardware</a> <a href="../tag/linux.html">Linux</a> <a href="../tag/device-drivers.html">Device Drivers</a> <a href="../tag/mmio.html">MMIO</a> <a href="../tag/arm.html">Arm</a> <a href="../tag/axi.html">AXI</a> </p>        
+</footer><!-- /.post-info -->        <p><a href="../images/SoC/ArticleI09/00-register-write-hero-HQ.png"><img alt="A programmer at a desk sends one register write along a bus, through gates labelled compiler, CPU and interconnect, to a device register panel" src="../images/SoC/ArticleI09/00-register-write-hero-900w.png"></a></p>
+<p><em>Series: Intermediate SoC Design | Article 9 of 10</em></p>
+<hr>
+<h2>The poll loop that never exits</h2>
+<p>The UART (universal asynchronous receiver-transmitter) driver works in a debug build. It prints its boot banner, character by character. Rebuilt at <code>-O2</code>, it prints nothing and the core spins at full load.</p>
+<p>A logic analyser on the bus shows one read of the status register, then silence. The loop in the source reads the register on every pass. The bus says it read it once.</p>
+<p>This article explains how a CPU (central processing unit) talks to a device through MMIO (memory-mapped input/output), and why each layer between the C code and the device must be told the address is not memory. It ends with a minimal Linux platform driver. It targets RTL (register transfer level) engineers who hand register maps to software teams, and driver writers who receive them.</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#define UART_DR  ((uint32_t *)0x09000000)</span>
+<span class="cp">#define UART_FR  ((uint32_t *)0x09000018)</span>
+<span class="cp">#define FR_TXFF  (1u &lt;&lt; 5)              </span><span class="cm">/* transmit FIFO full */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">uart_putc</span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="n">c</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">UART_FR</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">FR_TXFF</span><span class="p">)</span>
+<span class="w">        </span><span class="p">;</span>
+<span class="w">    </span><span class="o">*</span><span class="n">UART_DR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Clang at <code>-O2</code> for AArch64 compiles that loop to this:</p>
+<div class="highlight"><pre><span></span><code>uart_putc:
+    mov   w8, #24
+    movk  w8, #2304, lsl #16
+    ldrb  w8, [x8]
+    tbnz  w8, #5, .LBB0_2
+    ...
+.LBB0_2:
+    b     .LBB0_2
+</code></pre></div>
+
+<p>AArch64 is the 64-bit Arm instruction set:</p>
+<ul>
+<li><strong>Registers have two names.</strong> <code>x8</code> names all 64 bits of register 8, and <code>w8</code> names its low 32 bits.</li>
+<li><strong>Every instruction is exactly 32 bits long.</strong> The opcode and register fields use half of those bits, so a <code>mov</code> instruction can carry a constant of at most 16 bits. The listing prints constants in decimal.</li>
+<li><strong>Large constants take one instruction per non-zero 16-bit half.</strong> <code>0x0900_0018</code> has two non-zero halves and takes two instructions. <code>0x0900_0000</code> has one and takes one.</li>
+<li><strong>Names starting <code>.L</code> are labels.</strong> The compiler marks a position in the code, such as <code>.LBB0_2</code>, so a branch instruction can jump to it.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>mov   w8, #24
+</code></pre></div>
+
+<p>Sets the 32-bit register <code>w8</code> to 24 (integer), which is <code>0x18</code> (hexadecimal), and clears its upper 16 bits. <code>w8</code> now holds <code>0x0000_0018</code>, the low half of the <code>UART_FR</code> address.</p>
+<div class="highlight"><pre><span></span><code>movk  w8, #2304, lsl #16
+</code></pre></div>
+
+<p>Moves 2304, which is <code>0x0900</code>, into bits 31 to 16 and keeps bits 15 to 0 unchanged. The <code>k</code> stands for keep. <code>w8</code> now holds the full address <code>0x0900_0018</code>, as defined by <code>UART_FR ((uint32_t *)0x09000018)</code> in the C example above.</p>
+<div class="highlight"><pre><span></span><code>ldrb  w8, [x8]
+</code></pre></div>
+
+<p>Reads one byte from the address in <code>x8</code>, the register just built through its 32-bit name <code>w8</code>. This is the only read of the flag register the function makes.</p>
+<div class="highlight"><pre><span></span><code>tbnz  w8, #5, .LBB0_2
+</code></pre></div>
+
+<p>Tests bit 5, the transmit FIFO (first in, first out) full flag, and jumps to <code>.LBB0_2</code> if it is set.</p>
+<div class="highlight"><pre><span></span><code>...
+</code></pre></div>
+
+<p>Stands for the path that writes the character to <code>UART_DR</code> and returns, taken when bit 5 is clear.</p>
+<div class="highlight"><pre><span></span><code>.LBB0_2:
+    b     .LBB0_2
+</code></pre></div>
+
+<p>Branches to its own address, so the core spins there and never reads the flag again.</p>
+<p>The compiler treats <code>*UART_FR</code> as ordinary memory. Nothing in the loop writes memory, so it reads the flag once and decides the loop runs zero times or forever. It also narrowed the 32-bit read to a single byte, which some peripherals reject with a bus error.</p>
+<hr>
+<h2>An address that is not memory</h2>
+<p>Every load and store from the CPU leaves as a bus transaction with an address. The interconnect decodes the address and routes the transaction to one subordinate. Older documents call the roles master and slave; the AXI signal names are unchanged. A DRAM (dynamic random-access memory) controller owns one range. Each peripheral owns a small window, often 4 KB.</p>
+<p><img alt="FSM diagram" src="../images/fsm/fsm_e72074e4ef164725e89d611886a46ef4.svg"></p>
+<p>Memory stores a value and returns it unchanged. A register in a peripheral connects to a state machine, so an access can change the device:</p>
+<ul>
+<li><strong>Volatile status.</strong> The hardware updates the value between reads, as the UART flag does.</li>
+<li><strong>Read side effects.</strong> Reading a receive data register pops a byte from the FIFO. Some status registers clear on read.</li>
+<li><strong>Write side effects.</strong> A write-1-to-clear (W1C) register clears only the bits written as 1. A doorbell register starts a transfer on any write.</li>
+</ul>
+<p>Two reads of the same address can return two different values, and the second read can destroy data the first one left behind. Any layer that removes, repeats, merges or reorders an access changes the program.</p>
+<hr>
+<h2>Three layers that assume memory</h2>
+<p>Three layers stand between the C statement and the device. Each one optimises for memory by default.</p>
+<ol>
+<li><strong>The compiler</strong> keeps a value in a register, deletes a repeated read, merges adjacent writes and narrows wide accesses. A <code>volatile</code> qualifier forbids all four: every access in the source becomes exactly one access of the declared width.</li>
+<li><strong>The CPU</strong> caches, speculates, merges and reorders loads and stores. The MMU (memory management unit) page tables carry a memory type for each page, and a Device memory type turns these optimisations off.</li>
+<li><strong>The interconnect</strong> may buffer a write and acknowledge it before the write reaches the device.</li>
+</ol>
+<p><code>volatile</code> fixes only the first layer. The compiler emits one store per source write, then the CPU and the interconnect decide when that store arrives. A pointer to a device register is a message channel to a state machine, and every layer treats it as memory unless the code and the page tables say otherwise.</p>
+<h3>Device memory attributes</h3>
+<p>Armv8-A defines Normal memory and four Device memory types. Every Device type forbids caching and speculative reads. The letters name three more permissions, and <code>n</code> removes each one:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Gathering (G)</th>
+<th>Reordering (R)</th>
+<th>Early write acknowledgement (E)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td>allowed</td>
+<td>allowed</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td>Device-GRE</td>
+<td>allowed</td>
+<td>allowed</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td>Device-nGRE</td>
+<td>forbidden</td>
+<td>allowed</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td>Device-nGnRE</td>
+<td>forbidden</td>
+<td>forbidden</td>
+<td>allowed</td>
+</tr>
+<tr>
+<td>Device-nGnRnE</td>
+<td>forbidden</td>
+<td>forbidden</td>
+<td>forbidden</td>
+</tr>
+</tbody>
+</table>
+<p>Gathering merges several accesses into one bus transaction. Reordering lets accesses to the same peripheral arrive out of program order. Linux on arm64 maps device registers as Device-nGnRE, so accesses to one device stay separate and in order.</p>
+<p>The E permits a posted write. The CPU issues the write with the AXI bufferable bit set, <code>AWCACHE[0]</code> equal to 1, and a buffer in the interconnect may return the write response on the B channel at once. The store retires while the data is still travelling.</p>
+<p><img alt="WaveDrom timing diagram" src="../images/wavedrom/wavedrom_8cc2d070d8a92b75408cb17f71254b18.svg"></p>
+<p>For those six cycles, the CPU believes the device has changed state and the device has not.</p>
+<hr>
+<h2>Writing a platform driver</h2>
+<p>A Linux platform driver serves devices that the bus cannot discover, which covers most SoC peripherals. The DT (device tree) describes each device, and the kernel matches it to a driver by its <code>compatible</code> string. The example targets an imaginary timer with four registers:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Register</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x00</code></td>
+<td><code>CTRL</code></td>
+<td>bit 0 enable, bit 1 interrupt enable</td>
+</tr>
+<tr>
+<td><code>0x04</code></td>
+<td><code>LOAD</code></td>
+<td>reload value, in clock cycles</td>
+</tr>
+<tr>
+<td><code>0x08</code></td>
+<td><code>COUNT</code></td>
+<td>current count, read-only</td>
+</tr>
+<tr>
+<td><code>0x0C</code></td>
+<td><code>STATUS</code></td>
+<td>bit 0 expired, W1C</td>
+</tr>
+</tbody>
+</table>
+<p>The DT node gives the register window, the interrupt and the clock:</p>
+<div class="highlight"><pre><span></span><code><span class="nf">timer</span><span class="o">@</span><span class="mi">40010000</span><span class="cm"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kr">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;lizard,demo-timer&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="kr">reg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x40010000</span><span class="w"> </span><span class="mh">0x0</span><span class="w"> </span><span class="mh">0x1000</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">interrupts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;</span><span class="na">GIC_SPI</span><span class="w"> </span><span class="mi">42</span><span class="w"> </span><span class="na">IRQ_TYPE_LEVEL_HIGH</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">clocks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&lt;&amp;</span><span class="na">apb_clk</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p>The driver maps the window, quietens the device, then claims the interrupt:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// SPDX-License-Identifier: GPL-2.0</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/bits.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/clk.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/interrupt.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/io.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/mod_devicetable.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/module.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/platform_device.h&gt;</span>
+
+<span class="cp">#define DT_CTRL         0x00</span>
+<span class="cp">#define DT_LOAD         0x04</span>
+<span class="cp">#define DT_COUNT        0x08</span>
+<span class="cp">#define DT_STATUS       0x0c</span>
+
+<span class="cp">#define CTRL_EN         BIT(0)</span>
+<span class="cp">#define CTRL_IRQ_EN     BIT(1)</span>
+<span class="cp">#define STATUS_EXPIRED  BIT(0)</span>
+
+<span class="k">struct</span><span class="w"> </span><span class="nc">demo_timer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">__iomem</span><span class="w"> </span><span class="o">*</span><span class="n">base</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">expiries</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">irqreturn_t</span><span class="w"> </span><span class="nf">demo_timer_irq</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">irq</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">demo_timer</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">readl</span><span class="p">(</span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_STATUS</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">STATUS_EXPIRED</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">IRQ_NONE</span><span class="p">;</span><span class="w">                        </span><span class="cm">/* another device on the line */</span>
+
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="n">STATUS_EXPIRED</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_STATUS</span><span class="p">);</span><span class="w"> </span><span class="cm">/* W1C */</span>
+<span class="w">    </span><span class="n">readl</span><span class="p">(</span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_STATUS</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* flush the posted write */</span>
+<span class="w">    </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">expiries</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">IRQ_HANDLED</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">demo_timer_stop</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">demo_timer</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_CTRL</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">demo_timer_probe</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">platform_device</span><span class="w"> </span><span class="o">*</span><span class="n">pdev</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">device</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">pdev</span><span class="o">-&gt;</span><span class="n">dev</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">demo_timer</span><span class="w"> </span><span class="o">*</span><span class="n">t</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">clk</span><span class="w"> </span><span class="o">*</span><span class="n">clk</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">irq</span><span class="p">,</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_kzalloc</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">t</span><span class="p">),</span><span class="w"> </span><span class="n">GFP_KERNEL</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">t</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">ENOMEM</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_platform_ioremap_resource</span><span class="p">(</span><span class="n">pdev</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">PTR_ERR</span><span class="p">(</span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">clk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_clk_get_enabled</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">IS_ERR</span><span class="p">(</span><span class="n">clk</span><span class="p">))</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">PTR_ERR</span><span class="p">(</span><span class="n">clk</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">irq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">platform_get_irq</span><span class="p">(</span><span class="n">pdev</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">irq</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">irq</span><span class="p">;</span>
+
+<span class="w">    </span><span class="cm">/* A bootloader may have left the timer running. */</span>
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_CTRL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="n">STATUS_EXPIRED</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_STATUS</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_request_irq</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="n">irq</span><span class="p">,</span><span class="w"> </span><span class="n">demo_timer_irq</span><span class="p">,</span><span class="w"> </span><span class="n">IRQF_SHARED</span><span class="p">,</span>
+<span class="w">                           </span><span class="n">dev_name</span><span class="p">(</span><span class="n">dev</span><span class="p">),</span><span class="w"> </span><span class="n">t</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">devm_add_action_or_reset</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span><span class="w"> </span><span class="n">demo_timer_stop</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ret</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="n">clk_get_rate</span><span class="p">(</span><span class="n">clk</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_LOAD</span><span class="p">);</span><span class="w">  </span><span class="cm">/* 10 ms */</span>
+<span class="w">    </span><span class="n">writel</span><span class="p">(</span><span class="n">CTRL_EN</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">CTRL_IRQ_EN</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="o">-&gt;</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">DT_CTRL</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">of_device_id</span><span class="w"> </span><span class="n">demo_timer_of_match</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="p">.</span><span class="n">compatible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;lizard,demo-timer&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="p">};</span>
+<span class="n">MODULE_DEVICE_TABLE</span><span class="p">(</span><span class="n">of</span><span class="p">,</span><span class="w"> </span><span class="n">demo_timer_of_match</span><span class="p">);</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">platform_driver</span><span class="w"> </span><span class="n">demo_timer_driver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">.</span><span class="n">probe</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">demo_timer_probe</span><span class="p">,</span>
+<span class="w">    </span><span class="p">.</span><span class="n">driver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">.</span><span class="n">name</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;demo-timer&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="p">.</span><span class="n">of_match_table</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">demo_timer_of_match</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="p">};</span>
+<span class="n">module_platform_driver</span><span class="p">(</span><span class="n">demo_timer_driver</span><span class="p">);</span>
+
+<span class="n">MODULE_DESCRIPTION</span><span class="p">(</span><span class="s">&quot;Demo memory-mapped timer&quot;</span><span class="p">);</span>
+<span class="n">MODULE_LICENSE</span><span class="p">(</span><span class="s">&quot;GPL&quot;</span><span class="p">);</span>
+</code></pre></div>
+
+<p><code>devm_platform_ioremap_resource()</code> reads the <code>reg</code> property, reserves the range and maps it with Device-nGnRE attributes. The returned pointer carries the <code>__iomem</code> annotation, so the static checker <code>sparse</code> flags any plain dereference. The driver reaches the registers only through <code>readl()</code> and <code>writel()</code>, which perform one 32-bit volatile access each.</p>
+<p>The <code>devm_</code> calls release their resources in reverse order on unbind. <code>demo_timer_stop()</code> registers last, so it runs first: the timer stops before the kernel frees the interrupt and unmaps the window.</p>
+<hr>
+<h2>Ordering with DMA and interrupts</h2>
+<p>Device-nGnRE keeps accesses to one device in order. It says nothing about the order between a device access and an access to Normal memory. A DMA (direct memory access) engine from <a href="../soc-intermediate-07-dma-controller-architecture.html">article I-07</a> depends on exactly that order.</p>
+<h3>The doorbell write</h3>
+<p>A driver writes a descriptor into DRAM, then writes the descriptor address to a doorbell register. The descriptor write goes to Normal memory, and the doorbell write goes to Device memory. Without a barrier, the doorbell can overtake the descriptor, and the engine fetches stale bytes.</p>
+<p><img alt="FSM diagram" src="../images/fsm/fsm_bde088ce5f516fbe11e96149ea91200d.svg"></p>
+<p>On arm64, <code>writel()</code> issues a <code>dmb oshst</code> barrier before the store, so earlier writes to memory become visible to devices first. <code>readl()</code> issues a barrier after the load, so later memory reads cannot run ahead of the status read.</p>
+<p><code>writel_relaxed()</code> and <code>readl_relaxed()</code> drop those barriers. Accesses to the same device still stay in order, because the Device-nGnRE type guarantees that. The relaxed forms suit a run of configuration writes that touch no DMA buffer. Use <code>writel()</code> for any access that publishes memory to the device or reports memory back to the CPU.</p>
+<h3>Flushing a posted write</h3>
+<p>The handler in the timer driver clears <code>STATUS</code> with a W1C write. With early write acknowledgement, that write can still sit in an interconnect buffer when the handler returns. The CPU then writes the EOI (end of interrupt) to the GIC (generic interrupt controller), the level-sensitive line is still high, and the interrupt fires again. <a href="../soc-intermediate-08-interrupt-controllers.html">Article I-08</a> traced the same spurious interrupt from the controller side.</p>
+<p>The read-back after the clear fixes it. The read goes to the same device, so it cannot overtake the write. Its data returns only after the device has seen the write. A barrier instruction cannot replace the read, because the barrier orders the CPU's accesses and the buffer sits beyond the CPU.</p>
+<hr>
+<h2>A checklist for register access</h2>
+<ol>
+<li>Access registers through <code>readl()</code> and <code>writel()</code>, never through a plain pointer.</li>
+<li>Keep the <code>__iomem</code> annotation and run <code>sparse</code> with <code>make C=1</code>.</li>
+<li>Map each window with <code>devm_platform_ioremap_resource()</code>, which picks the Device memory type.</li>
+<li>Use the access width the register map states. A 32-bit register gets a 32-bit access.</li>
+<li>Use the non-relaxed accessors whenever a DMA buffer is involved.</li>
+<li>Read back a W1C clear before returning from a handler.</li>
+<li>Quieten the device before requesting its interrupt.</li>
+<li>Return <code>IRQ_NONE</code> when the status register shows no event, so shared lines work.</li>
+</ol>
+<p>For any register write that must take effect before the next step, find the read that proves the device has received it.</p>
+<hr>
+<p><em>Previous: <a href="../soc-intermediate-08-interrupt-controllers.html">Article I-08: Interrupt controllers in depth</a></em>
+<em>Next: Intermediate Article 10, SoC power management techniques</em></p>
+      </div><!-- /.entry-content -->
+
+    </article>
+  </section>
+                <section id="extras" class="body">
+                                <div class="social">
+                                        <h2>social</h2>
+                                        <ul>
+
+                                                        <li><a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a></li>
+                                        </ul>
+                                </div><!-- /.social -->
+                </section><!-- /#extras -->
+
+                <footer id="contentinfo" class="body">
+                        <address id="about" class="vcard body">
+                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
+                        </address><!-- /#about -->
+
+                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
+                </footer><!-- /#contentinfo -->
+
+        </body>
+</html>
