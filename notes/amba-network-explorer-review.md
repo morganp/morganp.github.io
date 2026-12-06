@@ -150,7 +150,7 @@ Phase sequencing, wait-state cycle counts, PPROT bit polarity and the revision t
 
 ## AXI-Stream
 
-Checked against IHI 0051B.
+Checked against IHI 0051B. **Status: both confirmed errors fixed (2026-12-06)**, plus TWAKEUP, reset and transfer-wording notes. Still open: no break-it messages, planned L5 width-converter rules.
 
 Checked against Arm IHI 0051B (issue B, 2021), the PDF from documentation-service.arm.com extracted locally. Line numbers refer to /private/tmp/claude-501/s/856588824142/scratchpad/review/axi-stream/template.html.
 
