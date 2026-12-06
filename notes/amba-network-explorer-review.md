@@ -265,3 +265,21 @@ Spec: Arm IHI 0022 Issue H.c (cross-checked against Issue L), fetched. Line numb
 **Verified OK**
 
 Five channels and handshake, AxLEN/AxSIZE/AxBURST encodings, no WID in AXI4, ID reordering rules, response encodings, DECERR from the default subordinate, WSTRB, RLAST/WLAST, AxQOS, ACLK/ARESETn.
+
+## Break-it controls (added 2026-12-06)
+
+Each control arms a protocol violation and the narration then names the rule it breaks. Tested in Chrome, no console errors beyond the usual storage warnings.
+
+| Page | Level | Control | Rule named |
+|------|-------|---------|------------|
+| ATB | L2 and later, with a stall | drops ATVALID in a stall | ATVALID stays high until ATREADY |
+| ATB | same | changes ATDATA in a stall | payload holds until the beat transfers |
+| ATB | flush levels | drops AFVALID early | AFVALID stays high until AFREADY |
+| AHB | L2 | overlap regions | at most one HSEL per address |
+| AHB | L3, with a wait on A | change HADDR in wait | a stalled address phase must not change |
+| AXI-Stream | L3 | FIFO ignores full | TREADY low when the FIFO cannot accept |
+| AXI-Stream | L4, both aimed at one output | arbiter interleaves packets | grant held to TLAST (a design rule, since TID interleave is legal) |
+| CHI | L1 write | drop DBID | write data carries the DBID as TxnID |
+| CHI | L2 | wrong home node | one home node per address |
+
+Not built yet: CHI home node hotspot and credit exhaustion beyond the existing one-cycle withhold, AXI-Stream TLAST lost in a converter and TREADY loop (L5 is planned), AHB locked transfer starvation and missing default subordinate. ACE, LPI, APB and AXI were not touched in this pass.
