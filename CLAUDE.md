@@ -180,9 +180,12 @@ Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WE
 | LPI Network Explorer | `content/amba-lpi-network-explorer` | `github.com/morganp/amba-lpi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | APB Network Explorer | `content/amba-apb-network-explorer` | `github.com/morganp/amba-apb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AXI Network Explorer | `content/amba-axi-network-explorer` | `github.com/morganp/amba-axi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
+| ATB Network Explorer | `content/amba-atb-network-explorer` | `github.com/morganp/amba-atb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
+| AHB Network Explorer | `content/amba-ahb-network-explorer` | `github.com/morganp/amba-ahb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 
 **Single-page externals folded into AMBA Explorer.** `amba-lpi-network-explorer`,
-`amba-apb-network-explorer` and `amba-axi-network-explorer` each ship one
+`amba-apb-network-explorer`, `amba-axi-network-explorer`, `amba-atb-network-explorer` and
+`amba-ahb-network-explorer` each ship one
 self-contained page, named for its destination in the repo itself. They are not
 separate Tools entries and do not get their own output folder. `copy-webapps` copies
 each file into the AMBA Explorer output under the same name it already has:
@@ -191,10 +194,12 @@ each file into the AMBA Explorer output under the same name it already has:
 content/amba-lpi-network-explorer/public/LPI-Network-Explorer.html
 content/amba-apb-network-explorer/public/APB-Network-Explorer.html
 content/amba-axi-network-explorer/public/AXI-Network-Explorer.html
+content/amba-atb-network-explorer/public/ATB-Network-Explorer.html
+content/amba-ahb-network-explorer/public/AHB-Network-Explorer.html
 ```
 
 Those are the names the AMBA Explorer landing page and the per-protocol `.dc.html`
-pages link to, so a rename on either side breaks those links. The three rsync lines
+pages link to, so a rename on either side breaks those links. The five rsync lines
 must stay **after** the `rsync -a --delete .../amba-explorer/public/` line, because
 that rsync deletes anything in `output/amba-explorer/` not present in the AMBA
 Explorer submodule.
@@ -203,7 +208,7 @@ A bump that renames a source file fails loudly, since rsync errors on a missing
 source path. Check after any bump of these submodules:
 
 ```bash
-ls content/amba-{lpi,apb,axi}-network-explorer/public/
+ls content/amba-{lpi,apb,axi,atb,ahb}-network-explorer/public/
 ```
 
 ### Updating a webapp submodule
