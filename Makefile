@@ -58,6 +58,7 @@ copy-webapps:
 	rsync -a "$(BASEDIR)/content/amba-axi-network-explorer/public/AXI-Network-Explorer.html" "$(OUTPUTDIR)/amba-explorer/"
 	rsync -a "$(BASEDIR)/content/amba-atb-network-explorer/public/ATB-Network-Explorer.html" "$(OUTPUTDIR)/amba-explorer/"
 	rsync -a "$(BASEDIR)/content/amba-ahb-network-explorer/public/AHB-Network-Explorer.html" "$(OUTPUTDIR)/amba-explorer/"
+	cp "$(BASEDIR)/content/amba-axi-stream-network-explorer/public/ProtocolExplorer.html" "$(OUTPUTDIR)/amba-explorer/AXI-Stream-Network-Explorer.html"
 	rsync -a --delete "$(BASEDIR)/content/openscad-gui/public/" "$(OUTPUTDIR)/openscad-gui/"
 	rsync -a --delete "$(BASEDIR)/content/fretdrom-editor/public/" "$(OUTPUTDIR)/fretdrom-editor/"
 	rsync -a --delete "$(BASEDIR)/content/stem-academy/public/" "$(OUTPUTDIR)/stem-academy/"

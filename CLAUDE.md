@@ -182,6 +182,7 @@ Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WE
 | AXI Network Explorer | `content/amba-axi-network-explorer` | `github.com/morganp/amba-axi-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | ATB Network Explorer | `content/amba-atb-network-explorer` | `github.com/morganp/amba-atb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
 | AHB Network Explorer | `content/amba-ahb-network-explorer` | `github.com/morganp/amba-ahb-network-explorer` | `main` | `copy-webapps` (single file, see below) |
+| AXI-Stream Network Explorer | `content/amba-axi-stream-network-explorer` | `github.com/morganp/amba-axi-stream-network-explorer` | `main` | `copy-webapps` (single file, renamed on copy, see below) |
 
 **Single-page externals folded into AMBA Explorer.** `amba-lpi-network-explorer`,
 `amba-apb-network-explorer`, `amba-axi-network-explorer`, `amba-atb-network-explorer` and
@@ -196,10 +197,17 @@ content/amba-apb-network-explorer/public/APB-Network-Explorer.html
 content/amba-axi-network-explorer/public/AXI-Network-Explorer.html
 content/amba-atb-network-explorer/public/ATB-Network-Explorer.html
 content/amba-ahb-network-explorer/public/AHB-Network-Explorer.html
+content/amba-axi-stream-network-explorer/public/ProtocolExplorer.html   -> AXI-Stream-Network-Explorer.html
 ```
 
+Repos built by Claude artifacts keep the artifact's file name, `public/ProtocolExplorer.html`.
+`copy-webapps` renames it on copy with `cp`, so the hub link name does not depend on the
+artifact. New network explorer repos follow the layout in their own `CLAUDE.md`: committed
+`CLAUDE.md`, `public/ProtocolExplorer.dc.html` (source) and `public/ProtocolExplorer.html`
+(bundle). Add each with a submodule, a `cp` line and a table row.
+
 Those are the names the AMBA Explorer landing page and the per-protocol `.dc.html`
-pages link to, so a rename on either side breaks those links. The five rsync lines
+pages link to, so a rename on either side breaks those links. The network rsync and `cp` lines
 must stay **after** the `rsync -a --delete .../amba-explorer/public/` line, because
 that rsync deletes anything in `output/amba-explorer/` not present in the AMBA
 Explorer submodule.
@@ -208,7 +216,7 @@ A bump that renames a source file fails loudly, since rsync errors on a missing
 source path. Check after any bump of these submodules:
 
 ```bash
-ls content/amba-{lpi,apb,axi,atb,ahb}-network-explorer/public/
+ls content/amba-{lpi,apb,axi,atb,ahb,axi-stream}-network-explorer/public/
 ```
 
 ### Updating a webapp submodule
