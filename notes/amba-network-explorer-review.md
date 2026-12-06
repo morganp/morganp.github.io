@@ -41,7 +41,7 @@ Sources checked: IHI 0068D (text extracted), PCK-600 TRM 101150_0005_01. The PPU
 
 ## ACE
 
-Checked against IHI 0022E.
+Checked against IHI 0022E. **Status: items 1 to 9 fixed in the ACE repo (2026-12-06)**; doubtful items left as they were.
 
 Verified against Arm IHI 0022E (ID033013) full text, fetched from documentation-service.arm.com. Line numbers refer to `/private/tmp/claude-501/s/856588824142/scratchpad/review/ace/template.html`. Nothing was edited.
 
