@@ -7,7 +7,7 @@ Author: morganp
 Summary: Where each item goes in a 55 litre top-loading rucksack for a 2 day, 1 night walk, with the weight and balance rules behind the order.
 Status: published
 
-This post shows where each item goes in a 55 litre top-loading rucksack for a 2 day, 1 night walk. It uses the kit in the [2 day walk packing list]({filename}/posts/2026-12-07_Packing_List_2_Day_Hike_Scotland/2026-12-07_Packing_List_2_Day_Hike_Scotland.md), which weighs about 10.9 kg and fills about 31 litres. The same order works for the Duke of Edinburgh's Award (DofE) Bronze expedition, for longer trips and for most overnight walks.
+This post shows where each item goes in a 55 litre top-loading rucksack for a 2 day, 1 night walk. It uses the kit in the [2 day walk packing list]({filename}/posts/2026-12-07_Packing_List_2_Day_Hike_Scotland/2026-12-07_Packing_List_2_Day_Hike_Scotland.md), which weighs about 11.0 kg and fills about 31 litres. The same order works for the Duke of Edinburgh's Award (DofE) Bronze expedition, for longer trips and for most overnight walks.
 
 [![A 55 litre top-loading rucksack seen from the front, with a purple lid and zipped lid pocket, a front stretch pocket, a side pocket holding a water bottle, buckled compression straps and a hip belt.]({static}/images/Outdoor/PackingARucksack/01-closed-pack-900w.png)]({static}/images/Outdoor/PackingARucksack/01-closed-pack-HQ.png)
 
@@ -47,7 +47,7 @@ Pack the spare socks and underwear in a small dry bag inside the main compartmen
 
 Think of the load in three directions. Height: heavy items sit at the height of your shoulder blades, because a heavy load low down drags on your hips. Depth: heavy items sit close to your back, because a heavy load far from your back pulls you backwards. Width: spread the weight evenly left and right, because a load that leans to one side tilts you with it. Light, bulky items fill the space in front of the heavy items and below them.
 
-The pack in the packing list weighs 10.9 kg with water, which suits a walker of 50 kg or more. Many DofE providers cap the packed weight at about a quarter of body weight. Fill the water bottle last and weigh the pack at the door.
+The pack in the packing list weighs 11.0 kg with water, which suits a walker of 50 kg or more. Many DofE providers cap the packed weight at about a quarter of body weight. Fill the water bottle last and weigh the pack at the door.
 
 Tighten the hip belt first, so it carries most of the load. Then tighten the shoulder straps until they sit snug, not tight. Close the chest strap last. A pack that drags on your shoulders needs a tighter hip belt or a repack.
 
@@ -75,11 +75,4 @@ Pack the waterproofs and the cover where you reach them without unpacking. Open 
 
 ## Fit and test
 
-Load the pack with everything you plan to take, including food and water. Adjust the straps and walk a short distance before the trip.
-
-1. Load the pack and set the hip belt over your hip bones.
-2. Tighten the hip belt, then the shoulder straps, then the chest strap.
-3. Pull the compression straps until the load does not move.
-4. Walk for 10 minutes with the pack on.
-5. Check the pack does not sway, rub or pull on your shoulders.
-6. Repack or adjust whatever sways, rubs or pulls.
+Load the pack with everything you plan to take, including food and water. Adjust the straps and walk a short distance before the trip. [Fitting a rucksack]({filename}/posts/2026-12-07_Fitting_A_Rucksack/2026-12-07_Fitting_A_Rucksack.md) covers where the hip belt sits, the order of the straps and how to use the load lifters.
