@@ -7,7 +7,7 @@ Author: morganp
 Summary: One walker, one pack, one night out. A summer Scotland kit list with estimated weight and volume for every item, built on the Duke of Edinburgh's Award (DofE) Bronze expedition, with notes for Silver, Gold, scout camps and the Fjällräven Classic.
 Status: published
 
-What to pack for a 2 day summer walk in Scotland. The list covers one walker carrying everything for 1 night out. It suits a first overnight walk and follows the kit for a Duke of Edinburgh's Award (DofE) Bronze expedition.
+What to pack for a 2 day summer walk in Scotland. The list covers one walker carrying everything for 1 night out. It suits a first overnight walk.
 
 [![Kit for a 2 day summer walk laid out on a tarp. Worn clothes sit on the left: t-shirt, underwear, trousers, socks and boots. Packed kit sits on the right, grouped by use: shelter and sleep, waterproofs, warm layers, spare socks and underwear, cooking, and navigation and safety.]({static}/images/Outdoor/PackingList2Day/01-flatlay-900w.png)]({static}/images/Outdoor/PackingList2Day/01-flatlay-HQ.png)
 
@@ -24,9 +24,9 @@ The weights and volumes are estimates for typical mid-range kit. Volumes are pac
 
 If the route has no reliable water, carry 2 litres instead of 1. This adds 1 kg.
 
-## Core kit for Bronze
+## Two day walk
 
-A Bronze expedition lasts 2 days and 1 night. Your supervisor has the final say on what is suitable, so treat this list as a starting point and check it against theirs.
+A two day walk with 1 night out matches a Bronze Duke of Edinburgh's Award (DofE) expedition, and the scout awards that run alongside it. Your supervisor or leader has the final say on what is suitable, so treat this list as a starting point and check it against theirs.
 
 Scottish summer weather runs from warm and dry to cold, wet and windy within a day. Midges peak from June to September and make still, damp evenings unpleasant. The list covers all three.
 
@@ -145,7 +145,7 @@ Food is the heaviest item you plan, so weigh your pack on a practice walk. Cut a
 
 ## Scout and bushcraft camps
 
-A camp often means a shorter carry from a vehicle or a fixed site, so weight matters less than comfort and skills. The Bronze list still forms the base. Your leader sets the rules on knives, saws and fires, so follow their list first.
+A camp often means a shorter carry from a vehicle or a fixed site, so weight matters less than comfort and skills. The two day list still forms the base. Your leader sets the rules on knives, saws and fires, so follow their list first.
 
 Common additions:
 
