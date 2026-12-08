@@ -1,7 +1,7 @@
 Title: 2 day walk packing list
 Date: 2026-12-07
 Category: Outdoor
-Tags: hiking, packing list, DofE, Scotland, camping, kit
+Tags: hiking, packing list, DofE, Scotland, camping, kit, Scouts, Cubs
 Slug: scotland-2-day-walk-packing-list
 Author: morganp
 Summary: One walker, one pack, one night out. A summer Scotland kit list with estimated weight and volume for every item, built on the Duke of Edinburgh's Award (DofE) Bronze expedition, with notes for Silver, Gold, scout camps and the Fjällräven Classic.

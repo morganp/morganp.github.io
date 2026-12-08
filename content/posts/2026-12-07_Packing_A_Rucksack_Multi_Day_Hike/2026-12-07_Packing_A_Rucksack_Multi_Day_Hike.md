@@ -1,7 +1,7 @@
 Title: Packing a rucksack for a multi day hike
 Date: 2026-12-07
 Category: Outdoor
-Tags: hiking, packing list, rucksack, DofE, Scotland, kit
+Tags: hiking, packing list, rucksack, DofE, Scotland, kit, Scouts, Cubs
 Slug: packing-a-rucksack-multi-day-hike
 Author: morganp
 Summary: Where each item goes in a 55 litre top-loading rucksack for a 2 day, 1 night walk, with the weight and balance rules behind the order.

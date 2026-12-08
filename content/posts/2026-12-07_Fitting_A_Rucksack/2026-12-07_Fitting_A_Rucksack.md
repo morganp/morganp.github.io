@@ -1,7 +1,7 @@
 Title: Fitting a rucksack
 Date: 2026-12-07
 Category: Outdoor
-Tags: hiking, rucksack, fitting, kit
+Tags: hiking, rucksack, fitting, kit, Scouts, Cubs
 Slug: fitting-a-rucksack
 Author: morganp
 Summary: Measure your torso, find your hip bones and adjust the straps in order, so the hip belt carries the weight of a loaded rucksack.
