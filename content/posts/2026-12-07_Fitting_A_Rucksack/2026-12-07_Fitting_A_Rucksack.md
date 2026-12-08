@@ -42,11 +42,37 @@ Load the pack with the weight you plan to carry, then loosen every strap. Put th
 | Chest strap | Keeps the shoulder straps from sliding outwards. | Comfortable, not tight enough to restrict your breathing. |
 | Compression straps | Pull the load against your back. | Until the load does not move. |
 
+### Hip belt
+
+Set the hip belt first. Centre the padding on the top of your hip bones and pull the tabs until the belt is snug. The belt, not your shoulders, carries most of the load.
+
+[![A figure seen from behind and to the side wearing a rucksack, with only the padded hip belt and its buckle coloured orange.]({static}/images/Outdoor/FittingARucksack/02-strap-hip-belt-900w.png)]({static}/images/Outdoor/FittingARucksack/02-strap-hip-belt-HQ.png)
+
+### Shoulder straps
+
+Pull the tail at the lower end of each shoulder strap until the strap follows the curve of your shoulder. The shoulder straps hold the pack against your back and do not carry the load.
+
+[![A figure seen from the front wearing a rucksack, with only the lower half of each shoulder strap and its adjustment tail coloured orange.]({static}/images/Outdoor/FittingARucksack/03-strap-shoulder-900w.png)]({static}/images/Outdoor/FittingARucksack/03-strap-shoulder-HQ.png)
+
 ### Load lifter straps
 
 Load lifters are the small straps that run from the top of each shoulder strap to the top of the pack frame. They stop the top of the pack leaning backwards. They steady the pack and do not carry weight, so light tension is enough.
 
 Set them to an angle of about 45 degrees. If a strap runs almost flat, the pack sits too low or the torso length is wrong. If a gap opens between the top of your shoulder and the strap, loosen the lifters.
+
+[![A figure seen from the front and slightly to the side wearing a rucksack, with only the two short load lifter straps beside the neck coloured orange.]({static}/images/Outdoor/FittingARucksack/04-strap-load-lifters-900w.png)]({static}/images/Outdoor/FittingARucksack/04-strap-load-lifters-HQ.png)
+
+### Chest strap
+
+Close the chest strap across the upper chest. Tighten it until it holds the shoulder straps in place, and loosen it if it restricts your breathing.
+
+[![A figure seen from the front wearing a rucksack, with only the chest strap and its buckle coloured orange.]({static}/images/Outdoor/FittingARucksack/05-strap-chest-900w.png)]({static}/images/Outdoor/FittingARucksack/05-strap-chest-HQ.png)
+
+### Compression straps
+
+Pull the compression straps last, until the load no longer shifts when you shake the pack.
+
+[![A figure seen from the side wearing a rucksack, with only the buckled compression straps on the side and front of the pack coloured orange.]({static}/images/Outdoor/FittingARucksack/06-strap-compression-900w.png)]({static}/images/Outdoor/FittingARucksack/06-strap-compression-HQ.png)
 
 ## Test and fix problems
 
