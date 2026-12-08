@@ -76,3 +76,5 @@ Pack the waterproofs and the cover where you reach them without unpacking. Open 
 ## Fit and test
 
 Load the pack with everything you plan to take, including food and water. Adjust the straps and walk a short distance before the trip. [Fitting a rucksack]({filename}/posts/2026-12-07_Fitting_A_Rucksack/2026-12-07_Fitting_A_Rucksack.md) covers where the hip belt sits, the order of the straps and how to use the load lifters.
+
+[![Animation of a rucksack being packed for a two day trip]({static}/images/Outdoor/PackingARucksack/03-packing-animation-900w.gif)]({static}/images/Outdoor/PackingARucksack/03-packing-animation-HQ.gif)
