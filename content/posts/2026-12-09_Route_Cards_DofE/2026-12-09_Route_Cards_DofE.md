@@ -9,7 +9,7 @@ Status: published
 
 A route card is a one-page plan for a day's walk that the team writes before setting out. A DofE (Duke of Edinburgh's Award) team carries 1 card for each day and leaves a copy with the supervisor. This guide explains what the card is for and what it holds. It suits participants, parents and leaders.
 
-**Download the cards: [blank route card (PDF)]({static}/pdf/route-card-blank.pdf) and [Bronze example, day 1 of 2 (PDF)]({static}/pdf/route-card-example.pdf)**
+**Download the cards: [blank route card (PDF)]({static}/pdf/route-card-blank.pdf) and [Bronze example, day 1 of 2 (PDF)]({static}/pdf/route-card-example.pdf) and [Bronze example, day 2 of 2 (PDF)]({static}/pdf/route-card-example-day2.pdf)**
 
 ## What a route card is for
 
@@ -65,7 +65,7 @@ Check these points before you set off.
 
 ## A worked example
 
-The example card is day 1 of a 2-day Bronze expedition. The Kestrels, from the fictional Eastfield Open Group, set out from the Linn Wood car park at 09:30. They walk 8 legs and 16.0 km, climb 500 m, and reach the camp at Westfield Farm, NT 602 524, at 15:56. The day totals 6 hours 26 minutes, of which 4 hours 51 minutes is journeying and 1 hour 35 minutes is rests and meals. Day 2 needs its own card.
+The example card is day 1 of a 2-day Bronze expedition. The Kestrels, from the fictional Eastfield Open Group, set out from the Linn Wood car park at 09:30. They walk 8 legs and 16.0 km, climb 500 m, and reach the camp at Westfield Farm, NT 602 524, at 15:56. The day totals 6 hours 26 minutes, of which 4 hours 51 minutes is journeying and 1 hour 35 minutes is rests and meals. Day 2 has its own card. It starts from the camp at Westfield Farm and finishes at Rigg village hall after 13.2 km and 6 hours 7 minutes.
 
 [![Completed route card for day 1 of a Bronze expedition, with 8 legs from the Linn Wood car park to the camp at Westfield Farm]({static}/images/Outdoor/RouteCards/01-example-card-900w.png)]({static}/images/Outdoor/RouteCards/01-example-card-HQ.png)
 
