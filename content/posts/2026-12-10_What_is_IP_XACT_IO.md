@@ -103,10 +103,10 @@ A bus interface contains a list of port maps. Each port map pairs a logical port
 ```xml
 <ipxact:busInterface>
     <ipxact:name>m_axi</ipxact:name>
-    <ipxact:busType vendor="amba.com" library="AMBA4" name="AXI4" version="r0p0_0"/>
+    <ipxact:busType vendor="example.com" library="protocols" name="axi4" version="1.0"/>
     <ipxact:abstractionTypes>
         <ipxact:abstractionType>
-            <ipxact:abstractionRef vendor="amba.com" library="AMBA4" name="AXI4_rtl" version="r0p0_0"/>
+            <ipxact:abstractionRef vendor="example.com" library="protocols" name="axi4_rtl" version="1.0"/>
             <ipxact:portMaps>
                 <ipxact:portMap>
                     <ipxact:logicalPort>
