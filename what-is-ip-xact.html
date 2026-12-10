@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+        <head>
+                        <meta charset="utf-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <meta name="generator" content="Pelican" />
+                        <title>What is IP-XACT</title>
+                        <link rel="stylesheet" href="./theme/css/main.css" />
+                                <link rel="stylesheet" type="text/css" href="/static/custom.css" />
+                                <link href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lizard-Spock Atom Feed" />
+                        <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+                             crossorigin="anonymous"></script>
+    <meta name="description" content="How IP-XACT describes the inputs and outputs of a hardware block: ports, bus interfaces, abstraction definitions and port maps, and how tools use..." />
+        </head>
+
+        <body id="index" class="home">
+                <header id="banner" class="body">
+                        <h1><a href="./">Lizard-Spock</a></h1>
+                        <nav><ul>
+                                                <li><a href="./pages/about.html">About</a></li>
+                                                        <li><a href="./category/home-garden.html">Home & Garden</a></li>
+                                                        <li><a href="./category/music.html">Music</a></li>
+                                                        <li><a href="./category/outdoor.html">Outdoor</a></li>
+                                                        <li><a href="./category/photography.html">Photography</a></li>
+                                                        <li><a href="./category/woodwork.html">Woodwork</a></li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tech &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                        <li><a href="./category/engineering.html">Engineering</a></li>
+                                                                        <li><a href="./category/hardware-homelab.html">Hardware & Homelab</a></li>
+                                                                        <li><a href="./category/programming.html">Programming</a></li>
+                                                                        <li><a href="./category/unix-tools.html">Unix & Tools</a></li>
+                                                </ul>
+                                        </li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tools &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                <li><a href="./drum_rudiments/">Drum Rudiments</a></li>
+                                                                <li><a href="./wavedrom-editor/">Wavedrom Editor</a></li>
+                                                                <li><a href="./fretdrom-editor/">Fretdrom Editor</a></li>
+                                                                <li><a href="./amba-explorer/">AMBA Explorer</a></li>
+                                                                <li><a href="./openscad-gui/">OpenSCAD GUI</a></li>
+                                                                <li><a href="./stem-academy/">STEM Academy</a></li>
+                                                </ul>
+                                        </li>
+                        </ul></nav>
+                </header><!-- /#banner -->
+  <section id="content" class="body">
+    <article>
+      <header>
+        <h1 class="entry-title">
+          <a href="./what-is-ip-xact.html" rel="bookmark"
+             title="Permalink to What is IP-XACT">What is IP-XACT</a></h1>
+      </header>
+
+      <div class="entry-content">
+<footer class="post-info">
+        <abbr class="published" title="2026-12-10T00:00:00+00:00">
+                Published: Thu 10 December 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="./author/morganp.html">morganp</a>
+                </address>
+        <p>In <a href="./category/engineering.html">Engineering</a>.</p>
+<p>tags: <a href="./tag/ip-xact.html">IP-XACT</a> <a href="./tag/soc.html">SoC</a> <a href="./tag/ieee-1685.html">IEEE 1685</a> <a href="./tag/axi.html">AXI</a> <a href="./tag/amba.html">AMBA</a> <a href="./tag/hardware.html">Hardware</a> <a href="./tag/rtl.html">RTL</a> </p>        
+</footer><!-- /.post-info -->        <p>IP-XACT is an XML (Extensible Markup Language) format that describes a hardware block. Tools read it to connect the block to other blocks without a person studying its port list. This post explains how the format describes inputs and outputs. RTL (register transfer level) designers and verification engineers who wire blocks together by hand will see what the XML adds. The version used throughout is IEEE (Institute of Electrical and Electronics Engineers) 1685-2022.</p>
+<h2>A component and its ports</h2>
+<p>An IP-XACT description starts with a component. The component describes one IP (intellectual property) block, such as a DMA (direct memory access) engine. Its identity is a VLNV (vendor, library, name, version). Tools use this four-part key to find the block in a catalogue.</p>
+<p>The component lists its ports under a model. Each port has a name, a direction and, for a vector, a left and right bound.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;ipxact:component</span><span class="w"> </span><span class="na">xmlns:ipxact=</span><span class="s">&quot;http://www.accellera.org/XMLSchema/IPXACT/1685-2022&quot;</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:vendor&gt;</span>example.com<span class="nt">&lt;/ipxact:vendor&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:library&gt;</span>peripherals<span class="nt">&lt;/ipxact:library&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:name&gt;</span>dma_engine<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:version&gt;</span>1.0<span class="nt">&lt;/ipxact:version&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:model&gt;</span>
+<span class="w">        </span><span class="nt">&lt;ipxact:ports&gt;</span>
+<span class="w">            </span><span class="nt">&lt;ipxact:port&gt;</span>
+<span class="w">                </span><span class="nt">&lt;ipxact:name&gt;</span>m_axi_awvalid<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">                </span><span class="nt">&lt;ipxact:wire&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;ipxact:direction&gt;</span>out<span class="nt">&lt;/ipxact:direction&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/ipxact:wire&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/ipxact:port&gt;</span>
+<span class="w">            </span><span class="nt">&lt;ipxact:port&gt;</span>
+<span class="w">                </span><span class="nt">&lt;ipxact:name&gt;</span>m_axi_awaddr<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">                </span><span class="nt">&lt;ipxact:wire&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;ipxact:direction&gt;</span>out<span class="nt">&lt;/ipxact:direction&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;ipxact:vectors&gt;</span>
+<span class="w">                        </span><span class="nt">&lt;ipxact:vector&gt;</span>
+<span class="w">                            </span><span class="nt">&lt;ipxact:left&gt;</span>31<span class="nt">&lt;/ipxact:left&gt;</span>
+<span class="w">                            </span><span class="nt">&lt;ipxact:right&gt;</span>0<span class="nt">&lt;/ipxact:right&gt;</span>
+<span class="w">                        </span><span class="nt">&lt;/ipxact:vector&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;/ipxact:vectors&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/ipxact:wire&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/ipxact:port&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/ipxact:ports&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/ipxact:model&gt;</span>
+<span class="nt">&lt;/ipxact:component&gt;</span>
+</code></pre></div>
+
+<p>This description carries the same information as a Verilog module header. A tool can read it, but it still cannot tell which ports belong together.</p>
+<h2>Ports are not interfaces</h2>
+<p>A port list is flat. The names <code>m_axi_awvalid</code>, <code>m_axi_awaddr</code> and <code>m_axi_awready</code> sit beside <code>irq</code> and <code>clk</code>, and nothing in the list says that the first three are part of one AXI (Advanced eXtensible Interface) channel. A person infers the grouping from the prefix. A tool cannot rely on a naming habit, because vendors spell the prefix differently.</p>
+<p><img alt="FSM diagram" src="./images/fsm/fsm_adfa93ab235491d7b0530255e4e734b2.svg"></p>
+<p>A bus interface adds the missing grouping. It names the protocol, states the role of the block in that protocol, and lists which physical ports carry which logical signals.</p>
+<h2>Bus interfaces and abstraction definitions</h2>
+<p>Three separate elements describe a protocol and its use.</p>
+<ol>
+<li>The bus definition names the protocol and its general rules, such as whether the bus is addressable.</li>
+<li>The abstraction definition lists the logical ports of the protocol, with the direction, width and presence of each logical port for each role.</li>
+<li>The bus interface sits on the component and states which bus and abstraction definition the block implements, and in which role.</li>
+</ol>
+<p>Each protocol needs one bus definition and one abstraction definition, shared by every component that uses it. Tool vendors ship these files for common protocols such as AXI.</p>
+<p>Documents name the roles differently. Current AMBA (Advanced Microcontroller Bus Architecture) documents use manager and subordinate. IEEE 1685-2022 uses initiator and target, and the 2014 edition and many older documents use master and slave. The XML element names in a file follow the edition that produced it.</p>
+<h2>Port maps connect logical ports to physical ports</h2>
+<p>A bus interface contains a list of port maps. Each port map pairs a logical port from the abstraction definition with a physical port on the component.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">&lt;ipxact:busInterface&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:name&gt;</span>m_axi<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:busType</span><span class="w"> </span><span class="na">vendor=</span><span class="s">&quot;amba.com&quot;</span><span class="w"> </span><span class="na">library=</span><span class="s">&quot;AMBA4&quot;</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;AXI4&quot;</span><span class="w"> </span><span class="na">version=</span><span class="s">&quot;r0p0_0&quot;</span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:abstractionTypes&gt;</span>
+<span class="w">        </span><span class="nt">&lt;ipxact:abstractionType&gt;</span>
+<span class="w">            </span><span class="nt">&lt;ipxact:abstractionRef</span><span class="w"> </span><span class="na">vendor=</span><span class="s">&quot;amba.com&quot;</span><span class="w"> </span><span class="na">library=</span><span class="s">&quot;AMBA4&quot;</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;AXI4_rtl&quot;</span><span class="w"> </span><span class="na">version=</span><span class="s">&quot;r0p0_0&quot;</span><span class="nt">/&gt;</span>
+<span class="w">            </span><span class="nt">&lt;ipxact:portMaps&gt;</span>
+<span class="w">                </span><span class="nt">&lt;ipxact:portMap&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;ipxact:logicalPort&gt;</span>
+<span class="w">                        </span><span class="nt">&lt;ipxact:name&gt;</span>AWVALID<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;/ipxact:logicalPort&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;ipxact:physicalPort&gt;</span>
+<span class="w">                        </span><span class="nt">&lt;ipxact:name&gt;</span>m_axi_awvalid<span class="nt">&lt;/ipxact:name&gt;</span>
+<span class="w">                    </span><span class="nt">&lt;/ipxact:physicalPort&gt;</span>
+<span class="w">                </span><span class="nt">&lt;/ipxact:portMap&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/ipxact:portMaps&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/ipxact:abstractionType&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/ipxact:abstractionTypes&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ipxact:initiator/&gt;</span>
+<span class="nt">&lt;/ipxact:busInterface&gt;</span>
+</code></pre></div>
+
+<p>The <code>initiator</code> element states the role of the block on this interface. The XML does not describe wires. It describes meaning. The physical port <code>m_axi_awvalid</code> is the logical signal <code>AWVALID</code> in the initiator role of AXI4. A tool that holds the abstraction definition then knows the direction, the handshake partner <code>AWREADY</code> and the signals that must also be present.</p>
+<h2>How tools use interface connections</h2>
+<p>A design file lists component instances and the connections between them. The connection joins one bus interface to another, not one port to another.</p>
+<p><img alt="FSM diagram" src="./images/fsm/fsm_a8f8b2ddf2fd324b478c84b7224f83f9.svg"></p>
+<p>From that single connection a tool does three jobs. It checks that both interfaces use the same bus type and that the roles are opposite. It maps each logical port to the physical ports on both sides, so a differently named port still connects to the correct partner port. It then generates the top-level HDL (hardware description language) with every wire named and sized.</p>
+<p>Tools report mismatches at assembly time. A connection between two initiators fails the check before simulation starts. So does a connection between an AXI4 interface and an AXI4-Lite interface. IP-XACT also describes register maps. The <a href="./soc-article-11-hw-sw-co-design.html">article on hardware and software co-design in the SoC (System on Chip) series</a> shows where they fit in a design.</p>
+<h2>Check a description before you rely on it</h2>
+<p>A hand-edited or generated description can disagree with the RTL it claims to describe. Three checks catch most faults.</p>
+<ol>
+<li>Validate the file against the 1685-2022 schema.</li>
+<li>Confirm that every VLNV reference resolves to a bus definition and abstraction definition in the catalogue.</li>
+<li>Compare each physical port name, direction and width against the RTL module header.</li>
+</ol>
+<p>Run these in CI (continuous integration) so a port rename in the RTL fails the build instead of producing a wrong top level.</p>
+      </div><!-- /.entry-content -->
+
+    </article>
+  </section>
+                <section id="extras" class="body">
+                                <div class="social">
+                                        <h2>social</h2>
+                                        <ul>
+                                                        <li><a href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a></li>
+
+                                                        <li><a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a></li>
+                                        </ul>
+                                </div><!-- /.social -->
+                </section><!-- /#extras -->
+
+                <footer id="contentinfo" class="body">
+                        <address id="about" class="vcard body">
+                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
+                        </address><!-- /#about -->
+
+                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
+                </footer><!-- /#contentinfo -->
+
+        </body>
+</html>
