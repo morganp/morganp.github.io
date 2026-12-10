@@ -7,7 +7,7 @@ Author: morganp
 Summary: How IP-XACT describes the inputs and outputs of a hardware block: ports, bus interfaces, abstraction definitions and port maps, and how tools use them to connect blocks.
 Status: published
 
-IP-XACT is an XML (Extensible Markup Language) format that describes a hardware block. Tools read it to connect the block to other blocks without a person studying its port list. This post explains how the format describes inputs and outputs. RTL (register transfer level) designers and verification engineers who wire blocks together by hand will see what the XML adds. The version used throughout is IEEE (Institute of Electrical and Electronics Engineers) 1685-2022.
+IP-XACT is an XML (Extensible Markup Language) format that describes a hardware block. Its IO (input and output) description covers the ports, the bus interfaces that group them and the port maps that link the two. Tools read this description to connect the block to other blocks without a person studying its port list. This post explains the IO description for RTL (register transfer level) designers and verification engineers who wire blocks together by hand, and shows what the XML adds. The version used throughout is IEEE (Institute of Electrical and Electronics Engineers) 1685-2022.
 
 ## A component and its ports
 
