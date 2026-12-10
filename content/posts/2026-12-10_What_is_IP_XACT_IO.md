@@ -1,8 +1,8 @@
-Title: What is IP-XACT
+Title: What is IP-XACT IO
 Date: 2026-12-10
 Category: Engineering
 Tags: IP-XACT, SoC, IEEE 1685, AXI, AMBA, Hardware, RTL
-Slug: what-is-ip-xact
+Slug: what-is-ip-xact-io
 Author: morganp
 Summary: How IP-XACT describes the inputs and outputs of a hardware block: ports, bus interfaces, abstraction definitions and port maps, and how tools use them to connect blocks.
 Status: published
