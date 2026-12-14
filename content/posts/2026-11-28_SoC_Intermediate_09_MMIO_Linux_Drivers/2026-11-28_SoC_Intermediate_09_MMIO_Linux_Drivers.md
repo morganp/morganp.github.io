@@ -1,11 +1,11 @@
 Title: SoC Intermediate 09: Memory-mapped I/O and Linux drivers
-Date: 2026-11-28
+Date: 2026-12-14
 Category: Engineering
 Tags: SoC, Hardware, Linux, Device Drivers, MMIO, Arm, AXI
 Slug: soc-intermediate-09-mmio-linux-drivers
 Author: morganp
 Summary: Why a device register is not memory, how the compiler, the CPU and the interconnect each treat it as memory unless told otherwise, and how a Linux platform driver maps, orders and flushes its register accesses.
-Status: draft
+Status: published
 
 [![A programmer at a desk sends one register write along a bus, through gates labelled compiler, CPU and interconnect, to a device register panel]({static}/images/SoC/ArticleI09/00-register-write-hero-900w.png)]({static}/images/SoC/ArticleI09/00-register-write-hero-HQ.png)
 

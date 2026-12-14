@@ -315,4 +315,4 @@ Before trusting a handler, find the line that clears the cause in the device, an
 ---
 
 *Previous: [Article I-07: DMA controller architecture]({filename}../2026-10-17_SoC_Intermediate_07_DMA_Controller/2026-10-17_SoC_Intermediate_07_DMA_Controller.md)*
-*Next: Intermediate Article 09, memory-mapped I/O and Linux device drivers*
+*Next: [Article I-09: Memory-mapped I/O and Linux drivers]({filename}../2026-11-28_SoC_Intermediate_09_MMIO_Linux_Drivers/2026-11-28_SoC_Intermediate_09_MMIO_Linux_Drivers.md)*
