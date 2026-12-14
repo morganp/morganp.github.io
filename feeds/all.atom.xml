@@ -1,5 +1,311 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Lizard-Spock</title><link href="http://lizard-spock.co.uk/" rel="alternate"/><link href="http://lizard-spock.co.uk/feeds/all.atom.xml" rel="self"/><id>http://lizard-spock.co.uk/</id><updated>2026-12-13T00:00:00+00:00</updated><entry><title>Building a 3D printer rack from scaffold tube</title><link href="http://lizard-spock.co.uk/printer-rack-scaffold-tube.html" rel="alternate"/><published>2026-12-13T00:00:00+00:00</published><updated>2026-12-13T00:00:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2026-12-13:/printer-rack-scaffold-tube.html</id><summary type="html">&lt;p&gt;A three-shelf 3D printer rack built from 26.9 mm galvanised scaffold tube and Interclamp-style fittings, with the parts list, cost and cut list.&lt;/p&gt;</summary><content type="html">&lt;p&gt;This post describes a three-shelf rack for 3D printers, built from 26.9 mm galvanised scaffold tube and clamp fittings. It lists the parts, the cost and the cut list. It suits anyone planning a workshop shelf unit who wants a frame that is cut to size and bolted together without welding.&lt;/p&gt;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Lizard-Spock</title><link href="http://lizard-spock.co.uk/" rel="alternate"/><link href="http://lizard-spock.co.uk/feeds/all.atom.xml" rel="self"/><id>http://lizard-spock.co.uk/</id><updated>2026-12-14T00:00:00+00:00</updated><entry><title>SoC Intermediate 09: Memory-mapped I/O and Linux drivers</title><link href="http://lizard-spock.co.uk/soc-intermediate-09-mmio-linux-drivers.html" rel="alternate"/><published>2026-12-14T00:00:00+00:00</published><updated>2026-12-14T00:00:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2026-12-14:/soc-intermediate-09-mmio-linux-drivers.html</id><summary type="html">&lt;p&gt;Why a device register is not memory, how the compiler, the CPU and the interconnect each treat it as memory unless told otherwise, and how a Linux platform driver maps, orders and flushes its register accesses.&lt;/p&gt;</summary><content type="html">&lt;p&gt;&lt;a href="http://lizard-spock.co.uk/images/SoC/ArticleI09/00-register-write-hero-HQ.png"&gt;&lt;img alt="A programmer at a desk sends one register write along a bus, through gates labelled compiler, CPU and interconnect, to a device register panel" src="http://lizard-spock.co.uk/images/SoC/ArticleI09/00-register-write-hero-900w.png"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Series: Intermediate SoC Design | Article 9 of 10&lt;/em&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;The poll loop that never exits&lt;/h2&gt;
+&lt;p&gt;The UART (universal asynchronous receiver-transmitter) driver works in a debug build. It prints its boot banner, character by character. Rebuilt at &lt;code&gt;-O2&lt;/code&gt;, it prints nothing and the core spins at full load.&lt;/p&gt;
+&lt;p&gt;A logic analyser on the bus shows one read of the status register, then silence. The loop in the source reads the register on every pass. The bus says it read it once.&lt;/p&gt;
+&lt;p&gt;This article explains how a CPU (central processing unit) talks to a device through MMIO (memory-mapped input/output), and why each layer between the C code and the device must be told the address is not memory. It ends with a minimal Linux platform driver. It targets RTL (register transfer level) engineers who hand register maps to software teams, and driver writers who receive them.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="cp"&gt;#define UART_DR  ((uint32_t *)0x09000000)&lt;/span&gt;
+&lt;span class="cp"&gt;#define UART_FR  ((uint32_t *)0x09000018)&lt;/span&gt;
+&lt;span class="cp"&gt;#define FR_TXFF  (1u &amp;lt;&amp;lt; 5)              &lt;/span&gt;&lt;span class="cm"&gt;/* transmit FIFO full */&lt;/span&gt;
+
+&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;uart_putc&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;char&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;c&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;while&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;UART_FR&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;FR_TXFF&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;UART_DR&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;c&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Clang at &lt;code&gt;-O2&lt;/code&gt; for AArch64 compiles that loop to this:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;uart_putc:
+    mov   w8, #24
+    movk  w8, #2304, lsl #16
+    ldrb  w8, [x8]
+    tbnz  w8, #5, .LBB0_2
+    ...
+.LBB0_2:
+    b     .LBB0_2
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;AArch64 is the 64-bit Arm instruction set:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Registers have two names.&lt;/strong&gt; &lt;code&gt;x8&lt;/code&gt; names all 64 bits of register 8, and &lt;code&gt;w8&lt;/code&gt; names its low 32 bits.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Every instruction is exactly 32 bits long.&lt;/strong&gt; The opcode and register fields use half of those bits, so a &lt;code&gt;mov&lt;/code&gt; instruction can carry a constant of at most 16 bits. The listing prints constants in decimal.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Large constants take one instruction per non-zero 16-bit half.&lt;/strong&gt; &lt;code&gt;0x0900_0018&lt;/code&gt; has two non-zero halves and takes two instructions. &lt;code&gt;0x0900_0000&lt;/code&gt; has one and takes one.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Names starting &lt;code&gt;.L&lt;/code&gt; are labels.&lt;/strong&gt; The compiler marks a position in the code, such as &lt;code&gt;.LBB0_2&lt;/code&gt;, so a branch instruction can jump to it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;mov   w8, #24
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Sets the 32-bit register &lt;code&gt;w8&lt;/code&gt; to 24 (integer), which is &lt;code&gt;0x18&lt;/code&gt; (hexadecimal), and clears its upper 16 bits. &lt;code&gt;w8&lt;/code&gt; now holds &lt;code&gt;0x0000_0018&lt;/code&gt;, the low half of the &lt;code&gt;UART_FR&lt;/code&gt; address.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;movk  w8, #2304, lsl #16
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Moves 2304, which is &lt;code&gt;0x0900&lt;/code&gt;, into bits 31 to 16 and keeps bits 15 to 0 unchanged. The &lt;code&gt;k&lt;/code&gt; stands for keep. &lt;code&gt;w8&lt;/code&gt; now holds the full address &lt;code&gt;0x0900_0018&lt;/code&gt;, as defined by &lt;code&gt;UART_FR ((uint32_t *)0x09000018)&lt;/code&gt; in the C example above.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;ldrb  w8, [x8]
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Reads one byte from the address in &lt;code&gt;x8&lt;/code&gt;, the register just built through its 32-bit name &lt;code&gt;w8&lt;/code&gt;. This is the only read of the flag register the function makes.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;tbnz  w8, #5, .LBB0_2
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Tests bit 5, the transmit FIFO (first in, first out) full flag, and jumps to &lt;code&gt;.LBB0_2&lt;/code&gt; if it is set.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;...
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Stands for the path that writes the character to &lt;code&gt;UART_DR&lt;/code&gt; and returns, taken when bit 5 is clear.&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;.LBB0_2:
+    b     .LBB0_2
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;Branches to its own address, so the core spins there and never reads the flag again.&lt;/p&gt;
+&lt;p&gt;The compiler treats &lt;code&gt;*UART_FR&lt;/code&gt; as ordinary memory. Nothing in the loop writes memory, so it reads the flag once and decides the loop runs zero times or forever. It also narrowed the 32-bit read to a single byte, which some peripherals reject with a bus error.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;An address that is not memory&lt;/h2&gt;
+&lt;p&gt;Every load and store from the CPU leaves as a bus transaction with an address. The interconnect decodes the address and routes the transaction to one subordinate. Older documents call the roles master and slave; the AXI signal names are unchanged. A DRAM (dynamic random-access memory) controller owns one range. Each peripheral owns a small window, often 4 KB.&lt;/p&gt;
+&lt;p&gt;&lt;img alt="FSM diagram" src="http://lizard-spock.co.uk/images/fsm/fsm_e72074e4ef164725e89d611886a46ef4.svg"&gt;&lt;/p&gt;
+&lt;p&gt;Memory stores a value and returns it unchanged. A register in a peripheral connects to a state machine, so an access can change the device:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Volatile status.&lt;/strong&gt; The hardware updates the value between reads, as the UART flag does.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Read side effects.&lt;/strong&gt; Reading a receive data register pops a byte from the FIFO. Some status registers clear on read.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Write side effects.&lt;/strong&gt; A write-1-to-clear (W1C) register clears only the bits written as 1. A doorbell register starts a transfer on any write.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Two reads of the same address can return two different values, and the second read can destroy data the first one left behind. Any layer that removes, repeats, merges or reorders an access changes the program.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;Three layers that assume memory&lt;/h2&gt;
+&lt;p&gt;Three layers stand between the C statement and the device. Each one optimises for memory by default.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;The compiler&lt;/strong&gt; keeps a value in a register, deletes a repeated read, merges adjacent writes and narrows wide accesses. A &lt;code&gt;volatile&lt;/code&gt; qualifier forbids all four: every access in the source becomes exactly one access of the declared width.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The CPU&lt;/strong&gt; caches, speculates, merges and reorders loads and stores. The MMU (memory management unit) page tables carry a memory type for each page, and a Device memory type turns these optimisations off.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The interconnect&lt;/strong&gt; may buffer a write and acknowledge it before the write reaches the device.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;code&gt;volatile&lt;/code&gt; fixes only the first layer. The compiler emits one store per source write, then the CPU and the interconnect decide when that store arrives. A pointer to a device register is a message channel to a state machine, and every layer treats it as memory unless the code and the page tables say otherwise.&lt;/p&gt;
+&lt;h3&gt;Device memory attributes&lt;/h3&gt;
+&lt;p&gt;Armv8-A defines Normal memory and four Device memory types. Every Device type forbids caching and speculative reads. The letters name three more permissions, and &lt;code&gt;n&lt;/code&gt; removes each one:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Attribute&lt;/th&gt;
+&lt;th&gt;Gathering (G)&lt;/th&gt;
+&lt;th&gt;Reordering (R)&lt;/th&gt;
+&lt;th&gt;Early write acknowledgement (E)&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Normal&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Device-GRE&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Device-nGRE&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Device-nGnRE&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;td&gt;allowed&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Device-nGnRnE&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;td&gt;forbidden&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Gathering merges several accesses into one bus transaction. Reordering lets accesses to the same peripheral arrive out of program order. Linux on arm64 maps device registers as Device-nGnRE, so accesses to one device stay separate and in order.&lt;/p&gt;
+&lt;p&gt;The E permits a posted write. The CPU issues the write with the AXI bufferable bit set, &lt;code&gt;AWCACHE[0]&lt;/code&gt; equal to 1, and a buffer in the interconnect may return the write response on the B channel at once. The store retires while the data is still travelling.&lt;/p&gt;
+&lt;p&gt;&lt;img alt="WaveDrom timing diagram" src="http://lizard-spock.co.uk/images/wavedrom/wavedrom_8cc2d070d8a92b75408cb17f71254b18.svg"&gt;&lt;/p&gt;
+&lt;p&gt;For those six cycles, the CPU believes the device has changed state and the device has not.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;Writing a platform driver&lt;/h2&gt;
+&lt;p&gt;A Linux platform driver serves devices that the bus cannot discover, which covers most SoC peripherals. The DT (device tree) describes each device, and the kernel matches it to a driver by its &lt;code&gt;compatible&lt;/code&gt; string. The example targets an imaginary timer with four registers:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Offset&lt;/th&gt;
+&lt;th&gt;Register&lt;/th&gt;
+&lt;th&gt;Fields&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;0x00&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;CTRL&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;bit 0 enable, bit 1 interrupt enable&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;0x04&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;LOAD&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;reload value, in clock cycles&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;0x08&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;COUNT&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;current count, read-only&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code&gt;0x0C&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;STATUS&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;bit 0 expired, W1C&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The DT node gives the register window, the interrupt and the clock:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="nf"&gt;timer&lt;/span&gt;&lt;span class="o"&gt;@&lt;/span&gt;&lt;span class="mi"&gt;40010000&lt;/span&gt;&lt;span class="cm"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kr"&gt;compatible&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;lizard,demo-timer&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kr"&gt;reg&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mh"&gt;0x40010000&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mh"&gt;0x0&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mh"&gt;0x1000&lt;/span&gt;&lt;span class="o"&gt;&amp;gt;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;interrupts&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&lt;/span&gt;&lt;span class="na"&gt;GIC_SPI&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;42&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="na"&gt;IRQ_TYPE_LEVEL_HIGH&lt;/span&gt;&lt;span class="o"&gt;&amp;gt;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;clocks&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&amp;amp;&lt;/span&gt;&lt;span class="na"&gt;apb_clk&lt;/span&gt;&lt;span class="o"&gt;&amp;gt;&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;};&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;The driver maps the window, quietens the device, then claims the interrupt:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="c1"&gt;// SPDX-License-Identifier: GPL-2.0&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/bits.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/clk.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/interrupt.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/io.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/mod_devicetable.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/module.h&amp;gt;&lt;/span&gt;
+&lt;span class="cp"&gt;#include&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cpf"&gt;&amp;lt;linux/platform_device.h&amp;gt;&lt;/span&gt;
+
+&lt;span class="cp"&gt;#define DT_CTRL         0x00&lt;/span&gt;
+&lt;span class="cp"&gt;#define DT_LOAD         0x04&lt;/span&gt;
+&lt;span class="cp"&gt;#define DT_COUNT        0x08&lt;/span&gt;
+&lt;span class="cp"&gt;#define DT_STATUS       0x0c&lt;/span&gt;
+
+&lt;span class="cp"&gt;#define CTRL_EN         BIT(0)&lt;/span&gt;
+&lt;span class="cp"&gt;#define CTRL_IRQ_EN     BIT(1)&lt;/span&gt;
+&lt;span class="cp"&gt;#define STATUS_EXPIRED  BIT(0)&lt;/span&gt;
+
+&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;demo_timer&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;__iomem&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kt"&gt;unsigned&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kt"&gt;long&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;expiries&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;};&lt;/span&gt;
+
+&lt;span class="k"&gt;static&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;irqreturn_t&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;demo_timer_irq&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;int&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;demo_timer&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;!&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;readl&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_STATUS&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;STATUS_EXPIRED&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;IRQ_NONE&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;&lt;span class="w"&gt;                        &lt;/span&gt;&lt;span class="cm"&gt;/* another device on the line */&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;STATUS_EXPIRED&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_STATUS&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="cm"&gt;/* W1C */&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;readl&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_STATUS&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;&lt;span class="w"&gt;                  &lt;/span&gt;&lt;span class="cm"&gt;/* flush the posted write */&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;expiries&lt;/span&gt;&lt;span class="o"&gt;++&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;IRQ_HANDLED&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;}&lt;/span&gt;
+
+&lt;span class="k"&gt;static&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;demo_timer_stop&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="kt"&gt;void&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;demo_timer&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;data&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_CTRL&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="p"&gt;}&lt;/span&gt;
+
+&lt;span class="k"&gt;static&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="kt"&gt;int&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nf"&gt;demo_timer_probe&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;platform_device&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;pdev&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;device&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;amp;&lt;/span&gt;&lt;span class="n"&gt;pdev&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;demo_timer&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;clk&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;clk&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="kt"&gt;int&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;devm_kzalloc&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;sizeof&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;*&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;GFP_KERNEL&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;!&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;-&lt;/span&gt;&lt;span class="n"&gt;ENOMEM&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;devm_platform_ioremap_resource&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;pdev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;IS_ERR&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PTR_ERR&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;clk&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;devm_clk_get_enabled&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nb"&gt;NULL&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;IS_ERR&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;clk&lt;/span&gt;&lt;span class="p"&gt;))&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;PTR_ERR&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;clk&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;platform_get_irq&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;pdev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="cm"&gt;/* A bootloader may have left the timer running. */&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_CTRL&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;STATUS_EXPIRED&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_STATUS&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;devm_request_irq&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;irq&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_irq&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;IRQF_SHARED&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;span class="w"&gt;                           &lt;/span&gt;&lt;span class="n"&gt;dev_name&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;),&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;devm_add_action_or_reset&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;dev&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_stop&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;if&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;ret&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;clk_get_rate&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;clk&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;/&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;100&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_LOAD&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="cm"&gt;/* 10 ms */&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="n"&gt;writel&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;CTRL_EN&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;|&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;CTRL_IRQ_EN&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;t&lt;/span&gt;&lt;span class="o"&gt;-&amp;gt;&lt;/span&gt;&lt;span class="n"&gt;base&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;+&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;DT_CTRL&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="k"&gt;return&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="mi"&gt;0&lt;/span&gt;&lt;span class="p"&gt;;&lt;/span&gt;
+&lt;span class="p"&gt;}&lt;/span&gt;
+
+&lt;span class="k"&gt;static&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;const&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;of_device_id&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_of_match&lt;/span&gt;&lt;span class="p"&gt;[]&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;compatible&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;lizard,demo-timer&amp;quot;&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;},&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;}&lt;/span&gt;
+&lt;span class="p"&gt;};&lt;/span&gt;
+&lt;span class="n"&gt;MODULE_DEVICE_TABLE&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;of&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_of_match&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+
+&lt;span class="k"&gt;static&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="k"&gt;struct&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nc"&gt;platform_driver&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_driver&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;probe&lt;/span&gt;&lt;span class="w"&gt;  &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_probe&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;driver&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="p"&gt;{&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;name&lt;/span&gt;&lt;span class="w"&gt;           &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="s"&gt;&amp;quot;demo-timer&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;span class="w"&gt;        &lt;/span&gt;&lt;span class="p"&gt;.&lt;/span&gt;&lt;span class="n"&gt;of_match_table&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="n"&gt;demo_timer_of_match&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt;
+&lt;span class="w"&gt;    &lt;/span&gt;&lt;span class="p"&gt;},&lt;/span&gt;
+&lt;span class="p"&gt;};&lt;/span&gt;
+&lt;span class="n"&gt;module_platform_driver&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="n"&gt;demo_timer_driver&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+
+&lt;span class="n"&gt;MODULE_DESCRIPTION&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s"&gt;&amp;quot;Demo memory-mapped timer&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;span class="n"&gt;MODULE_LICENSE&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="s"&gt;&amp;quot;GPL&amp;quot;&lt;/span&gt;&lt;span class="p"&gt;);&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;p&gt;&lt;code&gt;devm_platform_ioremap_resource()&lt;/code&gt; reads the &lt;code&gt;reg&lt;/code&gt; property, reserves the range and maps it with Device-nGnRE attributes. The returned pointer carries the &lt;code&gt;__iomem&lt;/code&gt; annotation, so the static checker &lt;code&gt;sparse&lt;/code&gt; flags any plain dereference. The driver reaches the registers only through &lt;code&gt;readl()&lt;/code&gt; and &lt;code&gt;writel()&lt;/code&gt;, which perform one 32-bit volatile access each.&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;devm_&lt;/code&gt; calls release their resources in reverse order on unbind. &lt;code&gt;demo_timer_stop()&lt;/code&gt; registers last, so it runs first: the timer stops before the kernel frees the interrupt and unmaps the window.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;Ordering with DMA and interrupts&lt;/h2&gt;
+&lt;p&gt;Device-nGnRE keeps accesses to one device in order. It says nothing about the order between a device access and an access to Normal memory. A DMA (direct memory access) engine from &lt;a href="http://lizard-spock.co.uk/soc-intermediate-07-dma-controller-architecture.html"&gt;article I-07&lt;/a&gt; depends on exactly that order.&lt;/p&gt;
+&lt;h3&gt;The doorbell write&lt;/h3&gt;
+&lt;p&gt;A driver writes a descriptor into DRAM, then writes the descriptor address to a doorbell register. The descriptor write goes to Normal memory, and the doorbell write goes to Device memory. Without a barrier, the doorbell can overtake the descriptor, and the engine fetches stale bytes.&lt;/p&gt;
+&lt;p&gt;&lt;img alt="FSM diagram" src="http://lizard-spock.co.uk/images/fsm/fsm_bde088ce5f516fbe11e96149ea91200d.svg"&gt;&lt;/p&gt;
+&lt;p&gt;On arm64, &lt;code&gt;writel()&lt;/code&gt; issues a &lt;code&gt;dmb oshst&lt;/code&gt; barrier before the store, so earlier writes to memory become visible to devices first. &lt;code&gt;readl()&lt;/code&gt; issues a barrier after the load, so later memory reads cannot run ahead of the status read.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;writel_relaxed()&lt;/code&gt; and &lt;code&gt;readl_relaxed()&lt;/code&gt; drop those barriers. Accesses to the same device still stay in order, because the Device-nGnRE type guarantees that. The relaxed forms suit a run of configuration writes that touch no DMA buffer. Use &lt;code&gt;writel()&lt;/code&gt; for any access that publishes memory to the device or reports memory back to the CPU.&lt;/p&gt;
+&lt;h3&gt;Flushing a posted write&lt;/h3&gt;
+&lt;p&gt;The handler in the timer driver clears &lt;code&gt;STATUS&lt;/code&gt; with a W1C write. With early write acknowledgement, that write can still sit in an interconnect buffer when the handler returns. The CPU then writes the EOI (end of interrupt) to the GIC (generic interrupt controller), the level-sensitive line is still high, and the interrupt fires again. &lt;a href="http://lizard-spock.co.uk/soc-intermediate-08-interrupt-controllers.html"&gt;Article I-08&lt;/a&gt; traced the same spurious interrupt from the controller side.&lt;/p&gt;
+&lt;p&gt;The read-back after the clear fixes it. The read goes to the same device, so it cannot overtake the write. Its data returns only after the device has seen the write. A barrier instruction cannot replace the read, because the barrier orders the CPU's accesses and the buffer sits beyond the CPU.&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2&gt;A checklist for register access&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Access registers through &lt;code&gt;readl()&lt;/code&gt; and &lt;code&gt;writel()&lt;/code&gt;, never through a plain pointer.&lt;/li&gt;
+&lt;li&gt;Keep the &lt;code&gt;__iomem&lt;/code&gt; annotation and run &lt;code&gt;sparse&lt;/code&gt; with &lt;code&gt;make C=1&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Map each window with &lt;code&gt;devm_platform_ioremap_resource()&lt;/code&gt;, which picks the Device memory type.&lt;/li&gt;
+&lt;li&gt;Use the access width the register map states. A 32-bit register gets a 32-bit access.&lt;/li&gt;
+&lt;li&gt;Use the non-relaxed accessors whenever a DMA buffer is involved.&lt;/li&gt;
+&lt;li&gt;Read back a W1C clear before returning from a handler.&lt;/li&gt;
+&lt;li&gt;Quieten the device before requesting its interrupt.&lt;/li&gt;
+&lt;li&gt;Return &lt;code&gt;IRQ_NONE&lt;/code&gt; when the status register shows no event, so shared lines work.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;For any register write that must take effect before the next step, find the read that proves the device has received it.&lt;/p&gt;
+&lt;hr&gt;
+&lt;p&gt;&lt;em&gt;Previous: &lt;a href="http://lizard-spock.co.uk/soc-intermediate-08-interrupt-controllers.html"&gt;Article I-08: Interrupt controllers in depth&lt;/a&gt;&lt;/em&gt;
+&lt;em&gt;Next: Intermediate Article 10, SoC power management techniques&lt;/em&gt;&lt;/p&gt;</content><category term="Engineering"/><category term="SoC"/><category term="Hardware"/><category term="Linux"/><category term="Device Drivers"/><category term="MMIO"/><category term="Arm"/><category term="AXI"/></entry><entry><title>Building a 3D printer rack from scaffold tube</title><link href="http://lizard-spock.co.uk/printer-rack-scaffold-tube.html" rel="alternate"/><published>2026-12-13T00:00:00+00:00</published><updated>2026-12-13T00:00:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2026-12-13:/printer-rack-scaffold-tube.html</id><summary type="html">&lt;p&gt;A three-shelf 3D printer rack built from 26.9 mm galvanised scaffold tube and Interclamp-style fittings, with the parts list, cost and cut list.&lt;/p&gt;</summary><content type="html">&lt;p&gt;This post describes a three-shelf rack for 3D printers, built from 26.9 mm galvanised scaffold tube and clamp fittings. It lists the parts, the cost and the cut list. It suits anyone planning a workshop shelf unit who wants a frame that is cut to size and bolted together without welding.&lt;/p&gt;
 &lt;p&gt;&lt;a href="http://lizard-spock.co.uk/images/Homelab/PrinterRack/01-rack-HQ.png"&gt;&lt;img alt="Sketch of the scaffold tube rack: four vertical poles on round feet, joined by a rectangular frame at the bottom, middle and top, with an oak shelf and a Bambu Lab A1 mini on the middle frame" src="http://lizard-spock.co.uk/images/Homelab/PrinterRack/01-rack-900w.png"&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;h2&gt;Why scaffold tube for a printer rack&lt;/h2&gt;
 &lt;p&gt;Galvanised scaffold tube comes in standard sizes, and the supplier cuts it to length. The Interclamp-style fittings clamp onto the tube with an Allen key, so the frame needs no welding and no drilling of the tube.&lt;/p&gt;
@@ -1055,7 +1361,7 @@ handle, carbon blade and locking collar since the Virobloc arrived in 1955.&lt;/
 &lt;p&gt;Before trusting a handler, find the line that clears the cause in the device, and check that it runs before the EOI write.&lt;/p&gt;
 &lt;hr&gt;
 &lt;p&gt;&lt;em&gt;Previous: &lt;a href="http://lizard-spock.co.uk/soc-intermediate-07-dma-controller-architecture.html"&gt;Article I-07: DMA controller architecture&lt;/a&gt;&lt;/em&gt;
-&lt;em&gt;Next: Intermediate Article 09, memory-mapped I/O and Linux device drivers&lt;/em&gt;&lt;/p&gt;</content><category term="Engineering"/><category term="SoC"/><category term="Hardware"/><category term="Electronics"/><category term="RTL"/><category term="Interrupts"/><category term="GIC"/><category term="NVIC"/><category term="Arm"/></entry><entry><title>Woodland scavenger hunt</title><link href="http://lizard-spock.co.uk/woodland-scavenger-hunt.html" rel="alternate"/><published>2026-11-19T00:00:00+00:00</published><updated>2026-11-19T00:00:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2026-11-19:/woodland-scavenger-hunt.html</id><summary type="html">&lt;p&gt;A 14-item evening scavenger hunt for a Scout or Cub group, with a printable sketch sheet, the parent letter and a risk assessment.&lt;/p&gt;</summary><content type="html">&lt;p&gt;A torch beam sweeps across a low branch in the dark and stops. A single thread of spider's web shines back, one that nobody saw at four o'clock in daylight. Every child in the group leans in to look at it.&lt;/p&gt;
+&lt;em&gt;Next: &lt;a href="http://lizard-spock.co.uk/soc-intermediate-09-mmio-linux-drivers.html"&gt;Article I-09: Memory-mapped I/O and Linux drivers&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;</content><category term="Engineering"/><category term="SoC"/><category term="Hardware"/><category term="Electronics"/><category term="RTL"/><category term="Interrupts"/><category term="GIC"/><category term="NVIC"/><category term="Arm"/></entry><entry><title>Woodland scavenger hunt</title><link href="http://lizard-spock.co.uk/woodland-scavenger-hunt.html" rel="alternate"/><published>2026-11-19T00:00:00+00:00</published><updated>2026-11-19T00:00:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2026-11-19:/woodland-scavenger-hunt.html</id><summary type="html">&lt;p&gt;A 14-item evening scavenger hunt for a Scout or Cub group, with a printable sketch sheet, the parent letter and a risk assessment.&lt;/p&gt;</summary><content type="html">&lt;p&gt;A torch beam sweeps across a low branch in the dark and stops. A single thread of spider's web shines back, one that nobody saw at four o'clock in daylight. Every child in the group leans in to look at it.&lt;/p&gt;
 &lt;p&gt;This post describes a 14-item hunt that produces that moment on an autumn evening. It is written for Scout and Cub leaders, and for parents who run an activity for a group. It includes a printable sheet with sketches, an example message to parents, and a risk assessment to adapt.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Download the printable sheet: &lt;a href="http://lizard-spock.co.uk/pdf/Woodland_Scavenger_Hunt.pdf"&gt;Woodland scavenger hunt (PDF)&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;h2&gt;The checklist&lt;/h2&gt;
@@ -15460,17 +15766,4 @@ The large panorama is a 270 degree view of 3 sides of it.&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre&gt;&lt;span&gt;&lt;/span&gt;&lt;code&gt;&lt;span class="kn"&gt;import&lt;/span&gt;&lt;span class="w"&gt; &lt;/span&gt;&lt;span class="nn"&gt;re&lt;/span&gt;
 
 &lt;span class="n"&gt;list_of_strings&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="n"&gt;re&lt;/span&gt;&lt;span class="o"&gt;.&lt;/span&gt;&lt;span class="n"&gt;findall&lt;/span&gt;&lt;span class="p"&gt;(&lt;/span&gt;&lt;span class="o"&gt;&amp;lt;&lt;/span&gt;&lt;span class="n"&gt;pattern&lt;/span&gt;&lt;span class="o"&gt;&amp;gt;&lt;/span&gt;&lt;span class="p"&gt;,&lt;/span&gt; &lt;span class="n"&gt;string&lt;/span&gt;&lt;span class="p"&gt;)&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;</content><category term="Programming"/><category term="Python"/></entry><entry><title>Adaptive Filter Theory Notes 1</title><link href="http://lizard-spock.co.uk/adaptive-filter-theory-notes-1.html" rel="alternate"/><published>2024-12-19T11:04:00+00:00</published><updated>2024-12-19T11:04:00+00:00</updated><author><name>morganp</name></author><id>tag:lizard-spock.co.uk,2024-12-19:/adaptive-filter-theory-notes-1.html</id><summary type="html">&lt;p&gt;Notes From Reading Adaptive Signal Theory (5th Ed) by Simon Haykin&lt;/p&gt;
-&lt;h2&gt;Three Basic Kinds Of Estimation&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;Filtering  - Extraction of Current …&lt;/li&gt;&lt;/ul&gt;</summary><content type="html">&lt;p&gt;Notes From Reading Adaptive Signal Theory (5th Ed) by Simon Haykin&lt;/p&gt;
-&lt;h2&gt;Three Basic Kinds Of Estimation&lt;/h2&gt;
-&lt;ul&gt;
-&lt;li&gt;Filtering  - Extraction of Current and previous information. RealTime operation.&lt;/li&gt;
-&lt;li&gt;Smoothing  - Data after the time of interest is used. Posteriori operation.&lt;/li&gt;
-&lt;li&gt;Prediction - forcasting for some time in the future. RealTime operation.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;Filter optimization is useful to think of minimising the mean-square-error. &lt;/p&gt;
-&lt;p&gt;For stationary inputs the &lt;strong&gt;Wiener&lt;/strong&gt; filter is considered optimal in mean-square-error sense.&lt;/p&gt;
-&lt;p&gt;Plots of the mean-square value of the error signal versus the adjustable parameters of the linear filter is known as the &lt;strong&gt;error-performance-surface&lt;/strong&gt;. The min point on this is the Wiener solution.&lt;/p&gt;
-&lt;p&gt;Wiener Filter is no good with moving signals, or precense of noise. Kalman Filters are useful in this sitation.&lt;/p&gt;</content><category term="Engineering"/><category term="DSP"/></entry></feed>
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;</content><category term="Programming"/><category term="Python"/></entry></feed>
