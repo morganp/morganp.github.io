@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Functions & Differentiation">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / FUNCTIONS &amp; DIFFERENTIATION</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #b0472e;">// GRADIENTS &amp; GRAPH TRANSFORMATIONS — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Functions &amp; differentiation</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">The gradient of a straight line is rise ÷ run. A curve's gradient changes from point to point, so how can you measure it at one exact point? Draw a line through two points on the curve, then slide the second point towards the first. The line you end up with is the <b>tangent</b>, and its gradient is the <b>derivative</b>.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// GRAPH 01 — THE GRADIENT EXPLORER: SECANT → TANGENT</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">f(x) =</span>
+          <sc-for list="{{ fnTabs }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2a6fb0;">GAP h BETWEEN P AND Q</span><input type="range" min="0" max="100" step="1" value="{{ hPos }}" onInput="{{ onH }}" style="accent-color: #2a6fb0; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; color: #2a6fb0;">h = {{ hStr }}</span></div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42;">Drag anywhere on the upper graph to move P. Every place you visit plots a gradient point on the lower graph.</div>
+      <svg viewBox="0 0 640 260" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerLeave="{{ onUp }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; touch-action: none; cursor: ew-resize; user-select: none;">
+        <sc-for list="{{ xTicksTop }}" as="g" hint-placeholder-count="7">
+          <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="230" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="244" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ yTicksTop }}" as="g" hint-placeholder-count="3">
+          <line x1="54" y1="{{ g.y }}" x2="60" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="{{ zeroTop }}" x2="620" y2="{{ zeroTop }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="230" stroke="#2b2620" stroke-width="2"></line>
+        <polyline points="{{ fPts }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+        <line x1="{{ tan.x1 }}" y1="{{ tan.y1 }}" x2="{{ tan.x2 }}" y2="{{ tan.y2 }}" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="6 5"></line>
+        <line x1="{{ sec.x1 }}" y1="{{ sec.y1 }}" x2="{{ sec.x2 }}" y2="{{ sec.y2 }}" stroke="#e8590c" stroke-width="3"></line>
+        <line x1="{{ pX }}" y1="{{ pY }}" x2="{{ qX }}" y2="{{ pY }}" stroke="#2a6fb0" stroke-width="2"></line>
+        <line x1="{{ qX }}" y1="{{ pY }}" x2="{{ qX }}" y2="{{ qY }}" stroke="#2a6fb0" stroke-width="2"></line>
+        <circle cx="{{ qX }}" cy="{{ qY }}" r="7" fill="#2a6fb0" stroke="#2b2620" stroke-width="1.5"></circle>
+        <circle cx="{{ pX }}" cy="{{ pY }}" r="20" fill="#e8590c" fill-opacity="0.12"></circle>
+        <circle cx="{{ pX }}" cy="{{ pY }}" r="8" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+        <text x="340" y="258" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">x</text>
+        <text x="14" y="125" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 14 125)">y = f(x)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>the curve y = f(x)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>P (drag) &amp; secant PQ</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>Q = P + h, with its run &amp; rise</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #2f7d3a;"></span>true tangent at P</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">SECANT GRADIENT (RISE ÷ RUN)</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ secStr }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ secWork }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">TRUE GRADIENT f′(x) AT P</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ derStr }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ errStr }}</span>
+        </div>
+      </div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 02 — THE GRADIENT FUNCTION, PLOTTED BY YOU</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div onClick="{{ onReveal }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ revealBg }}; color: {{ revealFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ revealLabel }}</div>
+        <div onClick="{{ onClear }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">CLEAR POINTS</div>
+      </div>
+      <svg viewBox="0 0 640 220" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ xTicksBot }}" as="g" hint-placeholder-count="7">
+          <line x1="{{ g.x }}" y1="16" x2="{{ g.x }}" y2="186" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="202" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ yTicksBot }}" as="g" hint-placeholder-count="3">
+          <line x1="54" y1="{{ g.y }}" x2="60" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="{{ zeroBot }}" x2="620" y2="{{ zeroBot }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="16" x2="60" y2="186" stroke="#2b2620" stroke-width="2"></line>
+        <sc-if value="{{ reveal }}">
+          <polyline points="{{ dPts }}" fill="none" stroke="#2f7d3a" stroke-width="2.5" stroke-dasharray="6 5"></polyline>
+        </sc-if>
+        <sc-for list="{{ traced }}" as="p" hint-placeholder-count="0">
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" fill="#e8590c" stroke="#2b2620" stroke-width="1"></circle>
+        </sc-for>
+        <line x1="{{ pX }}" y1="16" x2="{{ pX }}" y2="186" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="3 3"></line>
+        <text x="340" y="216" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">x</text>
+        <text x="14" y="101" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 14 101)">gradient f′(x)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>secant gradient you measured at each x</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #2f7d3a;"></span>{{ dLegend }}</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ gradNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// GRAPH 03 — THE TRANSFORMER: y = c·f(x + b) + a</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">BASE f(x) =</span>
+          <sc-for list="{{ baseTabs }}" as="t" hint-placeholder-count="2">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">f(x) + a</span><input type="range" min="-3" max="3" step="0.5" value="{{ ta }}" onInput="{{ onTA }}" style="accent-color: #7048a8; width: 150px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">a = {{ taStr }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">f(x + b)</span><input type="range" min="-3" max="3" step="0.5" value="{{ tb }}" onInput="{{ onTB }}" style="accent-color: #7048a8; width: 150px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">b = {{ tbStr }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">c · f(x)</span><input type="range" min="-2" max="3" step="0.5" value="{{ tc }}" onInput="{{ onTC }}" style="accent-color: #7048a8; width: 150px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">c = {{ tcStr }}</span></div>
+      </div>
+      <svg viewBox="0 0 640 340" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ tGridX }}" as="g" hint-placeholder-count="13">
+          <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="310" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ tGridY }}" as="g" hint-placeholder-count="7">
+          <line x1="60" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="334" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="165" x2="620" y2="165" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="340" y1="20" x2="340" y2="310" stroke="#2b2620" stroke-width="2"></line>
+        <polyline points="{{ ghostPts }}" fill="none" stroke="#a89d8e" stroke-width="2.5" stroke-dasharray="7 5"></polyline>
+        <polyline points="{{ newPts }}" fill="none" stroke="#7048a8" stroke-width="3.5"></polyline>
+        <sc-if value="{{ moved }}">
+          <line x1="{{ kp.x1 }}" y1="{{ kp.y1 }}" x2="{{ kp.ax }}" y2="{{ kp.ay }}" stroke="#e8590c" stroke-width="3"></line>
+          <polygon points="{{ kp.head }}" fill="#e8590c"></polygon>
+        </sc-if>
+        <circle cx="{{ kp.x1 }}" cy="{{ kp.y1 }}" r="6" fill="#fff" stroke="#a89d8e" stroke-width="2.5"></circle>
+        <circle cx="{{ kp.x2 }}" cy="{{ kp.y2 }}" r="7" fill="#e8590c" stroke="#2b2620" stroke-width="1.5"></circle>
+        <text x="612" y="158" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">x</text>
+        <text x="346" y="32" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">y</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #a89d8e;"></span>original y = f(x)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3.5px solid #7048a8;"></span>transformed graph</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>{{ kpLegend }}</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ eqStr }}</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; white-space: pre-line;">{{ trNote }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// TABLE 01 — DERIVATIVES TO KNOW</div>
+      <div style="display: grid; grid-template-columns: auto auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">f(x)</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">f′(x)</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">NOTE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">xⁿ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">nxⁿ⁻¹</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">power rule: works for any real n</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">k (constant)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">0</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">flat line, so the gradient is 0</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">sin x</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">cos x</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">x in radians</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">cos x</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">−sin x</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">x in radians</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">eᵏˣ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">keᵏˣ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">eˣ is its own gradient</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">Differentiate sums term by term. Stationary points are where f′(x) = 0: the tangent is flat there, and in GRAPH 02 the gradient function crosses the x-axis directly below them.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">FROM FIRST PRINCIPLES</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">f′(x) = lim (h → 0) [f(x + h) − f(x)] ÷ h<br>f(x) = x²:<br>[(x + h)² − x²] ÷ h = (2xh + h²) ÷ h = 2x + h<br>as h → 0, this → 2x</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">This is exactly what the h slider in GRAPH 01 does. For x², the secant gradient is always 2x + h, so the error is exactly h. Watch the error readout shrink with h.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR teach differentiation from first principles, the power rule, tangents, normals and stationary points in A-level Pure Year 1. sin x and cos x follow in Year 2, and eᵏˣ appears in Year 1 or Year 2 depending on the board. SQA Higher covers the power rule and sin/cos, plus the chain rule; eˣ and ln x wait until Advanced Higher. Graph transformations y = f(x) + a, f(x + a) and kf(x) appear at GCSE Higher, N5 and Higher.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="functions-calculus" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Derivative" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Derivative ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Tangent ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Transformation_(function)" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Transformation (function) ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="vectors.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Vectors (L4) →</a>
+    <a href="mechanics-kinematics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; background: #faf6ef; text-decoration: none;">Apply it: gradient of a v–t graph (Kinematics, L4)</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / FUNCTIONS &amp; DIFFERENTIATION</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { fn: "cub", px: -2, hPos: 60, drag: false, traced: {}, reveal: false, base: "sq", ta: 0, tb: 0, tc: 1, used: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("functions-calculus"); }
+  _F() {
+    return {
+      sq: { f: x => x * x, d: x => 2 * x, name: "x²", dname: "2x", yr: [-1, 9], dr: [-6, 6] },
+      cub: { f: x => 0.25 * x * x * x - 1.5 * x, d: x => 0.75 * x * x - 1.5, name: "¼x³ − 1.5x", dname: "¾x² − 1.5", yr: [-3, 3], dr: [-2, 6] },
+      sin: { f: Math.sin, d: Math.cos, name: "sin x", dname: "cos x", yr: [-1.5, 1.5], dr: [-1.5, 1.5] },
+    };
+  }
+  _h() { const p = this.state.hPos; return Math.round((0.01 + Math.pow(p / 100, 2) * 1.99) * 1000) / 1000; }
+  _check() {
+    const s = this.state, h = this._h();
+    const good = Object.values(s.traced).filter(v => v.h <= 0.1).length;
+    if (good >= 15 && s.used.a && s.used.b && s.used.c && window.Progress) window.Progress.markCompleted("functions-calculus", { via: "trace-and-transform" });
+  }
+  _setP(x) {
+    const s = this.state, F = this._F()[s.fn], h = this._h();
+    x = Math.max(-3, Math.min(3 - h, x));
+    const key = (Math.round(x * 5) / 5).toFixed(1);
+    const g = (F.f(x + h) - F.f(x)) / h;
+    this.setState({ px: x, traced: { ...s.traced, [key]: { x, g, h } } }, () => this._check());
+  }
+  _xFromEvent(e) { const r = e.currentTarget.getBoundingClientRect(); const vx = (e.clientX - r.left) / r.width * 640; return (vx - 60) / 560 * 6 - 3; }
+  _clip(m, c, x0, x1, y0, y1) {
+    let lo = x0, hi = x1;
+    if (Math.abs(m) > 1e-9) { const a = (y0 - c) / m, b = (y1 - c) / m; lo = Math.max(x0, Math.min(a, b)); hi = Math.min(x1, Math.max(a, b)); }
+    return [lo, hi];
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, FF = this._F(), F = FF[s.fn], h = this._h(), x = Math.min(s.px, 3 - h);
+    const [y0, y1] = F.yr, [d0, d1] = F.dr;
+    const X = v => 60 + (v + 3) / 6 * 560;
+    const Y = v => 230 - (v - y0) / (y1 - y0) * 210;
+    const YD = v => 186 - (v - d0) / (d1 - d0) * 170;
+    const fPts = Array.from({ length: 121 }, (_, i) => { const t = -3 + i * 0.05; return X(t).toFixed(1) + "," + Y(F.f(t)).toFixed(1); }).join(" ");
+    const dPts = Array.from({ length: 121 }, (_, i) => { const t = -3 + i * 0.05; return X(t).toFixed(1) + "," + YD(Math.max(d0, Math.min(d1, F.d(t)))).toFixed(1); }).join(" ");
+    const fx = F.f(x), fq = F.f(x + h), g = (fq - fx) / h, dv = F.d(x);
+    const seg = (m) => { const c = fx - m * x; const [lo, hi] = this._clip(m, c, -3, 3, y0, y1); return { x1: X(lo).toFixed(1), y1: Y(m * lo + c).toFixed(1), x2: X(hi).toFixed(1), y2: Y(m * hi + c).toFixed(1) }; };
+    const r = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3).replace("-", "−");
+    const tick3 = (lo, hi, Yf) => [lo, 0, hi].map(v => ({ y: Yf(v).toFixed(1), ty: (Yf(v) + 3.5).toFixed(1), label: T(String(v).replace("-", "−")) }));
+    const traced = Object.values(s.traced).map(p => ({ x: X(p.x).toFixed(1), y: YD(Math.max(d0, Math.min(d1, p.g))).toFixed(1) }));
+    const good = Object.values(s.traced).filter(v => v.h <= 0.1).length;
+    let gradNote;
+    if (h > 0.3) gradNote = `h is still big (${h}), so each orange point is the gradient of a chord, not the tangent. Shrink h below 0.1 and the points will land on the true gradient curve.`;
+    else if (good < 15) gradNote = `Good, h is small. Sweep P from left to right to fill in the gradient curve (${good}/15 points measured with h ≤ 0.1).`;
+    else gradNote = s.fn === "sq" ? "The points lie on a straight line through the origin: the gradient of x² is 2x." : s.fn === "cub" ? "The gradient curve is a parabola, ¾x² − 1.5. It crosses zero at x = ±√2, directly below the cubic's turning points." : "The gradient of sin x traces out cos x: the slope is steepest where sin crosses zero and flat at the peaks.";
+
+    // Transformer
+    const BASE = { sq: { f: v => v * v, name: "x²", kp: [0, 0], kpName: "vertex (0, 0)" }, cube: { f: v => v * v * v / 4, name: "¼x³", kp: [0, 0], kpName: "point of inflection (0, 0)" }, sin: { f: Math.sin, name: "sin x", kp: [Math.PI / 2, 1], kpName: "peak (π/2, 1)" } };
+    const B = BASE[s.base], a = s.ta, b = s.tb, c = s.tc;
+    const TX = v => 340 + v * 280 / 6, TY = v => 165 - v * 145 / 6;
+    const curvePts = fn => { const pts = []; for (let i = 0; i <= 240; i++) { const t = -6 + i * 0.05; const v = fn(t); if (Math.abs(v) <= 6.4) pts.push(TX(t).toFixed(1) + "," + TY(v).toFixed(1)); } return pts.join(" "); };
+    const g2 = t => c * B.f(t + b) + a;
+    const [kx, ky] = B.kp, nx = kx - b, ny = c * ky + a;
+    const X1 = TX(kx), Y1 = TY(ky), X2 = TX(nx), Y2 = TY(ny), dx = X2 - X1, dy = Y2 - Y1, len = Math.hypot(dx, dy);
+    const moved = len > 16;
+    const ux = moved ? dx / len : 0, uy = moved ? dy / len : 0;
+    const ax = X2 - ux * 22, ay = Y2 - uy * 22, hx = X2 - ux * 8, hy = Y2 - uy * 8;
+    const head = `${hx.toFixed(1)},${hy.toFixed(1)} ${(hx - ux * 14 - uy * 7).toFixed(1)},${(hy - uy * 14 + ux * 7).toFixed(1)} ${(hx - ux * 14 + uy * 7).toFixed(1)},${(hy - uy * 14 - ux * 7).toFixed(1)}`;
+    const sg = v => (v < 0 ? "− " + Math.abs(v) : "+ " + v);
+    const inner = b === 0 ? "x" : `x ${sg(b)}`;
+    const eqStr = `y = ${c === 1 ? "" : c === -1 ? "−" : c + "·"}f(${inner})${a === 0 ? "" : " " + sg(a)}   where f(x) = ${B.name}`;
+    const notes = [];
+    if (b !== 0) notes.push(`f(x ${sg(b)}) moves the graph ${b > 0 ? "LEFT" : "RIGHT"} by ${Math.abs(b)}. This is the opposite of what the sign suggests: to get the old output, x must be ${Math.abs(b)} ${b > 0 ? "smaller" : "bigger"} than before.`);
+    if (c !== 1) notes.push(c === 0 ? "c = 0 squashes every y-value to 0, leaving a flat line." : `${c}·f(x) stretches vertically by factor ${c}${c < 0 ? ". The negative sign also reflects the graph in the x-axis" : ""}. Points on the x-axis stay where they are.`);
+    if (a !== 0) notes.push(`+ ${a} outside the function moves the graph ${a > 0 ? "UP" : "DOWN"} by ${Math.abs(a)}, the direction you would expect.`);
+    if (!notes.length) notes.push("Move a slider. Changes inside the brackets act on x (horizontal); changes outside act on y (vertical).");
+    const fmtP = v => (Math.abs(v - Math.PI / 2) < 1e-9 ? "π/2" : Math.abs(v - Math.PI / 2 + Math.round(v - Math.PI / 2)) < 1e-9 && s.base === "sin" ? "π/2 " + sg(Math.round(v - Math.PI / 2)) : String(+v.toFixed(2)).replace("-", "−"));
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const useT = (k, v) => this.setState({ ["t" + k]: v, used: { ...s.used, [k]: true } }, () => this._check());
+
+    return {
+      fnTabs: Object.keys(FF).map(k => ({ label: FF[k].name, bg: s.fn === k ? "#b0472e" : "#faf6ef", fg: s.fn === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ fn: k, traced: {} }) })),
+      hPos: s.hPos, hStr: h.toFixed(h < 0.1 ? 3 : 2), onH: e => this.setState({ hPos: +e.target.value }),
+      onDown: e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.setState({ drag: true }); this._setP(this._xFromEvent(e)); },
+      onMove: e => { if (this.state.drag) this._setP(this._xFromEvent(e)); },
+      onUp: () => { if (this.state.drag) this.setState({ drag: false }); },
+      xTicksTop: [-3, -2, -1, 0, 1, 2, 3].map(v => ({ x: X(v).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      xTicksBot: [-3, -2, -1, 0, 1, 2, 3].map(v => ({ x: X(v).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      yTicksTop: tick3(y0, y1, Y), yTicksBot: tick3(d0, d1, YD),
+      zeroTop: Y(0).toFixed(1), zeroBot: YD(0).toFixed(1),
+      fPts, dPts, sec: seg(g), tan: seg(dv),
+      pX: X(x).toFixed(1), pY: Y(fx).toFixed(1), qX: X(x + h).toFixed(1), qY: Y(fq).toFixed(1),
+      secStr: r(g), secWork: `[f(${r(x + h)}) − f(${r(x)})] ÷ ${h} = ${r(fq - fx)} ÷ ${h}`,
+      derStr: `f′(${r(x)}) = ${r(dv)}`, errStr: `f′(x) = ${F.dname}   ·   secant is off by ${r(Math.abs(g - dv))}`,
+      reveal: s.reveal, onReveal: () => this.setState({ reveal: !s.reveal }),
+      revealLabel: s.reveal ? "HIDE TRUE f′(x)" : "REVEAL TRUE f′(x)", revealBg: s.reveal ? "#2f7d3a" : "#faf6ef", revealFg: s.reveal ? "#faf6ef" : "#2b2620",
+      onClear: () => this.setState({ traced: {} }),
+      traced, dLegend: s.reveal ? `true gradient function f′(x) = ${F.dname}` : "true f′(x) (hidden; press REVEAL)",
+      gradNote,
+      baseTabs: Object.keys(BASE).map(k => ({ label: BASE[k].name, bg: s.base === k ? "#7048a8" : "#faf6ef", fg: s.base === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ base: k }) })),
+      ta: a, tb: b, tc: c, taStr: String(a).replace("-", "−"), tbStr: String(b).replace("-", "−"), tcStr: String(c).replace("-", "−"),
+      onTA: e => useT("a", +e.target.value), onTB: e => useT("b", +e.target.value), onTC: e => useT("c", +e.target.value),
+      tGridX: [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].map(v => ({ x: TX(v).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      tGridY: [-6, -4, -2, 2, 4, 6].map(v => ({ y: TY(v).toFixed(1), ty: (TY(v) + 3.5).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      ghostPts: curvePts(B.f), newPts: curvePts(g2),
+      moved, kp: { x1: X1.toFixed(1), y1: Y1.toFixed(1), x2: X2.toFixed(1), y2: Y2.toFixed(1), ax: ax.toFixed(1), ay: ay.toFixed(1), head },
+      kpLegend: `key point: ${B.kpName} → (${s.base === "sin" ? (b === 0 ? "π/2" : `π/2 ${b > 0 ? "−" : "+"} ${Math.abs(b)}`) : fmtP(nx)}, ${String(+ny.toFixed(2)).replace("-", "−")})`,
+      eqStr, trNote: notes.join("\n"),
+      checks: [chk(good >= 15, `trace 15 gradients with h ≤ 0.1 (${Math.min(good, 15)}/15)`), chk(s.used.a, "use + a"), chk(s.used.b, "use f(x + b)"), chk(s.used.c, "use c·f(x)")],
+    };
+  }
+}
+</script>
+</body>
+</html>

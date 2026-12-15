@@ -3,6 +3,7 @@
    Consumes the JSON5 shape documented in morganp/fretdrom:
      { chord: { name, subtitle, tuning, frets, fingers, intervals,
                 root_strings, start_fret, barre, config:{skin} } }
+     { chords: [ {chord fields, config:{skin}}, ... ], tuning, config:{skin} }
      { scale: { name, subtitle, tuning, start_fret, num_frets, grid, config:{skin} } }
      { name, tab:[{name,wave}], config:{bar,skin} }
    Exposes window.FretDrom.renderSVG(input).
@@ -34,8 +35,14 @@
   }
 
   /* ============ CHORD ============ */
-  function renderChord(d){
-    const skin = getSkin((d.config&&d.config.skin) || 'default');
+  // Draws one chord's contents with the origin at its own top-left corner, so a
+  // row can place several of them by wrapping each in a <g transform>. opts:
+  //   titleRole  -- emit data-role="title" (single chord only; the editor's
+  //                 title overlay assumes one title per SVG)
+  //   chordIndex -- index within a chords row, stamped onto the hit zones
+  function chordBody(d, opts){
+    const o = opts || {};
+    const skin = getSkin((d.config&&d.config.skin) || o.skin || 'default');
     const fretsArr = Array.isArray(d.frets) ? d.frets : Array.from(d.frets||'');
     const numStrings = fretsArr.length;
     const fingersArr = d.fingers ? (Array.isArray(d.fingers) ? d.fingers : Array.from(d.fingers)) : [];
@@ -56,10 +63,11 @@
     const W_ = padL + gridW + padR;
     const H_ = padT + gridH + padB + 18;
 
-    let s = svgEl(W_, H_, skin);
+    let s = '';
 
     if(d.name !== undefined){
-      s += `<text data-role="title" x="${W_/2}" y="22" text-anchor="middle" font-size="16" font-weight="600" fill="${skin.text}">${esc(d.name||'')}</text>`;
+      const role = o.titleRole === false ? '' : ' data-role="title"';
+      s += `<text${role} x="${W_/2}" y="22" text-anchor="middle" font-size="16" font-weight="600" fill="${skin.text}">${esc(d.name||'')}</text>`;
     }
     let subtitle = d.subtitle;
     if(subtitle === undefined && intervals.length) subtitle = 'Intervals';
@@ -143,19 +151,60 @@
     }
 
     // INTERACTIVE LAYER
-    s += `<g class="fd-edit" data-num-strings="${numStrings}" data-frets-shown="${fretsShown}" data-start-fret="${startFret}">`;
+    const idxAttr = (o.chordIndex == null) ? '' : ` data-chord-index="${o.chordIndex}"`;
+    s += `<g class="fd-edit"${idxAttr} data-num-strings="${numStrings}" data-frets-shown="${fretsShown}" data-start-fret="${startFret}">`;
     for(let i=0;i<numStrings;i++){
       const x = padL + i*cell;
-      s += `<rect class="fd-hit fd-hit-open" data-edit="open" data-i="${i}" x="${x-cell/2}" y="${nutY-26}" width="${cell}" height="22" fill="transparent" style="cursor:pointer"/>`;
+      s += `<rect class="fd-hit fd-hit-open" data-edit="open"${idxAttr} data-i="${i}" x="${x-cell/2}" y="${nutY-26}" width="${cell}" height="22" fill="transparent" style="cursor:pointer"/>`;
     }
     for(let i=0;i<numStrings;i++){
       for(let f=0;f<fretsShown;f++){
         const x = padL + i*cell;
         const y = nutY + f*cell;
-        s += `<rect class="fd-hit fd-hit-fret" data-edit="fret" data-i="${i}" data-f="${f}" x="${x-cell/2}" y="${y}" width="${cell}" height="${cell}" fill="transparent" style="cursor:pointer"/>`;
+        s += `<rect class="fd-hit fd-hit-fret" data-edit="fret"${idxAttr} data-i="${i}" data-f="${f}" x="${x-cell/2}" y="${y}" width="${cell}" height="${cell}" fill="transparent" style="cursor:pointer"/>`;
       }
     }
     s += `</g>`;
+    return { body: s, w: W_, h: H_, skin };
+  }
+
+  function renderChord(d){
+    const { body, w, h, skin } = chordBody(d, {});
+    return svgEl(w, h, skin) + body + '</svg>';
+  }
+
+  /* ============ CHORD ROW ============ */
+  // { chords: [ {...}, {...} ], config:{skin} } -- one wide SVG, matching
+  // fretdrom 0.4.0's chords type.
+  const ROW_GAP = 16;
+
+  function renderChords(input){
+    const rowSkinName = (input.config && input.config.skin) || 'default';
+    const rowSkin = getSkin(rowSkinName);
+    const entries = input.chords || [];
+    if(!entries.length){
+      return svgEl(200, 80, rowSkin) + `<text x="100" y="40" text-anchor="middle" fill="${rowSkin.mute}" font-size="12">empty row</text></svg>`;
+    }
+
+    const panels = entries.map((entry, i) => chordBody(entry, {
+      skin: rowSkinName,
+      titleRole: false,
+      chordIndex: i
+    }));
+
+    const W_ = panels.reduce((sum, p) => sum + p.w, 0) + ROW_GAP * (panels.length - 1);
+    const H_ = Math.max(...panels.map(p => p.h));
+
+    let s = svgEl(W_, H_, rowSkin);
+    let x = 0;
+    panels.forEach(p => {
+      // an entry with its own skin needs its own background behind it
+      if(p.skin.bg !== rowSkin.bg){
+        s += `<rect x="${x}" y="0" width="${p.w}" height="${H_}" fill="${p.skin.bg}"/>`;
+      }
+      s += `<g transform="translate(${x},0)">${p.body}</g>`;
+      x += p.w + ROW_GAP;
+    });
     return s + '</svg>';
   }
 
@@ -308,10 +357,11 @@
 
   function renderSVG(input){
     if(!input || typeof input !== 'object') throw new Error('input must be an object');
+    if(Array.isArray(input.chords)) return renderChords(input);
     if(input.chord) return renderChord(input.chord);
     if(input.scale) return renderScale(input.scale);
     if(input.tab) return renderTab(input);
-    throw new Error('expected one of: chord, scale, tab');
+    throw new Error('expected one of: chord, chords, scale, tab');
   }
 
   window.FretDrom = { renderSVG };

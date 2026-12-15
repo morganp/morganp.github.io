@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Electronics & Microcontrollers">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;">ENGINEERING</a> / ELECTRONICS &amp; MICROCONTROLLERS</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2a6fb0;">// ELECTRICAL STRAND — LEVEL L4 (A-LEVEL / HIGHER ENGINEERING SCIENCE / BTEC NATIONAL)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Electronics &amp; microcontrollers</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A microcontroller is a tiny computer on one chip. It reads <b>sensors</b> through an analogue-to-digital converter (ADC), runs a program in an endless loop, and drives <b>outputs</b>. It is digital, only ever 0 V or 5 V, yet it can still dim a lamp or vary a motor's speed by switching very fast: <b>pulse-width modulation</b> (PWM).</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// FIG. 01 — AN AUTOMATIC NIGHT-LIGHT: SENSOR → ADC → PROGRAM → OUTPUT</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">AMBIENT LIGHT</span><input type="range" min="0" max="100" step="1" value="{{ lux }}" onInput="{{ onLux }}" style="accent-color: #f2c14e; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ luxLbl }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ADC RESOLUTION</span><input type="range" min="4" max="12" step="1" value="{{ bits }}" onInput="{{ onBits }}" style="accent-color: #2a6fb0; width: 160px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ bits }}-bit (0–{{ maxCode }})</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e8590c;">THRESHOLD IN YOUR PROGRAM</span><input type="range" min="0" max="100" step="1" value="{{ thPct }}" onInput="{{ onTh }}" style="accent-color: #e8590c; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ thCode }}</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: stretch;">
+        <div style="border: 2px solid #2b2620; background: {{ skyBg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ skyFg }};">1 · LDR POTENTIAL DIVIDER</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px; color: {{ skyFg }};">V_in = {{ vin }} V</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ skyFg }};">darker → LDR resistance up → V_in up</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0;">2 · ADC</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">code = {{ code }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">binary {{ bin }} · step {{ step }} mV</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #2b2620; padding: 12px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #f2c14e;">3 · PROGRAM (RUNS FOREVER)</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.6; color: #faf6ef; white-space: pre;">{{ code1 }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: {{ ledBg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2b2620;">4 · OUTPUT PIN 13</span>
+          <span style="width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #2b2620; background: {{ ledCol }}; box-shadow: {{ ledGlow }};"></span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ ledTxt }}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span>blocks 1→4 are the input → process → output chain, left to right</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #f2c14e; border: 1.5px solid #2b2620;"></span>LED on (pin HIGH, 5 V)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #6b6156; border: 1.5px solid #2b2620;"></span>LED off (pin LOW, 0 V)</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ adcNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// GRAPH 01 — PULSE-WIDTH MODULATION: A DIGITAL PIN PRETENDING TO BE ANALOGUE</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">DUTY CYCLE</span><input type="range" min="0" max="100" step="5" value="{{ duty }}" onInput="{{ onDuty }}" style="accent-color: #2f7d3a; width: 240px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ duty }}% → analogWrite({{ pwmVal }})</span></div>
+      </div>
+      <svg viewBox="0 0 640 230" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="70" y1="40" x2="620" y2="40" stroke="#ebe4d8" stroke-width="1"></line>
+        <text x="62" y="44" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">5</text>
+        <text x="62" y="184" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">0</text>
+        <polyline points="{{ pwm }}" fill="none" stroke="#2a6fb0" stroke-width="3"></polyline>
+        <line x1="70" y1="{{ avgY }}" x2="620" y2="{{ avgY }}" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="8 5"></line>
+        <text x="616" y="{{ avgLY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">{{ avgLbl }}</text>
+        <sc-for list="{{ tT }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="180" x2="{{ g.x }}" y2="186" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="198" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="70" y1="180" x2="620" y2="180" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="20" x2="70" y2="180" stroke="#2b2620" stroke-width="2"></line>
+        <text x="345" y="222" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time, t (ms) · 490 Hz PWM, period ≈ 2.04 ms</text>
+        <text x="16" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620" transform="rotate(-90 16 100)">pin voltage (V)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>pin output: only ever 0 V or 5 V</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #e8590c;"></span>average voltage the motor "feels"</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">AVERAGE OUTPUT</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">V_avg = duty × 5 V = {{ vavg }} V</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">DC MOTOR VIA A TRANSISTOR DRIVER</span>
+          <div style="height: 16px; border: 2px solid #2b2620; background: #fbfaf6;"><div style="height: 100%; width: {{ dutyPct }}; background: #2f7d3a;"></div></div>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">≈ {{ rpm }} rpm (no-load 6000 rpm at 100%)</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// TABLE 01 — INTERFACING CHEAT SHEET</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">PART</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">WHY / HOW</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">pull-down resistor</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">holds a switch input at 0 V when it is open, so it doesn't float</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">current-limiting resistor</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">R = (5 − V_LED) ÷ I, e.g. (5 − 2) ÷ 0.015 = 200 Ω</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">transistor / MOSFET driver</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">a pin supplies only about 20 mA; let it switch a bigger current</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">flyback diode</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">across motors and relays, to absorb the voltage spike at switch-off</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">ADC step size</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">V_ref ÷ 2ⁿ; a 10-bit ADC at 5 V gives about 4.9 mV per step</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">HYSTERESIS: STOPPING THE FLICKER</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">At dusk the light level wobbles around a single threshold, so the lamp would flicker on and off. Real control systems use two thresholds: switch on below one value and off only above a higher one. A Schmitt trigger does this in hardware. Try setting the light right at your threshold above and think about how you would fix it in code.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> SQA <b>Higher Engineering Science</b> covers microcontroller programming (flowcharts or a high-level language), analogue/digital interfacing, transistor switching and op-amps. BTEC National and A-level Electronics (Eduqas) cover ADCs, PWM and microcontroller I/O in more depth. GCSE and N5 Engineering use simple programmable systems (for example micro:bit or PICAXE).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="microcontrollers" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Microcontroller" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Microcontroller ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Analog-to-digital_converter" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Analog-to-digital converter ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Pulse-width_modulation" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Pulse-width modulation ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="cad-cam.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">CAD/CAM &amp; manufacturing systems (L4) →</a>
+    <a href="../coding/computer-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; background: #faf6ef; text-decoration: none;">Related: inside the CPU (Coding)</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / ELECTRONICS &amp; MICROCONTROLLERS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { lux: 70, bits: 10, thPct: 60, duty: 40, onSeen: false, offSeen: false, lowBits: false, duties: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("microcontrollers"); this._eval(); }
+  _calc(s) {
+    const Rl = 1000 + 99000 * Math.pow(1 - s.lux / 100, 2.2), Rf = 10000;
+    const vin = 5 * Rl / (Rl + Rf), max = Math.pow(2, s.bits) - 1, code = Math.round(vin / 5 * max), th = Math.round(s.thPct / 100 * max);
+    return { vin, max, code, th, on: code > th };
+  }
+  _eval() { const s = this.state, c = this._calc(s), p = {}; if (c.on) p.onSeen = true; else p.offSeen = true; if (s.bits <= 5) p.lowBits = true; this.setState(p, () => this._done()); }
+  _done() { const s = this.state; if (s.onSeen && s.offSeen && s.lowBits && Object.keys(s.duties).length >= 3 && window.Progress) window.Progress.markCompleted("microcontrollers", { via: "nightlight-and-pwm" }); }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, c = this._calc(s);
+    const step = (5000 / (c.max + 1)).toFixed(c.bits > 8 ? 2 : 1);
+    const bin = c.code.toString(2).padStart(s.bits, "0");
+    const code1 = `loop:\n  x = analogRead(A0)\n  if x > ${c.th}:\n    digitalWrite(13, HIGH)\n  else:\n    digitalWrite(13, LOW)`;
+    const near = Math.abs(c.code - c.th) <= Math.max(1, c.max * 0.02);
+    let adcNote = `The ${s.bits}-bit ADC splits 0–5 V into ${c.max + 1} steps of ${step} mV. ${s.bits <= 5 ? "With so few steps, small changes in light are invisible to the program. This is quantisation error." : "More bits mean finer steps, but slower conversion and more data."}`;
+    if (near) adcNote += " The reading is right at the threshold: in real life noise would make the LED flicker. See 'Hysteresis' below.";
+    const X = t => 70 + t / 8.16 * 550, period = 2.04, d = s.duty / 100;
+    const pts = [];
+    for (let k = 0; k < 4; k++) { const t0 = k * period, t1 = t0 + period * d; const yH = 40, yL = 180; if (d === 0) { pts.push(`${X(t0).toFixed(1)},${yL}`, `${X(t0 + period).toFixed(1)},${yL}`); continue; } if (d === 1) { pts.push(`${X(t0).toFixed(1)},${yH}`, `${X(t0 + period).toFixed(1)},${yH}`); continue; } pts.push(`${X(t0).toFixed(1)},${yL}`, `${X(t0).toFixed(1)},${yH}`, `${X(t1).toFixed(1)},${yH}`, `${X(t1).toFixed(1)},${yL}`, `${X(t0 + period).toFixed(1)},${yL}`); }
+    const vavg = 5 * d, avgY = 180 - vavg / 5 * 140;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const upd = p => this.setState(p, () => this._eval());
+    return {
+      lux: s.lux, luxLbl: s.lux > 70 ? "bright day" : s.lux > 35 ? "overcast / dusk" : s.lux > 10 ? "dim room" : "dark night", onLux: e => upd({ lux: +e.target.value }),
+      bits: s.bits, maxCode: c.max, onBits: e => upd({ bits: +e.target.value }),
+      thPct: s.thPct, thCode: `x > ${c.th}`, onTh: e => upd({ thPct: +e.target.value }),
+      skyBg: s.lux > 50 ? "#fff3c4" : s.lux > 20 ? "#c9c0b2" : "#2b2a3a", skyFg: s.lux > 20 ? "#2b2620" : "#faf6ef",
+      vin: c.vin.toFixed(2), code: c.code, bin, step, code1,
+      ledBg: c.on ? "#fff8dc" : "#faf6ef", ledCol: c.on ? "#f2c14e" : "#6b6156", ledGlow: c.on ? "0 0 18px 6px rgba(242,193,78,0.8)" : "none", ledTxt: c.on ? "HIGH: lamp ON" : "LOW: lamp OFF",
+      adcNote,
+      duty: s.duty, pwmVal: Math.round(d * 255), onDuty: e => { const v = +e.target.value; this.setState({ duty: v, duties: { ...s.duties, [v === 0 ? "z" : v === 100 ? "f" : v < 50 ? "lo" : "hi"]: true } }, () => this._done()); },
+      pwm: pts.join(" "), avgY: avgY.toFixed(1), avgLY: (avgY - 6).toFixed(1), avgLbl: T(`average ${vavg.toFixed(2)} V`),
+      tT: [0, 2, 4, 6, 8].map(t => ({ x: X(t).toFixed(1), label: T(t) })),
+      vavg: vavg.toFixed(2), dutyPct: s.duty + "%", rpm: Math.round(6000 * d),
+      checks: [chk(s.onSeen && s.offSeen, "switch the lamp on AND off"), chk(s.lowBits, "drop to a 4–5-bit ADC"), chk(Object.keys(s.duties).length >= 3, "try 3 PWM duty cycles")],
+    };
+  }
+}
+</script>
+</body>
+</html>

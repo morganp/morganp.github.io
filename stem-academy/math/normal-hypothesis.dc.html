@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Normal Distribution & Hypothesis Testing">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / NORMAL &amp; HYPOTHESIS TESTING</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d3a;">// HOW SURPRISING IS THIS? — LEVEL L5 (A2 / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">The normal distribution &amp; hypothesis testing</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Measure almost anything made in large numbers (bag weights, heights, bulb lifetimes) and the values pile up in a <b>bell curve</b>, set by its mean μ and standard deviation σ. A <b>hypothesis test</b> asks one question: if the claim were true, how surprising would my sample be? Very surprising means we have evidence against the claim.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// GRAPH 01 — THE BELL-CURVE LAB: MASS OF A BAG OF FLOUR, X ~ N(μ, σ²)</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MEAN μ = {{ muStr }} g</span><input type="range" min="470" max="530" step="1" value="{{ mu }}" onInput="{{ onMu }}" style="accent-color: #2b2620; width: 200px; height: 44px; margin: 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">STANDARD DEVIATION σ = {{ sdStr }} g</span><input type="range" min="4" max="20" step="0.5" value="{{ sd }}" onInput="{{ onSd }}" style="accent-color: #2b2620; width: 200px; height: 44px; margin: 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2f7d3a;">LOWER BOUND a = {{ loStr }} g</span><input type="range" min="440" max="560" step="0.5" value="{{ lo }}" onInput="{{ onLo }}" style="accent-color: #2f7d3a; width: 200px; height: 44px; margin: 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2f7d3a;">UPPER BOUND b = {{ hiStr }} g</span><input type="range" min="440" max="560" step="0.5" value="{{ hi }}" onInput="{{ onHi }}" style="accent-color: #2f7d3a; width: 200px; height: 44px; margin: 0;"></div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PRESETS</span>
+        <sc-for list="{{ presets }}" as="p" hint-placeholder-count="3">
+          <div onClick="{{ p.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px dashed #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ p.label }}</div>
+        </sc-for>
+      </div>
+      <svg viewBox="0 0 640 290" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ gxTicks }}" as="g" hint-placeholder-count="7">
+          <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="250" stroke="#ebe4d8" stroke-width="1"></line>
+          <line x1="{{ g.x }}" y1="250" x2="{{ g.x }}" y2="256" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="268" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ gyTicks }}" as="g" hint-placeholder-count="4">
+          <text x="58" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <polygon points="{{ shade }}" fill="#2f7d3a" fill-opacity="0.3"></polygon>
+        <sc-for list="{{ sdLines }}" as="s" hint-placeholder-count="7">
+          <line x1="{{ s.x }}" y1="{{ s.y }}" x2="{{ s.x }}" y2="250" stroke="#a89d8e" stroke-width="1.5" stroke-dasharray="3 3"></line>
+          <text x="{{ s.x }}" y="{{ s.ty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">{{ s.label }}</text>
+        </sc-for>
+        <polyline points="{{ bell }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+        <line x1="{{ loX }}" y1="20" x2="{{ loX }}" y2="250" stroke="#2f7d3a" stroke-width="2.5"></line>
+        <line x1="{{ hiX }}" y1="20" x2="{{ hiX }}" y2="250" stroke="#2f7d3a" stroke-width="2.5"></line>
+        <line x1="64" y1="250" x2="620" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="64" y1="20" x2="64" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <text x="342" y="284" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">mass of bag, x (g)</text>
+        <text x="16" y="135" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 135)">probability density (per g)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>probability density curve</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(47,125,58,0.3); border: 1.5px solid #2f7d3a;"></span>P(a &lt; X &lt; b) = shaded area</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 14px; border-left: 1.5px dashed #a89d8e;"></span>μ, μ ± σ, μ ± 2σ, μ ± 3σ</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">P({{ loStr }} &lt; X &lt; {{ hiStr }})</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px;">{{ probStr }}</span></div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">STANDARDISED: z = (x − μ) ⁄ σ</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">{{ zStr }}</span></div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">The total area under the curve is 1. Probability is <b>area</b>, so P(X = exactly 500 g) is zero: only ranges have probability. Change σ and the curve squashes or stretches, but the percentages within 1, 2 and 3 standard deviations never change.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// FIG. 01 — A CLAIM ON TRIAL</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">CASE</span>
+        <sc-for list="{{ caseBtns }}" as="b" hint-placeholder-count="3">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.label }}</div>
+        </sc-for>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.5; color: #2b2620;">{{ caseText }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620;">{{ hyp }}</span>
+      </div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SAMPLE SIZE n = {{ n }}</span><input type="range" min="5" max="60" step="1" value="{{ n }}" onInput="{{ onN }}" style="accent-color: #2f7d3a; width: 200px; height: 44px; margin: 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SIGNIFICANCE LEVEL α</span>
+          <div style="display: flex; gap: 6px;">
+            <sc-for list="{{ alphaBtns }}" as="b" hint-placeholder-count="3">
+              <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; min-width: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ b.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ALTERNATIVE H₁</span>
+          <div style="display: flex; gap: 6px;">
+            <sc-for list="{{ tailBtns }}" as="b" hint-placeholder-count="2">
+              <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div onClick="{{ onDraw }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">DRAW A SAMPLE</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// GRAPH 02 — YOUR SAMPLE</div>
+      <svg viewBox="0 0 640 90" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="40" y1="60" x2="620" y2="60" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ sTicks }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="60" x2="{{ g.x }}" y2="66" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="78" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="{{ claimSX }}" y1="10" x2="{{ claimSX }}" y2="60" stroke="#2b2620" stroke-width="2" stroke-dasharray="5 4"></line>
+        <sc-for list="{{ sDots }}" as="d" hint-placeholder-count="0">
+          <circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" fill="#2a6fb0" fill-opacity="0.75"></circle>
+        </sc-for>
+        <sc-if value="{{ hasSample }}">
+          <line x1="{{ xbarSX }}" y1="8" x2="{{ xbarSX }}" y2="60" stroke="#e8590c" stroke-width="3"></line>
+        </sc-if>
+        <text x="620" y="88" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">{{ unitLabel }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 11px; height: 11px; border-radius: 50%; background: #2a6fb0;"></span>one item in the sample</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 14px; border-left: 3px solid #e8590c;"></span>sample mean x̄</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 14px; border-left: 2px dashed #2b2620;"></span>claimed mean μ₀</span>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// GRAPH 03 — WHERE x̄ FALLS IF H₀ IS TRUE: X̄ ~ N(μ₀, σ² ⁄ n)</div>
+      <svg viewBox="0 0 640 250" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ critPolys }}" as="c" hint-placeholder-count="0">
+          <polygon points="{{ c }}" fill="#b0472e" fill-opacity="0.22"></polygon>
+        </sc-for>
+        <sc-for list="{{ pPolys }}" as="c" hint-placeholder-count="0">
+          <polygon points="{{ c }}" fill="#e8590c" fill-opacity="0.55"></polygon>
+        </sc-for>
+        <polyline points="{{ nullCurve }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+        <sc-for list="{{ nTicks }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="210" x2="{{ g.x }}" y2="216" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="228" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ critLines }}" as="c" hint-placeholder-count="0">
+          <line x1="{{ c.x }}" y1="30" x2="{{ c.x }}" y2="210" stroke="#b0472e" stroke-width="2" stroke-dasharray="6 4"></line>
+        </sc-for>
+        <line x1="40" y1="210" x2="620" y2="210" stroke="#2b2620" stroke-width="2"></line>
+        <sc-if value="{{ hasSample }}">
+          <line x1="{{ xbarNX }}" y1="14" x2="{{ xbarNX }}" y2="210" stroke="#e8590c" stroke-width="3"></line>
+          <text x="{{ xbarNX }}" y="12" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">{{ xbarLabel }}</text>
+        </sc-if>
+        <text x="330" y="246" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">{{ meanAxis }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>distribution of x̄ if the claim is true</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(176,71,46,0.22); border: 1.5px dashed #b0472e;"></span>critical region (total area α)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(232,89,12,0.55); border: 1.5px solid #2b2620;"></span>p-value: as extreme as x̄, or more</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">SAMPLE MEAN x̄</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ xbarStr }}</span></div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">TEST STATISTIC z = (x̄ − μ₀) ⁄ (σ ⁄ √n)</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ zTest }}</span></div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">p-VALUE</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ pStr }}</span></div>
+      </div>
+      <div style="border: 2px solid #2b2620; background: {{ verdictBg }}; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: {{ verdictFg }};">{{ verdictHead }}</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.5; color: {{ verdictFg }};">{{ verdictText }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div onClick="{{ onReveal }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 14px; border: 1.5px dashed #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">REVEAL THE TRUE MEAN</div>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42; flex: 1; min-width: 240px;">{{ revealText }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// TABLE 01 — THE FIVE STEPS OF A HYPOTHESIS TEST</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'Space Grotesk', sans-serif; font-size: 13px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">STEP</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">WHAT YOU WRITE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">1</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">State H₀ (μ = μ₀) and H₁ (μ &lt; μ₀, μ &gt; μ₀ or μ ≠ μ₀). Decide this <b>before</b> seeing the data.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">2</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">Assume H₀: X̄ ~ N(μ₀, σ² ⁄ n).</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">3</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">Find the p-value (or the critical region) at significance level α.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">4</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">Compare: p &lt; α → reject H₀. Otherwise do not reject H₀.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-family: 'IBM Plex Mono', monospace; font-weight: 600;">5</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">Conclude <b>in context</b>, without certainty: "there is sufficient evidence that…"</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">WHY "NOT REJECTED" ISN'T "PROVED TRUE"</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">A test works like a court: H₀ is innocent until proven guilty. "Not guilty" means the evidence was not strong enough, not that the defendant is innocent. Rejecting a true H₀ is a <b>Type I error</b> (probability α). Failing to reject a false H₀ is a <b>Type II error</b>. Bigger samples make the curve in GRAPH 03 narrower and Type II errors rarer.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> A-level Maths (AQA, Edexcel, OCR): Year 1 tests a binomial proportion; Year 2 adds the normal distribution, a test for a normal mean with known variance, and testing correlation coefficients. Type I/II errors and t-tests are mostly <b>Further Maths</b>. In Scotland this is <b>Advanced Higher Statistics</b>, not Higher Mathematics. The <a href="distributions.html">Galton board on Sampling &amp; distributions</a> shows where the bell shape comes from.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="normal-hypothesis" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Normal_distribution" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Normal distribution ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Statistical_hypothesis_test" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Statistical hypothesis test ↗</a>
+        <a href="https://en.wikipedia.org/wiki/P-value" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — p-value ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="complex-proof.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Complex numbers &amp; proof →</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / NORMAL DISTRIBUTION &amp; HYPOTHESIS TESTING</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mu: 500, sd: 8, lo: 492, hi: 508, ci: 0, n: 20, alpha: 0.05, two: false, sample: null, reveal: false, rejected: false, kept: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("normal-hypothesis"); }
+  _check() {
+    const s = this.state;
+    if (s.rejected && s.kept && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("normal-hypothesis", { via: "both-verdicts" }); }
+  }
+  _erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+  _Phi(z) { return 0.5 * (1 + this._erf(z / Math.SQRT2)); }
+  _invPhi(p) { let lo = -8, hi = 8; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (this._Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+  _gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  _cases() {
+    return [
+      { label: "FLOUR", text: "A mill says its bags hold 500 g on average, with σ = 8 g. A trading-standards officer suspects the bags are underweight.", mu0: 500, sd: 8, truth: 500, unit: "g", what: "mass of bag", dir: "<" },
+      { label: "CRISPS", text: "A factory claims its crisp packets average 500 g (σ = 8 g). A rival suspects the machine has drifted low.", mu0: 500, sd: 8, truth: 495, unit: "g", what: "mass of packet", dir: "<" },
+      { label: "BULBS", text: "A maker claims its LED bulbs last 1000 hours on average (σ = 40 h). A reviewer suspects they last less.", mu0: 1000, sd: 40, truth: 978, unit: "h", what: "lifetime", dir: "<" },
+    ];
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const st = this.state;
+    const fm = (x, d = 1) => (+x.toFixed(d)).toString().replace("-", "−");
+    const pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+
+    // GRAPH 01
+    const X = x => 64 + (x - 440) / 120 * 556, PK = 1 / (4 * Math.sqrt(2 * Math.PI)), Yd = d => 250 - d / PK * 220;
+    const bell = Array.from({ length: 241 }, (_, i) => { const x = 440 + i * 0.5; return X(x).toFixed(1) + "," + Yd(pdf(x, st.mu, st.sd)).toFixed(1); }).join(" ");
+    const a = Math.min(st.lo, st.hi), b = Math.max(st.lo, st.hi);
+    const sh = [`${X(a).toFixed(1)},250`];
+    for (let x = a; x <= b + 1e-9; x += Math.max(0.25, (b - a) / 200)) sh.push(X(x).toFixed(1) + "," + Yd(pdf(x, st.mu, st.sd)).toFixed(1));
+    sh.push(X(b).toFixed(1) + "," + Yd(pdf(b, st.mu, st.sd)).toFixed(1), `${X(b).toFixed(1)},250`);
+    const prob = this._Phi((b - st.mu) / st.sd) - this._Phi((a - st.mu) / st.sd);
+    const sdLines = [-3, -2, -1, 0, 1, 2, 3].map(k => { const x = st.mu + k * st.sd; return { x: X(x).toFixed(1), y: Yd(pdf(x, st.mu, st.sd)).toFixed(1), ty: (Yd(pdf(x, st.mu, st.sd)) - 6).toFixed(1), label: T(k === 0 ? "μ" : (k > 0 ? "+" : "−") + Math.abs(k) + "σ"), k }; }).filter(s => +s.x >= 64 && +s.x <= 620);
+    const yt = [0, 0.025, 0.05, 0.075, 0.1].filter(d => d <= PK * 1.01);
+    const set = (k) => this.setState({ lo: +(this.state.mu - k * this.state.sd).toFixed(1), hi: +(this.state.mu + k * this.state.sd).toFixed(1) });
+
+    // FIG 01 test
+    const C = this._cases()[st.ci], se = C.sd / Math.sqrt(st.n);
+    const sample = st.sample, has = !!sample;
+    const xbar = has ? sample.reduce((s, v) => s + v, 0) / sample.length : null;
+    const z = has ? (xbar - C.mu0) / se : 0;
+    const pval = has ? (st.two ? 2 * (1 - this._Phi(Math.abs(z))) : this._Phi(z)) : null;
+    const zc = st.two ? this._invPhi(1 - st.alpha / 2) : this._invPhi(st.alpha);
+    const span = 4.2 * se, nlo = C.mu0 - span, nhi = C.mu0 + span;
+    const NX = x => 40 + (x - nlo) / (nhi - nlo) * 580, NPK = pdf(C.mu0, C.mu0, se), NY = d => 210 - d / NPK * 170;
+    const clampN = x => Math.max(nlo, Math.min(nhi, x));
+    const poly = (u, v) => { u = clampN(u); v = clampN(v); if (v - u < 1e-9) return null; const p = [`${NX(u).toFixed(1)},210`]; for (let i = 0; i <= 60; i++) { const x = u + (v - u) * i / 60; p.push(NX(x).toFixed(1) + "," + NY(pdf(x, C.mu0, se)).toFixed(1)); } p.push(`${NX(v).toFixed(1)},210`); return p.join(" "); };
+    const nullCurve = Array.from({ length: 161 }, (_, i) => { const x = nlo + (nhi - nlo) * i / 160; return NX(x).toFixed(1) + "," + NY(pdf(x, C.mu0, se)).toFixed(1); }).join(" ");
+    let critPolys, critLines;
+    if (st.two) { const c1 = C.mu0 - zc * se, c2 = C.mu0 + zc * se; critPolys = [poly(nlo, c1), poly(c2, nhi)]; critLines = [c1, c2]; }
+    else { const c1 = C.mu0 + zc * se; critPolys = [poly(nlo, c1)]; critLines = [c1]; }
+    critPolys = critPolys.filter(Boolean); critLines = critLines.map(c => ({ x: NX(c).toFixed(1) }));
+    let pPolys = [];
+    if (has) {
+      if (st.two) { const d = Math.abs(xbar - C.mu0); pPolys = [poly(nlo, C.mu0 - d), poly(C.mu0 + d, nhi)]; }
+      else pPolys = [poly(nlo, xbar)];
+      pPolys = pPolys.filter(Boolean);
+    }
+    const nTicks = [-3, -2, -1, 0, 1, 2, 3].map(k => ({ x: NX(C.mu0 + k * se).toFixed(1), label: T(fm(C.mu0 + k * se, 1)) }));
+    const slo = C.mu0 - 3.5 * C.sd, shi = C.mu0 + 3.5 * C.sd, SX = x => 40 + (Math.max(slo, Math.min(shi, x)) - slo) / (shi - slo) * 580;
+    const bins = {};
+    const sDots = has ? sample.map(v => { const x = SX(v), bk = Math.round(x / 7); bins[bk] = (bins[bk] || 0) + 1; return { x: x.toFixed(1), y: (56 - (bins[bk] - 1) * 7).toFixed(1) }; }) : [];
+    const sTicks = [-3, -1.5, 0, 1.5, 3].map(k => ({ x: SX(C.mu0 + k * C.sd).toFixed(1), label: T(fm(C.mu0 + k * C.sd, 0)) }));
+    const rej = has && pval < st.alpha;
+    const h1 = st.two ? "μ ≠ " + C.mu0 : "μ < " + C.mu0;
+    let verdictHead, verdictText, verdictBg = "#faf6ef", verdictFg = "#2b2620";
+    if (!has) { verdictHead = "AWAITING EVIDENCE"; verdictText = "Press DRAW A SAMPLE to measure n items."; }
+    else if (rej) { verdictHead = `p = ${pval < 0.0001 ? "< 0.0001" : pval.toFixed(4)} < α = ${st.alpha}: REJECT H₀`; verdictText = `If the true mean really were ${C.mu0} ${C.unit}, a sample mean this far ${st.two ? "from it" : "below it"} would happen less than ${st.alpha * 100}% of the time. There is sufficient evidence at the ${st.alpha * 100}% level that ${h1} ${C.unit}.`; verdictBg = "#b0472e"; verdictFg = "#faf6ef"; }
+    else { verdictHead = `p = ${pval.toFixed(4)} ≥ α = ${st.alpha}: DO NOT REJECT H₀`; verdictText = `A sample mean of ${fm(xbar, 2)} ${C.unit} is not surprising enough if the claim is true. There is insufficient evidence at the ${st.alpha * 100}% level that ${h1} ${C.unit}. That is not proof the claim is right.`; verdictBg = "#2f7d3a"; verdictFg = "#faf6ef"; }
+    let revealText = "The true mean is hidden, as in real life. Test first, then peek.";
+    if (st.reveal) {
+      const lie = C.truth !== C.mu0;
+      revealText = `True mean: ${C.truth} ${C.unit}. ` + (!has ? "" : lie ? (rej ? "The claim was false and you rejected it. Correct." : "The claim was false but you did not reject it: a Type II error. Try a bigger sample.") : (rej ? "The claim was TRUE but you rejected it: a Type I error. This happens α of the time, by chance alone." : "The claim was true and you did not reject it. Correct."));
+    }
+    const draw = () => { const s = Array.from({ length: this.state.n }, () => C.truth + C.sd * this._gauss()); const xb = s.reduce((p, v) => p + v, 0) / s.length; const zz = (xb - C.mu0) / (C.sd / Math.sqrt(s.length)); const pv = this.state.two ? 2 * (1 - this._Phi(Math.abs(zz))) : this._Phi(zz); const r = pv < this.state.alpha; this.setState({ sample: s, reveal: false, rejected: this.state.rejected || r, kept: this.state.kept || !r }, () => this._check()); };
+    const btn = (on, label, onPick) => ({ label, onPick, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+
+    return {
+      mu: st.mu, sd: st.sd, lo: st.lo, hi: st.hi, muStr: fm(st.mu, 0), sdStr: fm(st.sd, 1), loStr: fm(a, 1), hiStr: fm(b, 1),
+      onMu: e => this.setState({ mu: +e.target.value }), onSd: e => this.setState({ sd: +e.target.value }),
+      onLo: e => this.setState({ lo: +e.target.value }), onHi: e => this.setState({ hi: +e.target.value }),
+      presets: [1, 2, 3].map(k => ({ label: `μ ± ${k}σ (${["68%", "95%", "99.7%"][k - 1]})`, onPick: () => set(k) })),
+      gxTicks: [440, 460, 480, 500, 520, 540, 560].map(v => ({ x: X(v).toFixed(1), label: T(v) })),
+      gyTicks: yt.map(d => ({ ty: (Yd(d) + 3.5).toFixed(1), label: T(d) })),
+      bell, shade: sh.join(" "), sdLines, loX: X(a).toFixed(1), hiX: X(b).toFixed(1),
+      probStr: (prob * 100).toFixed(2) + "%", zStr: `z from ${fm((a - st.mu) / st.sd, 2)} to ${fm((b - st.mu) / st.sd, 2)}`,
+      caseBtns: this._cases().map((c, i) => btn(st.ci === i, c.label, () => this.setState({ ci: i, sample: null, reveal: false }))),
+      caseText: C.text, hyp: `H₀: μ = ${C.mu0} ${C.unit}    H₁: ${h1} ${C.unit}`,
+      n: st.n, onN: e => this.setState({ n: +e.target.value, sample: null, reveal: false }),
+      alphaBtns: [0.1, 0.05, 0.01].map(v => btn(st.alpha === v, v * 100 + "%", () => this.setState({ alpha: v }))),
+      tailBtns: [btn(!st.two, "ONE-TAILED (<)", () => this.setState({ two: false })), btn(st.two, "TWO-TAILED (≠)", () => this.setState({ two: true }))],
+      onDraw: draw, hasSample: has, sDots, sTicks, claimSX: SX(C.mu0).toFixed(1), xbarSX: has ? SX(xbar).toFixed(1) : 0,
+      unitLabel: T(`${C.what} (${C.unit})`),
+      nullCurve, critPolys, pPolys, critLines, nTicks, xbarNX: has ? NX(clampN(xbar)).toFixed(1) : 0, xbarLabel: T(has ? `x̄ = ${fm(xbar, 2)}` : ""),
+      meanAxis: T(`sample mean, x̄ (${C.unit})   ·   σ ⁄ √n = ${fm(se, 2)} ${C.unit}`),
+      xbarStr: has ? `${fm(xbar, 2)} ${C.unit}` : "—", zTest: has ? fm(z, 3) : "—", pStr: has ? (pval < 0.0001 ? "< 0.0001" : pval.toFixed(4)) : "—",
+      verdictHead, verdictText, verdictBg, verdictFg,
+      onReveal: () => this.setState({ reveal: true }), revealText,
+      checks: [chk(st.rejected, "reach a REJECT verdict"), chk(st.kept, "reach a DO NOT REJECT verdict")],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
 <script type="text/babel" src="tweaks-panel.jsx"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,20 +31,7 @@
   .notation-scroll::-webkit-scrollbar-track { background: var(--border); border-radius: 2px; }
   .notation-scroll::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
 
-  /* ── STICK ANIMATIONS — two identical pairs so alternating names restart animation ── */
-  @keyframes strikeLeft1  { 0%{transform:rotate(-22deg)} 20%{transform:rotate(14deg)} 100%{transform:rotate(-22deg)} }
-  @keyframes strikeLeft2  { 0%{transform:rotate(-22deg)} 20%{transform:rotate(14deg)} 100%{transform:rotate(-22deg)} }
-  @keyframes strikeRight1 { 0%{transform:rotate(22deg)}  20%{transform:rotate(-14deg)} 100%{transform:rotate(22deg)} }
-  @keyframes strikeRight2 { 0%{transform:rotate(22deg)}  20%{transform:rotate(-14deg)} 100%{transform:rotate(22deg)} }
-  .stick-l { transform-box: fill-box; transform-origin: 50% 100%; transform: rotate(-22deg); }
-  .stick-r { transform-box: fill-box; transform-origin: 50% 100%; transform: rotate(22deg); }
-
-  /* ── NOTE PULSE ── */
-  @keyframes notePulse {
-    0%   { opacity: 1; }
-    50%  { opacity: 0.6; }
-    100% { opacity: 1; }
-  }
+  /* ── STICKS: motion is drawn per frame by the pose engine (see useEngineLoop) ── */
 
   /* ── PRINT ── */
   @media print {
@@ -110,38 +98,291 @@ function stickingString(pattern) {
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "layout": "center",
-  "drumScale": 1.4
+  "drumScale": 1.4,
+  "animStyle": "drummer"
 }/*EDITMODE-END*/;
 
-/* ── DRUM PAD SVG ── */
-function DrumPad({ activeHand, lKey, rKey, scale = 1 }) {
-  const W = Math.round(220 * scale), H = Math.round(215 * scale);
-  // Alternate between two identical animation names so the browser restarts
-  // the animation every time the key increments — no imperative DOM manipulation.
-  const lAnim = lKey > 0
-    ? `${lKey % 2 ? 'strikeLeft1' : 'strikeLeft2'} 0.14s ease-out`
-    : 'none';
-  const rAnim = rKey > 0
-    ? `${rKey % 2 ? 'strikeRight1' : 'strikeRight2'} 0.14s ease-out`
-    : 'none';
+/* ── TIMING HELPERS ── */
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = s => s * s * (3 - 2 * s);
+const D2R = Math.PI / 180;
+const HANDS = ['L', 'R'];
+const HAND_COLOR = { L: '#5a9fff', R: '#ff8060' };
 
+// UI transition timings derive from the note interval (ms).
+function timingFor(intervalMs) {
+  return { flash: clamp(intervalMs * 0.5, 40, 140) };
+}
+
+/* ── POSE ENGINE ──
+   Every stick height is a pure function of absolute time (performance.now()),
+   derived from the list of scheduled impacts per hand. The stick is already
+   descending before a note is due and lands exactly on the impact time, then
+   rebounds. Nothing here touches React; renderers sample it every frame.
+   Height: 0 = on the head, 1 = full lift (slow accent). */
+
+// Rest height between phrases; lower at fast tempo so the hover never dwarfs the strokes.
+const hoverFor = I => clamp(0.1 + I / 2000, 0.15, 0.3);
+// How high a stroke can lift for a given gap (ms) between impacts of one hand.
+const reach = g => Math.pow(clamp(g / 900, 0, 1), 0.9);
+const LIFT = { accent: 1, tap: 0.55, grace: 0.14, drag: 0.12 };
+
+function apexFor(next, g) {
+  if (next.kind === 'buzz') return 0.3 * next.amp * clamp(g / 70, 0.3, 1);
+  const a = LIFT[next.kind] * reach(g);
+  // Moeller idea: an accent is always prepared clearly higher than a tap.
+  return Math.max(next.kind === 'accent' ? 0.2 : 0.012, a);
+}
+// Impact to impact: quick rebound (power out), apex, accelerating fall (power in).
+// Velocity at both ends is nonzero, so the stick never stops on the head.
+function arcH(u, apex) {
+  const ua = 0.42;
+  if (u < ua) { const s = u / ua; return apex * (1 - (1 - s) * (1 - s)); }
+  return apex * (1 - Math.pow((u - ua) / (1 - ua), 2.2));
+}
+// From hovering at h0: lift smoothly to the apex, then fall onto the impact.
+function prepH(u, h0, apex) {
+  if (apex <= h0 + 0.02) return h0 * (1 - Math.pow(u, 2.2));
+  const ua = 0.45;
+  if (u < ua) return h0 + (apex - h0) * (0.5 - 0.5 * Math.cos(Math.PI * u / ua));
+  return apex * (1 - Math.pow((u - ua) / (1 - ua), 2.2));
+}
+function segH(prev, next, I, t) {
+  const hv = hoverFor(I);
+  const d1 = clamp(0.8 * I, 100, 400);              // rebound to hover
+  const rebound = () => {
+    if (!prev) return hv;
+    const s = (t - prev.t) / d1;
+    return s >= 1 ? hv : hv * (1 - Math.pow(1 - s, 3));
+  };
+  if (!next) return rebound();
+  const g = prev ? next.t - prev.t : Infinity;
+  if (g < 1) return 0;
+  if (g <= Math.max(2.2 * I, 420)) return arcH((t - prev.t) / g, apexFor(next, g));
+  // Long gap: rebound, hover at rest, then prepare the next stroke.
+  let d2 = clamp(1.4 * I, 160, 900);
+  if (next.kind !== 'tap' && next.kind !== 'accent') d2 *= 0.5;
+  if (t >= next.t - d2) return prepH((t - (next.t - d2)) / d2, hv, Math.max(hv, apexFor(next, 2 * I)));
+  return rebound();
+}
+function heightAt(list, I, t) {
+  let lo = 0, hi = list.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (list[m].t <= t) lo = m + 1; else hi = m; }
+  return segH(list[lo - 1], list[lo], I, t);
+}
+// A schedule may blend in from the one it replaced (BPM change, start, stop),
+// so the pose stays continuous however often the schedule changes.
+function heightIn(s, hand, t) {
+  const h = heightAt(s.imp[hand], s.I, t);
+  if (!s.old) return h;
+  const k = (t - s.start) / s.dur;
+  if (k >= 1) return h;
+  const ho = heightIn(s.old, hand, t);
+  return k <= 0 ? ho : lerp(ho, h, smooth(k));
+}
+
+class PoseEngine {
+  constructor() {
+    this.playing = false; this.pattern = [];
+    this.base = 0; this.baseN = 0; this.nextN = 0; this.notes = [];
+    this.cur = { imp: { L: [], R: [] }, I: 500, old: null, start: 0, dur: 1 };
+    this.lastPoll = 0; this.onNote = null; this.subs = new Set();
+  }
+  get I() { return this.cur.I; }
+  subscribe(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
+  wake() { this.subs.forEach(f => f()); }
+  noteTime(n) { return this.base + (n - this.baseN) * this.cur.I; }
+  reschedule(now, I, keep) {
+    const p = this.cur;
+    this.cur = { imp: { L: p.imp.L.filter(keep), R: p.imp.R.filter(keep) },
+                 I, old: p, start: now, dur: clamp(I * 0.9, 140, 320) };
+  }
+  start(pattern, I, now) {
+    this.reschedule(now, I, x => x.t <= now);
+    this.pattern = pattern; this.playing = true; this.notes = [];
+    // Lead-in of one preparation window so the first stroke can lift and fall.
+    this.base = now + clamp(1.4 * I, 160, 900); this.baseN = 0; this.nextN = 0;
+    this.lastPoll = now;
+    this.generate(now); this.wake();
+  }
+  stop(now) {
+    this.playing = false; this.notes = [];
+    this.reschedule(now, this.cur.I, x => x.t <= now);
+    this.wake();
+  }
+  // Keep the next pending note where it is; later notes use the new interval.
+  setTempo(I, now) {
+    if (!this.playing) { this.reschedule(now, I, () => true); this.wake(); return; }
+    const pivot = this.notes.find(x => !x.clicked && x.t > now);
+    let keepN;
+    if (pivot) { this.base = pivot.t; this.baseN = pivot.n; keepN = pivot.n; }
+    else { this.base = now + I; this.baseN = this.nextN; keepN = this.nextN - 1; }
+    this.reschedule(now, I, x => x.t <= now || x.n <= keepN);
+    this.notes = this.notes.filter(x => x.n <= keepN);
+    this.nextN = keepN + 1;
+    this.generate(now); this.wake();
+  }
+  // Timers starved (background tab): restart the grid from now instead of bursting.
+  resyncIfStarved(now) {
+    const u = this.notes.find(x => !x.clicked);
+    if (!u || u.t >= now - 2 * this.cur.I) return;
+    this.base = now + this.cur.I; this.baseN = u.n;
+    this.reschedule(now, this.cur.I, x => x.t <= now || x.n < u.n);
+    this.notes = this.notes.filter(x => x.n < u.n);
+    this.nextN = u.n;
+    this.generate(now);
+  }
+  // Lookahead: notes and impacts are known several intervals ahead.
+  generate(now) {
+    if (!this.playing || !this.pattern.length) return;
+    const horizon = now + Math.max(8 * this.cur.I, 1200);
+    while (this.noteTime(this.nextN) <= horizon) this.addNote(this.nextN++);
+    this.prune(now);
+  }
+  addNote(n) {
+    const I = this.cur.I, idx = n % this.pattern.length, note = this.pattern[idx];
+    const t = this.noteTime(n);
+    this.notes.push({ n, idx, t, note, clicked: false });
+    const add = (hand, tt, kind, amp) => this.insert(hand, { t: tt, kind, amp, n });
+    if (note.grace) add(note.grace, t - clamp(I * 0.14, 22, 60), 'grace', 0.3);
+    if (note.drag) {
+      const dg = clamp(I * 0.15, 22, 55), hs = note.drag.split('');
+      hs.forEach((hh, i) => add(hh, t - (hs.length - i) * dg, 'drag', 0.3));
+    }
+    add(note.h, t, note.accent ? 'accent' : 'tap', note.accent ? 1 : 0.6);
+    if (note.buzz) {
+      // Decaying, accelerating micro bounces after the buzz stroke.
+      const D = clamp(I * 0.8, 80, 600), m = clamp(Math.round(D / 42), 3, 10);
+      for (let k = 1; k <= m; k++) add(note.h, t + D * Math.pow(k / m, 0.75), 'buzz', 0.35 * (1 - k / (m + 1)));
+    }
+  }
+  insert(hand, x) {
+    let a = this.cur.imp[hand];
+    // A real stroke cuts off any buzz bounces still ringing on that hand
+    // (matters when the tempo changes while a long buzz is scheduled).
+    if (x.kind !== 'buzz') a = this.cur.imp[hand] = a.filter(y => y.kind !== 'buzz' || y.t < x.t - 15);
+    let i = a.length;
+    while (i > 0 && a[i - 1].t > x.t) i--;
+    a.splice(i, 0, x);
+  }
+  prune(now) {
+    HANDS.forEach(h => { const a = this.cur.imp[h]; while (a.length > 2 && a[1].t < now - 2500) a.shift(); });
+    while (this.notes.length && this.notes[0].clicked && this.notes[0].t < now - 2500) this.notes.shift();
+    let s = this.cur;
+    while (s.old) { if (now - s.start > s.dur + 2500) { s.old = null; break; } s = s.old; }
+  }
+  height(hand, t) { return heightIn(this.cur, hand, t); }
+  sample(hand, t) {
+    const h = this.height(hand, t);
+    return { h, v: (h - this.height(hand, t - 5)) / 5 };   // v: height per ms
+  }
+  nextImpact(hand, t) { return this.cur.imp[hand].find(x => x.t > t) || null; }
+  animating(t) {
+    if (this.playing) return true;
+    const s = this.cur;
+    if (t < s.start + s.dur) return true;
+    const last = Math.max(...HANDS.map(h => { const a = s.imp[h]; return a.length ? a[a.length - 1].t : -1e9; }));
+    return t < last + clamp(0.8 * s.I, 100, 400) + 30;
+  }
+  // Impacts (and note highlights) that happened since the previous poll.
+  collectHits(t) {
+    const from = Math.max(this.lastPoll, t - 400);
+    this.lastPoll = t;
+    const hits = [];
+    HANDS.forEach(hand => this.cur.imp[hand].forEach(x => {
+      if (x.t > from && x.t <= t) hits.push({ hand, t: x.t, kind: x.kind, amp: x.amp });
+    }));
+    let last = null;
+    for (const nt of this.notes) if (nt.t > from && nt.t <= t) last = nt;
+    if (last && this.onNote) this.onNote(last);
+    this.prune(t);
+    return hits;
+  }
+}
+
+/* ── RENDER LOOP ──
+   One requestAnimationFrame loop per mounted scene. It writes SVG attributes
+   directly through refs (no React state) and sleeps when nothing moves. */
+function useEngineLoop(engine, drawRef) {
+  useEffect(() => {
+    let raf = 0, running = false, alive = true;
+    const frame = () => {
+      if (!alive) return;
+      const t = performance.now();
+      const hits = engine.collectHits(t);
+      let busy = false;
+      try { busy = drawRef.current ? !!drawRef.current(t, hits) : false; }
+      catch (e) { console.error('[drum anim]', e); }
+      if (engine.animating(t) || busy) raf = requestAnimationFrame(frame);
+      else running = false;
+    };
+    const wake = () => { if (alive && !running) { running = true; raf = requestAnimationFrame(frame); } };
+    const unsub = engine.subscribe(wake);
+    wake();
+    return () => { alive = false; cancelAnimationFrame(raf); unsub(); };
+  }, [engine]);
+}
+const setA = (el, a) => { if (el) for (const k in a) el.setAttribute(k, a[k]); };
+const r2 = v => Math.round(v * 100) / 100;
+const usePool = n => useRef(Array.from({ length: n }, () => ({ t0: -1e9, dur: 1, el: null }))).current;
+function spawnFx(pool, data) {
+  let best = pool[0];
+  for (const p of pool) if (p.t0 < best.t0) best = p;
+  return Object.assign(best, data);
+}
+// Downward speed normalised to 0..1 (for blur, stretch, glow).
+const fallSpeed = v => clamp(-v * 300, 0, 1);
+const useLastHits = () => useRef({ L: { t: -1e9, amp: 0, kind: '' }, R: { t: -1e9, amp: 0, kind: '' } }).current;
+
+/* ── SCENE A: CLASSIC (front view, rotating sticks) ── */
+const CL_REST = -22, CL_STRIKE = 14;
+function ClassicScene({ engine, W, H, reduced }) {
+  const el = useRef({}).current;
+  const ripples = usePool(6);
+  const last = useLastHits();
+  const drawRef = useRef(null);
+  drawRef.current = (t, hits) => {
+    const I = engine.I;
+    HANDS.forEach(hand => {
+      const { h } = engine.sample(hand, t);
+      const a = reduced
+        ? CL_REST + (CL_STRIKE - CL_REST) * 0.35 * (1 - clamp(h / hoverFor(I), 0, 1))
+        : CL_STRIKE - 44 * Math.pow(Math.min(1, h / 0.6), 0.8);   // stays inside the frame
+      const dir = hand === 'L' ? 1 : -1, px = hand === 'L' ? 62 : 158;
+      setA(el[hand], { transform: `rotate(${r2(dir * a)} ${px} 195)` });
+    });
+    hits.forEach(x => {
+      last[x.hand] = x;
+      if (!reduced && x.amp >= 0.15) spawnFx(ripples, { t0: x.t, dur: clamp(I * 1.6, 120, 450), hand: x.hand, amp: x.amp });
+    });
+    let busy = false;
+    ripples.forEach(p => {
+      const k = (t - p.t0) / p.dur;
+      if (k < 0 || k >= 1) { setA(p.el, { opacity: 0 }); return; }
+      busy = true;
+      const s = 0.35 + k * (0.65 + 0.3 * p.amp);
+      setA(p.el, { cx: p.hand === 'L' ? 80 : 140, rx: r2(34 * s), ry: r2(9 * s), stroke: HAND_COLOR[p.hand],
+                   opacity: r2((0.35 + 0.45 * p.amp) * (1 - k) * (1 - k)) });
+    });
+    const lh = last.L.t > last.R.t ? last.L : last.R;
+    const fk = (t - lh.t) / clamp(I * 0.6, 60, 200);
+    setA(el.flash, { opacity: fk >= 0 && fk < 1 ? r2((1 - fk) * (0.5 + 0.5 * lh.amp)) : 0,
+                     fill: lh === last.R ? 'rgba(255,128,96,0.32)' : 'rgba(90,159,255,0.32)' });
+    return busy || (fk >= 0 && fk < 1);
+  };
+  useEngineLoop(engine, drawRef);
   return (
     <svg viewBox="0 0 220 215" width={W} height={H} aria-hidden="true">
-      {/* Shell */}
       <ellipse cx="110" cy="148" rx="82" ry="20" fill="#1a140a" stroke="#2e2010" strokeWidth="2"/>
       <rect x="28" y="120" width="164" height="28" fill="#1a140a"/>
-      {/* Snare wires */}
       {[0,1,2,3,4].map(i => (
-        <line key={i} x1="50" y1={142+i} x2="170" y2={142+i}
-          stroke="#3a2c18" strokeWidth="0.5" opacity="0.6"/>
+        <line key={i} x1="50" y1={142+i} x2="170" y2={142+i} stroke="#3a2c18" strokeWidth="0.5" opacity="0.6"/>
       ))}
-      {/* Head shadow */}
       <ellipse cx="110" cy="122" rx="82" ry="22" fill="#0d0905"/>
-      {/* Head */}
       <ellipse cx="110" cy="118" rx="82" ry="22" fill="#c8b480" stroke="#907850" strokeWidth="1.5"/>
       <ellipse cx="110" cy="118" rx="70" ry="18" fill="none" stroke="#b0a068" strokeWidth="0.8" opacity="0.5"/>
       <ellipse cx="110" cy="118" rx="50" ry="13" fill="none" stroke="#b0a068" strokeWidth="0.5" opacity="0.3"/>
-      {/* Tension rods */}
       {[0,45,90,135,180,225,270,315].map((deg, i) => {
         const rad = deg * Math.PI / 180;
         const ex = 85 * Math.cos(rad), ey = 23 * Math.sin(rad) * 0.95;
@@ -151,30 +392,503 @@ function DrumPad({ activeHand, lKey, rKey, scale = 1 }) {
             transform={`rotate(${deg},${110+ex},${118+ey})`}/>
         );
       })}
-      {/* Hit flash on drum head */}
-      {activeHand && (
-        <ellipse cx="110" cy="118" rx="36" ry="10"
-          fill={activeHand === 'R' ? 'rgba(255,128,96,0.28)' : 'rgba(90,159,255,0.28)'}/>
-      )}
-
-      {/* LEFT STICK — animation driven by lAnim prop */}
-      <g className="stick-l" style={{ animation: lAnim }}>
+      <ellipse ref={e => (el.flash = e)} cx="110" cy="118" rx="36" ry="10" opacity="0"/>
+      {ripples.map((p, i) => (
+        <ellipse key={i} ref={e => (p.el = e)} cx="80" cy="118" rx="34" ry="9" fill="none" strokeWidth="2" opacity="0"/>
+      ))}
+      <g ref={e => (el.L = e)}>
         <rect x="59" y="82" width="6" height="113" rx="3" fill="#c88840" stroke="#a06828" strokeWidth="1"/>
         <circle cx="62" cy="80" r="7.5" fill="#c88840" stroke="#a06828" strokeWidth="1"/>
       </g>
-      <text x="62" y="212" textAnchor="middle" fontSize="12"
-        fill="#5a9fff" fontFamily="DM Mono,monospace" fontWeight="600">L</text>
-
-      {/* RIGHT STICK */}
-      <g className="stick-r" style={{ animation: rAnim }}>
+      <text x="62" y="212" textAnchor="middle" fontSize="12" fill="#5a9fff" fontFamily="DM Mono,monospace" fontWeight="600">L</text>
+      <g ref={e => (el.R = e)}>
         <rect x="155" y="82" width="6" height="113" rx="3" fill="#c88840" stroke="#a06828" strokeWidth="1"/>
         <circle cx="158" cy="80" r="7.5" fill="#c88840" stroke="#a06828" strokeWidth="1"/>
       </g>
-      <text x="158" y="212" textAnchor="middle" fontSize="12"
-        fill="#ff8060" fontFamily="DM Mono,monospace" fontWeight="600">R</text>
+      <text x="158" y="212" textAnchor="middle" fontSize="12" fill="#ff8060" fontFamily="DM Mono,monospace" fontWeight="600">R</text>
     </svg>
   );
 }
+
+/* ── SCENE B: DRUMMER (side profile, full arm chain) ── */
+const DR_PAD = 124, DR_LIFT = 88;
+const DR_ARMS = {
+  R: { S: [52, 86], au0: 82, af0: -30, Lu: 40, Lf: 40, Lh: 9, back: 16, tip: 78,
+       skin: '#b88f6a', skinDk: '#8a6548', shirt: '#3a3122' },
+  L: { S: [45, 82], au0: 84, af0: -27, Lu: 40, Lf: 40, Lh: 9, back: 16, tip: 80,
+       skin: '#8f6f52', skinDk: '#6a5038', shirt: '#2c2519' }
+};
+// Shoulder and elbow fixed in the body, forearm and wrist rotate. The stick
+// angle is solved so the tip lands exactly on the head at h = 0.
+function drummerArm(c, h, hF, hU, bob) {
+  const S = [c.S[0], c.S[1] + bob];
+  const au = (c.au0 - hU * 14) * D2R, af = (c.af0 - hF * 34) * D2R;
+  const E = [S[0] + c.Lu * Math.cos(au), S[1] + c.Lu * Math.sin(au)];
+  const Wr = [E[0] + c.Lf * Math.cos(af), E[1] + c.Lf * Math.sin(af)];
+  let ac = 0.2;
+  for (let i = 0; i < 4; i++) ac = Math.asin(clamp((DR_PAD - (Wr[1] + c.Lh * Math.sin(ac))) / c.tip, -1, 1));
+  const as = ac - h * DR_LIFT * D2R;
+  const G = [Wr[0] + c.Lh * Math.cos(as), Wr[1] + c.Lh * Math.sin(as)];
+  return { S, E, Wr, G, ac, as, af };
+}
+function stickLine(c, G, a) {
+  const cx = Math.cos(a), sy = Math.sin(a);
+  return { x1: r2(G[0] - c.back * cx), y1: r2(G[1] - c.back * sy), x2: r2(G[0] + c.tip * cx), y2: r2(G[1] + c.tip * sy) };
+}
+function DrummerScene({ engine, W, H }) {
+  const el = useRef({ L: {}, R: {} }).current;
+  const rings = usePool(8);
+  const last = useLastHits();
+  const tipX = useRef({ L: 170, R: 177 }).current;
+  const drawRef = useRef(null);
+  drawRef.current = (t, hits) => {
+    const I = engine.I;
+    const lead = clamp(I * 0.18, 10, 70);              // forearm leads the stick: wrist whip
+    const gdt = clamp(I * 0.05, 5, 20);
+    const tau = clamp(I * 0.4, 40, 200);
+    hits.forEach(x => { last[x.hand] = x; });
+    const hs = {};
+    HANDS.forEach(hand => { hs[hand] = engine.sample(hand, t); });
+    let pulse = 0;
+    HANDS.forEach(hand => { const a = t - last[hand].t; if (a >= 0) pulse += last[hand].amp * Math.exp(-a / tau); });
+    const bob = -2.4 * (hs.L.h + hs.R.h) / 2 + 1.4 * pulse;
+    setA(el.body, { transform: `translate(0 ${r2(bob)})` });
+    setA(el.head, { transform: `rotate(${r2(bob * 1.6)} 54 74)` });
+    HANDS.forEach(hand => {
+      const c = DR_ARMS[hand], e = el[hand], { h, v } = hs[hand];
+      const hF = engine.height(hand, t + lead), hU = engine.height(hand, t + 2 * lead);
+      const k = drummerArm(c, h, hF, hU, bob);
+      setA(e.upper, { x1: r2(k.S[0]), y1: r2(k.S[1]), x2: r2(k.E[0]), y2: r2(k.E[1]) });
+      setA(e.fore, { x1: r2(k.E[0]), y1: r2(k.E[1]), x2: r2(k.Wr[0]), y2: r2(k.Wr[1]) });
+      setA(e.band, { transform: `translate(${r2(k.Wr[0])} ${r2(k.Wr[1])}) rotate(${r2(k.af / D2R)})` });
+      const sl = stickLine(c, k.G, k.as);
+      setA(e.stick, sl);
+      setA(e.bead, { cx: sl.x2, cy: sl.y2 });
+      setA(e.hand, { transform: `translate(${r2(k.G[0])} ${r2(k.G[1])}) rotate(${r2(k.as / D2R)})` });
+      tipX[hand] = sl.x2;
+      // Motion blur: earlier stick positions, visible only on a fast descent.
+      const vn = fallSpeed(v);
+      (e.ghosts || []).forEach((g, i) => {
+        if (vn < 0.05) { setA(g, { opacity: 0 }); return; }
+        const hk = engine.height(hand, t - (i + 1) * gdt);
+        setA(g, { ...stickLine(c, k.G, k.ac - hk * DR_LIFT * D2R), opacity: r2(0.38 * vn * (1 - i / 3)) });
+      });
+    });
+    hits.forEach(x => {
+      if (x.amp < 0.15) return;
+      spawnFx(rings, { t0: x.t, dur: clamp(I * 1.5, 140, 520), hand: x.hand, amp: x.amp, x: tipX[x.hand] });
+    });
+    let busy = pulse > 0.02;
+    rings.forEach(p => {
+      const k = (t - p.t0) / p.dur;
+      if (k < 0 || k >= 1) { setA(p.el, { opacity: 0 }); return; }
+      busy = true;
+      const rx = 3 + (10 + 24 * p.amp) * (1 - (1 - k) * (1 - k));
+      setA(p.el, { cx: r2(p.x), rx: r2(rx), ry: r2(rx * 0.24), stroke: HAND_COLOR[p.hand],
+                   'stroke-width': r2(1 + 2 * (1 - k)), opacity: r2((0.3 + 0.7 * p.amp) * (1 - k)) });
+    });
+    const lh = last.L.t > last.R.t ? last.L : last.R;
+    const fk = (t - lh.t) / clamp(I * 0.6, 60, 220);
+    setA(el.flash, { opacity: fk >= 0 && fk < 1 ? r2((1 - fk) * lh.amp) : 0, fill: HAND_COLOR[lh === last.R ? 'R' : 'L'] });
+    return busy;
+  };
+  useEngineLoop(engine, drawRef);
+  const arm = hand => {
+    const c = DR_ARMS[hand], e = el[hand];
+    e.ghosts = [];
+    return (
+      <g opacity={hand === 'L' ? 0.82 : 1}>
+        <line ref={n => (e.upper = n)} stroke={c.shirt} strokeWidth="12" strokeLinecap="round"/>
+        <line ref={n => (e.fore = n)} stroke={c.skin} strokeWidth="8.5" strokeLinecap="round"/>
+        <g ref={n => (e.band = n)}><rect x="-5" y="-5.2" width="5" height="10.4" rx="1.6" fill={HAND_COLOR[hand]}/></g>
+        {[0, 1, 2].map(i => (
+          <line key={i} ref={n => (e.ghosts[i] = n)} stroke="#c88840" strokeWidth="4" strokeLinecap="round" opacity="0"/>
+        ))}
+        <line ref={n => (e.stick = n)} stroke="#c88840" strokeWidth="4.5" strokeLinecap="round"/>
+        <circle ref={n => (e.bead = n)} r="3" fill="#d89850" stroke="#a06828" strokeWidth="0.8"/>
+        <g ref={n => (e.hand = n)}>
+          <ellipse cx="-1" cy="0.5" rx="7.5" ry="6.2" fill={c.skin} stroke={c.skinDk} strokeWidth="0.8"/>
+          <ellipse cx="3.5" cy="-4.2" rx="4.2" ry="2.1" fill={c.skin} stroke={c.skinDk} strokeWidth="0.6"/>
+          <path d="M-4 3.5 Q0 5.8 4 3.5" stroke={c.skinDk} strokeWidth="0.7" fill="none"/>
+        </g>
+      </g>
+    );
+  };
+  return (
+    <svg viewBox="0 0 220 215" width={W} height={H} aria-hidden="true">
+      <line x1="6" y1="207" x2="214" y2="207" stroke="#2c2820" strokeWidth="2"/>
+      {/* Stool */}
+      <rect x="16" y="172" width="48" height="7" rx="3" fill="#2a2216"/>
+      <line x1="40" y1="179" x2="40" y2="205" stroke="#2a2216" strokeWidth="4"/>
+      <line x1="26" y1="205" x2="54" y2="205" stroke="#2a2216" strokeWidth="3" strokeLinecap="round"/>
+      {/* Snare, side view, on its stand */}
+      <line x1="167" y1="160" x2="167" y2="196" stroke="#3a3020" strokeWidth="3"/>
+      <line x1="167" y1="194" x2="148" y2="206" stroke="#3a3020" strokeWidth="2.5" strokeLinecap="round"/>
+      <line x1="167" y1="194" x2="188" y2="206" stroke="#3a3020" strokeWidth="2.5" strokeLinecap="round"/>
+      <rect x="128" y="125" width="78" height="35" rx="2" fill="#1a140a" stroke="#2e2010" strokeWidth="1.5"/>
+      {[140, 160, 180, 196].map(x => <rect key={x} x={x - 2} y="134" width="4" height="17" rx="1.5" fill="#2e2210"/>)}
+      <rect x="126" y="157" width="82" height="4" rx="1.5" fill="#6a5838"/>
+      <rect x="126" y="121.5" width="82" height="4" rx="1.5" fill="#907850"/>
+      <line x1="127" y1="124" x2="207" y2="124" stroke="#c8b480" strokeWidth="1.2"/>
+      <rect ref={n => (el.flash = n)} x="126" y="119.5" width="82" height="5" rx="2" opacity="0"/>
+      {arm('L')}
+      {/* Torso and head bob with the strokes */}
+      <g ref={n => (el.body = n)}>
+        <path d="M24 172 C18 140 24 102 38 84 L62 87 C68 112 66 146 60 172 Z" fill="#3a3122"/>
+        <rect x="49" y="72" width="10" height="14" rx="4" fill="#9a7656"/>
+        <g ref={n => (el.head = n)}>
+          <circle cx="56" cy="62" r="13" fill="#a8825f"/>
+          <path d="M43 60 C43 46 64 44 69 55 C62 53 54 55 50 64 Z" fill="#2a2014"/>
+          <circle cx="63.5" cy="61" r="1.3" fill="#2a2014"/>
+          <path d="M68.5 63 L70.5 66 L67.5 66.5" stroke="#8a6548" strokeWidth="1" fill="none"/>
+        </g>
+      </g>
+      <line x1="44" y1="168" x2="92" y2="170" stroke="#1e1a12" strokeWidth="13" strokeLinecap="round"/>
+      <line x1="92" y1="170" x2="96" y2="202" stroke="#1e1a12" strokeWidth="10" strokeLinecap="round"/>
+      <ellipse cx="101" cy="204" rx="9" ry="3.5" fill="#14110b"/>
+      {rings.map((p, i) => (
+        <ellipse key={i} ref={n => (p.el = n)} cy={DR_PAD} rx="4" ry="1" fill="none" opacity="0"/>
+      ))}
+      {arm('R')}
+    </svg>
+  );
+}
+
+/* ── SCENE C: HANDS (top-down perspective) ── */
+const HD_PAD = [110, 86];
+const HD = {
+  L: { G: [64, 172], C: [97, 94], E: [-6, 240], sgn: -1, thumb: 1 },
+  R: { G: [156, 172], C: [123, 94], E: [226, 240], sgn: 1, thumb: -1 }
+};
+function HandsScene({ engine, W, H }) {
+  const el = useRef({ L: {}, R: {} }).current;
+  const rings = usePool(8);
+  const last = useLastHits();
+  const drawRef = useRef(null);
+  drawRef.current = (t, hits) => {
+    const I = engine.I;
+    const lead = clamp(I * 0.15, 8, 60);
+    hits.forEach(x => {
+      last[x.hand] = x;
+      if (x.amp < 0.15) return;
+      spawnFx(rings, { t0: x.t, dur: clamp(I * 1.6, 150, 560), hand: x.hand, amp: x.amp, acc: x.kind === 'accent' });
+    });
+    HANDS.forEach(hand => {
+      const c = HD[hand], e = el[hand];
+      const { h } = engine.sample(hand, t);
+      const hh = engine.height(hand, t + lead);            // hand leads the stick
+      const hs = 1 + 0.32 * hh;                             // closer to the camera when raised
+      const G = [c.G[0] + c.sgn * 6 * hh, c.G[1] + 9 * hh];
+      // Stick pitches up: rotate outward and foreshorten toward the hand.
+      const d0x = c.C[0] - c.G[0], d0y = c.C[1] - c.G[1];
+      const rot = c.sgn * h * 16 * D2R, f = 1 - 0.42 * h;
+      const dx = (d0x * Math.cos(rot) - d0y * Math.sin(rot)) * f;
+      const dy = (d0x * Math.sin(rot) + d0y * Math.cos(rot)) * f;
+      const len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+      const T = [G[0] + dx, G[1] + dy], B = [G[0] - ux * 14 * hs, G[1] - uy * 14 * hs];
+      const wB = 2.6 * hs, wT = 1.9 * (1 + 0.9 * h);
+      setA(e.stick, { d: `M${r2(B[0] + nx * wB)} ${r2(B[1] + ny * wB)} L${r2(T[0] + nx * wT)} ${r2(T[1] + ny * wT)} ` +
+                         `L${r2(T[0] - nx * wT)} ${r2(T[1] - ny * wT)} L${r2(B[0] - nx * wB)} ${r2(B[1] - ny * wB)} Z` });
+      setA(e.tip, { cx: r2(T[0]), cy: r2(T[1]), r: r2(3.3 * (1 + 1.1 * h)) });
+      // Shadow on the pad: small and dark near impact, wide and faint when high.
+      const sx = lerp(c.C[0], T[0], 0.3) + 7 * h, sy = lerp(c.C[1], T[1], 0.3) + 9 * h;
+      const sr = 3 + 14 * h;
+      setA(e.shadow, { cx: r2(sx), cy: r2(sy), rx: r2(sr), ry: r2(sr * 0.8), opacity: r2(0.12 + 0.6 * Math.pow(1 - h, 2)) });
+      const ang = Math.atan2(uy, ux) / D2R;
+      setA(e.hand, { transform: `translate(${r2(G[0])} ${r2(G[1])}) rotate(${r2(ang)}) scale(${r2(hs)})` });
+      const Wr = [G[0] - ux * 11 * hs, G[1] - uy * 11 * hs];
+      const Eo = [c.E[0] - c.sgn * 4 * hh, c.E[1] + 6 * hh];
+      setA(e.fore, { x1: r2(Eo[0]), y1: r2(Eo[1]), x2: r2(Wr[0]), y2: r2(Wr[1]), 'stroke-width': r2(18 * hs) });
+      const Sl = [lerp(Eo[0], Wr[0], 0.45), lerp(Eo[1], Wr[1], 0.45)];
+      setA(e.sleeve, { x1: r2(Eo[0]), y1: r2(Eo[1]), x2: r2(Sl[0]), y2: r2(Sl[1]), 'stroke-width': r2(25 * hs) });
+      const Bd = [lerp(Wr[0], Eo[0], 0.06), lerp(Wr[1], Eo[1], 0.06)];
+      setA(e.band, { x1: r2(Wr[0]), y1: r2(Wr[1]), x2: r2(Bd[0]), y2: r2(Bd[1]), 'stroke-width': r2(19 * hs) });
+    });
+    let busy = false;
+    rings.forEach(p => {
+      const k = (t - p.t0) / p.dur;
+      if (k < 0 || k >= 1) { setA(p.el, { opacity: 0 }); return; }
+      busy = true;
+      const rr = 4 + (14 + 22 * p.amp) * (1 - Math.pow(1 - k, 3));
+      const C = HD[p.hand].C;
+      setA(p.el, { cx: C[0], cy: C[1], r: r2(rr), stroke: p.acc ? '#e8a020' : HAND_COLOR[p.hand],
+                   'stroke-width': r2(0.8 + 2.4 * (1 - k)), opacity: r2((0.35 + 0.6 * p.amp) * (1 - k)) });
+    });
+    HANDS.forEach(hand => {
+      const k = (t - last[hand].t) / clamp(I * 0.7, 70, 260);
+      const on = k >= 0 && k < 1;
+      if (on) busy = true;
+      setA(el[hand].dent, { opacity: on ? r2((1 - k) * (0.25 + 0.5 * last[hand].amp)) : 0, r: on ? r2(5 + 5 * k) : 5 });
+    });
+    return busy;
+  };
+  useEngineLoop(engine, drawRef);
+  const handG = hand => {
+    const e = el[hand], s = HD[hand].thumb;
+    return (
+      <g ref={n => (e.hand = n)}>
+        <ellipse cx="-4" cy="0" rx="11.5" ry="9.5" fill="#b88f6a" stroke="#8a6548" strokeWidth="0.8"/>
+        {[0, 1, 2, 3].map(i => (
+          <rect key={i} x={-7.5 + i * 3.8} y="-7.5" width="3.4" height="15" rx="1.7" fill="#c49a74" stroke="#8a6548" strokeWidth="0.5"/>
+        ))}
+        <ellipse cx="5" cy={-6.5 * s} rx="5.5" ry="2.6" fill="#c49a74" stroke="#8a6548" strokeWidth="0.5"/>
+      </g>
+    );
+  };
+  return (
+    <svg viewBox="0 0 220 215" width={W} height={H} aria-hidden="true">
+      <defs>
+        <filter id="hdBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <radialGradient id="hdPad" cx="45%" cy="40%" r="65%">
+          <stop offset="0%" stopColor="#3a352c"/><stop offset="100%" stopColor="#25211b"/>
+        </radialGradient>
+      </defs>
+      <circle cx={HD_PAD[0]} cy={HD_PAD[1]} r="70" fill="#17130d" stroke="#2c2820" strokeWidth="2"/>
+      <circle cx={HD_PAD[0]} cy={HD_PAD[1]} r="62" fill="url(#hdPad)" stroke="#4a4234" strokeWidth="1.5"/>
+      <circle cx={HD_PAD[0]} cy={HD_PAD[1]} r="44" fill="none" stroke="#4a4234" strokeWidth="0.6" opacity="0.5"/>
+      <circle cx={HD_PAD[0]} cy={HD_PAD[1]} r="3" fill="#4a4234"/>
+      {HANDS.map(hand => (
+        <circle key={hand} ref={n => (el[hand].dent = n)} cx={HD[hand].C[0]} cy={HD[hand].C[1]} r="5"
+          fill={HAND_COLOR[hand]} opacity="0"/>
+      ))}
+      {HANDS.map(hand => (
+        <ellipse key={hand} ref={n => (el[hand].shadow = n)} fill="#000" filter="url(#hdBlur)" opacity="0"/>
+      ))}
+      {rings.map((p, i) => <circle key={i} ref={n => (p.el = n)} fill="none" opacity="0"/>)}
+      {HANDS.map(hand => (
+        <g key={hand}>
+          <line ref={n => (el[hand].fore = n)} stroke="#b88f6a" strokeLinecap="round"/>
+          <line ref={n => (el[hand].band = n)} stroke={HAND_COLOR[hand]}/>
+          <line ref={n => (el[hand].sleeve = n)} stroke="#3a3122" strokeLinecap="round"/>
+          <path ref={n => (el[hand].stick = n)} fill="#c88840" stroke="#a06828" strokeWidth="0.8" strokeLinejoin="round"/>
+          <circle ref={n => (el[hand].tip = n)} fill="#d89850" stroke="#a06828" strokeWidth="0.8"/>
+          {handG(hand)}
+        </g>
+      ))}
+      <text x="18" y="22" fontSize="11" fill="#5a9fff" fontFamily="DM Mono,monospace" fontWeight="600">L</text>
+      <text x="196" y="22" fontSize="11" fill="#ff8060" fontFamily="DM Mono,monospace" fontWeight="600">R</text>
+    </svg>
+  );
+}
+
+/* ── SCENE D: NEON (abstract light sticks with tip traces) ── */
+const NE_FLOOR = 162, NE_RISE = 120, NE_N = 22;
+const NE = { L: { x: 78, sgn: -1 }, R: { x: 142, sgn: 1 } };
+function NeonScene({ engine, W, H }) {
+  const el = useRef({ L: { trail: [] }, R: { trail: [] } }).current;
+  const rings = usePool(10);
+  const last = useLastHits();
+  const drawRef = useRef(null);
+  drawRef.current = (t, hits) => {
+    const I = engine.I;
+    const trailMs = clamp(I * 5, 500, 1800);
+    const tau = clamp(I * 0.8, 80, 320);
+    hits.forEach(x => {
+      last[x.hand] = x;
+      if (x.amp < 0.12) return;
+      const dur = clamp(I * 2, 200, 700);
+      spawnFx(rings, { t0: x.t, dur, hand: x.hand, amp: x.amp });
+      if (x.kind === 'accent') spawnFx(rings, { t0: x.t + dur * 0.18, dur, hand: x.hand, amp: 0.7 });
+    });
+    let busy = false, flash = 0, flashHand = 'R';
+    HANDS.forEach(hand => {
+      const c = NE[hand], e = el[hand], L = last[hand];
+      const a = t - L.t;
+      const p = a >= 0 ? Math.exp(-a / tau) : 0;          // per hand brightness pulse
+      if (p > 0.02) busy = true;
+      if (L.kind === 'accent' && p > flash) { flash = p; flashHand = hand; }
+      const { h } = engine.sample(hand, t);
+      const ty = NE_FLOOR - h * NE_RISE, tilt = (16 + 24 * h) * D2R;
+      const bx = c.x + c.sgn * 72 * Math.sin(tilt), by = ty - 72 * Math.cos(tilt);
+      const line = { x1: c.x, y1: r2(ty), x2: r2(bx), y2: r2(by) };
+      const boost = L.kind === 'accent' ? 1.8 : 1;
+      setA(e.glow, { ...line, 'stroke-width': r2(6 + 7 * p * boost), opacity: r2(0.45 + 0.45 * p) });
+      setA(e.core, line);
+      setA(e.tip, { cy: r2(ty), r: r2(2.6 + 2.5 * p * boost) });
+      setA(e.spot, { opacity: r2(0.12 + 0.6 * Math.pow(1 - clamp(h / 0.5, 0, 1), 3) + 0.3 * p) });
+      // Trace of the tip height over the last trailMs, scrolling outward.
+      let px = c.x, py = ty;
+      e.trail.forEach((seg, k) => {
+        const u = (k + 1) / NE_N;
+        const nxp = c.x + c.sgn * u * 66, nyp = NE_FLOOR - engine.height(hand, t - u * trailMs) * NE_RISE;
+        setA(seg, { x1: r2(px), y1: r2(py), x2: r2(nxp), y2: r2(nyp),
+                    opacity: r2(0.9 * Math.pow(1 - u, 1.6)), 'stroke-width': r2(0.6 + 2.4 * (1 - u)) });
+        px = nxp; py = nyp;
+      });
+    });
+    rings.forEach(p => {
+      const k = (t - p.t0) / p.dur;
+      if (k < 0 || k >= 1) { setA(p.el, { opacity: 0 }); if (k < 0) busy = true; return; }
+      busy = true;
+      const rx = 5 + (24 + 46 * p.amp) * (1 - Math.pow(1 - k, 2.5));
+      setA(p.el, { cx: NE[p.hand].x, rx: r2(rx), ry: r2(rx * 0.26), stroke: HAND_COLOR[p.hand],
+                   'stroke-width': r2(0.5 + 2.5 * (1 - k)), opacity: r2((0.4 + 0.6 * p.amp) * Math.pow(1 - k, 1.5)) });
+    });
+    setA(el.flash, { opacity: r2(0.55 * flash), fill: `url(#neFlash${flashHand})` });
+    setA(el.grid, { opacity: r2(0.45 + 0.55 * flash) });
+    return busy;
+  };
+  useEngineLoop(engine, drawRef);
+  const gridLines = [];
+  for (let k = -6; k <= 6; k++) gridLines.push(<line key={'v' + k} x1={110 + k * 9} y1="150" x2={110 + k * 40} y2="215"/>);
+  [152, 156, 162, 171, 184, 202].forEach(y => gridLines.push(<line key={'h' + y} x1="0" y1={y} x2="220" y2={y}/>));
+  return (
+    <svg viewBox="0 0 220 215" width={W} height={H} aria-hidden="true">
+      <defs>
+        <filter id="neGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+        {HANDS.map(hand => (
+          <radialGradient key={hand} id={'neFlash' + hand} cx={NE[hand].x / 220} cy="0.75" r="0.8">
+            <stop offset="0%" stopColor={HAND_COLOR[hand]} stopOpacity="0.55"/>
+            <stop offset="100%" stopColor={HAND_COLOR[hand]} stopOpacity="0"/>
+          </radialGradient>
+        ))}
+        <linearGradient id="neSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#05040a"/><stop offset="70%" stopColor="#0d0818"/><stop offset="100%" stopColor="#140a22"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="220" height="215" rx="10" fill="url(#neSky)"/>
+      <rect ref={n => (el.flash = n)} x="0" y="0" width="220" height="215" rx="10" opacity="0"/>
+      <g ref={n => (el.grid = n)} stroke="#5b2a8a" strokeWidth="0.6" opacity="0.45">{gridLines}</g>
+      <line x1="0" y1="150" x2="220" y2="150" stroke="#e8a020" strokeWidth="0.8" opacity="0.5"/>
+      {HANDS.map(hand => (
+        <ellipse key={hand} ref={n => (el[hand].spot = n)} cx={NE[hand].x} cy={NE_FLOOR} rx="16" ry="4"
+          fill={HAND_COLOR[hand]} filter="url(#neGlow)" opacity="0.1"/>
+      ))}
+      {rings.map((p, i) => <ellipse key={i} ref={n => (p.el = n)} cy={NE_FLOOR} fill="none" opacity="0"/>)}
+      {HANDS.map(hand => (
+        <g key={hand} strokeLinecap="round">
+          {Array.from({ length: NE_N }, (_, k) => (
+            <line key={k} ref={n => (el[hand].trail[k] = n)} stroke={HAND_COLOR[hand]} opacity="0"/>
+          ))}
+          <line ref={n => (el[hand].glow = n)} stroke={HAND_COLOR[hand]} filter="url(#neGlow)"/>
+          <line ref={n => (el[hand].core = n)} stroke="#fff7ea" strokeWidth="1.8"/>
+          <circle ref={n => (el[hand].tip = n)} cx={NE[hand].x} fill="#fff7ea"/>
+        </g>
+      ))}
+      <text x="14" y="22" fontSize="11" fill="#5a9fff" fontFamily="DM Mono,monospace" fontWeight="600">L</text>
+      <text x="198" y="22" fontSize="11" fill="#ff8060" fontFamily="DM Mono,monospace" fontWeight="600">R</text>
+    </svg>
+  );
+}
+
+/* ── SCENE E: BOUNCE (mallet heads dropping on a membrane) ── */
+const BO_Y = 172, BO_RISE = 132, BO_R = 12;
+const BO = { L: 80, R: 140 };
+function BounceScene({ engine, W, H }) {
+  const el = useRef({ L: { ghosts: [] }, R: { ghosts: [] } }).current;
+  const drops = usePool(18);
+  const last = useLastHits();
+  const drawRef = useRef(null);
+  drawRef.current = (t, hits) => {
+    const I = engine.I;
+    const tau = clamp(I * 0.25, 30, 140);
+    const gdt = clamp(I * 0.06, 6, 24);
+    hits.forEach(x => {
+      last[x.hand] = x;
+      if (x.amp < 0.25) return;
+      const n = 3 + Math.round(3 * x.amp), life = clamp(I * 1.1, 160, 520);
+      for (let j = 0; j < n; j++) {
+        spawnFx(drops, { t0: x.t, dur: life, x0: BO[x.hand], vx: (j - (n - 1) / 2) * (6 + 6 * x.amp),
+                         hgt: (10 + 18 * x.amp) * (1 - Math.abs(j - (n - 1) / 2) / n), hand: x.hand });
+      }
+    });
+    let busy = false;
+    const dip = {};
+    HANDS.forEach(hand => {
+      const e = el[hand], L = last[hand], a = t - L.t;
+      const p = a >= 0 ? Math.exp(-a / tau) : 0;
+      if (p > 0.01) busy = true;
+      dip[hand] = (3 + 7 * L.amp) * p * Math.cos(a / tau * 2.2);
+      const { h, v } = engine.sample(hand, t);
+      const vn = fallSpeed(v);
+      const sy = (1 + 0.35 * vn) * (1 - 0.4 * p * L.amp), sx = 1 / Math.sqrt(sy) * (1 + 0.15 * p * L.amp);
+      const bottom = BO_Y - h * BO_RISE + Math.max(0, dip[hand]) * clamp(1 - h / 0.06, 0, 1);
+      setA(e.ball, { transform: `translate(${BO[hand]} ${r2(bottom)}) scale(${r2(sx)} ${r2(sy)})` });
+      const nxt = engine.nextImpact(hand, t);
+      setA(e.halo, { opacity: nxt && nxt.kind === 'accent' ? r2(0.25 + 0.55 * clamp(h / 0.4, 0, 1)) : 0 });
+      setA(e.shadow, { rx: r2(14 - 8 * h), ry: r2(3.4 - 1.6 * h), opacity: r2(0.6 - 0.45 * h) });
+      e.ghosts.forEach((g, i) => {
+        if (vn < 0.05) { setA(g, { opacity: 0 }); return; }
+        const hk = engine.height(hand, t - (i + 1) * gdt);
+        setA(g, { cy: r2(BO_Y - hk * BO_RISE - BO_R), opacity: r2(0.3 * vn * (1 - i / 3)) });
+      });
+    });
+    // Membrane: two damped dips under the balls.
+    let d = '';
+    for (let i = 0; i <= 28; i++) {
+      const x = 26 + i * (168 / 28);
+      const y = BO_Y + HANDS.reduce((s, hand) => s + dip[hand] * Math.exp(-Math.pow((x - BO[hand]) / 16, 2)), 0);
+      d += (i ? ' L' : 'M') + r2(x) + ' ' + r2(y);
+    }
+    setA(el.skin, { d });
+    drops.forEach(p => {
+      const k = (t - p.t0) / p.dur;
+      if (k < 0 || k >= 1) { setA(p.el, { opacity: 0 }); return; }
+      busy = true;
+      setA(p.el, { cx: r2(p.x0 + p.vx * k * 2.2), cy: r2(BO_Y - 2 - p.hgt * 4 * k * (1 - k)), fill: HAND_COLOR[p.hand],
+                   opacity: r2(0.9 * (1 - k)) });
+    });
+    return busy;
+  };
+  useEngineLoop(engine, drawRef);
+  return (
+    <svg viewBox="0 0 220 215" width={W} height={H} aria-hidden="true">
+      <defs>
+        {HANDS.map(hand => (
+          <radialGradient key={hand} id={'boBall' + hand} cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stopColor="#fff" stopOpacity="0.85"/>
+            <stop offset="25%" stopColor={HAND_COLOR[hand]}/>
+            <stop offset="100%" stopColor={hand === 'L' ? '#1d3a6a' : '#6a2a18'}/>
+          </radialGradient>
+        ))}
+      </defs>
+      <rect x="20" y={BO_Y} width="180" height="16" rx="4" fill="#1a140a" stroke="#2e2010" strokeWidth="1.5"/>
+      <line x1="44" y1={BO_Y + 16} x2="34" y2="207" stroke="#2e2010" strokeWidth="3" strokeLinecap="round"/>
+      <line x1="176" y1={BO_Y + 16} x2="186" y2="207" stroke="#2e2010" strokeWidth="3" strokeLinecap="round"/>
+      {HANDS.map(hand => (
+        <ellipse key={hand} ref={n => (el[hand].shadow = n)} cx={BO[hand]} cy={BO_Y + 1} rx="14" ry="3" fill="#000" opacity="0.5"/>
+      ))}
+      <path ref={n => (el.skin = n)} fill="none" stroke="#c8b480" strokeWidth="3" strokeLinecap="round"/>
+      {drops.map((p, i) => <circle key={i} ref={n => (p.el = n)} r="1.9" opacity="0"/>)}
+      {HANDS.map(hand => (
+        <g key={hand}>
+          {[0, 1, 2].map(i => (
+            <circle key={i} ref={n => (el[hand].ghosts[i] = n)} cx={BO[hand]} r={BO_R} fill={HAND_COLOR[hand]} opacity="0"/>
+          ))}
+          <g ref={n => (el[hand].ball = n)}>
+            <circle ref={n => (el[hand].halo = n)} cx="0" cy={-BO_R} r={BO_R + 4} fill="none" stroke="#e8a020" strokeWidth="2" opacity="0"/>
+            <circle cx="0" cy={-BO_R} r={BO_R} fill={`url(#boBall${hand})`}/>
+          </g>
+          <text x={BO[hand]} y="211" textAnchor="middle" fontSize="11" fill={HAND_COLOR[hand]}
+            fontFamily="DM Mono,monospace" fontWeight="600">{hand}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const SCENES = { classic: ClassicScene, drummer: DrummerScene, hands: HandsScene, neon: NeonScene, bounce: BounceScene };
+const DEFAULT_STYLE = 'drummer';
+
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = useState(() =>
+    !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = e => setReduce(e.matches);
+    mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+    return () => mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on);
+  }, []);
+  return reduce;
+}
+
+/* ── DRUM PAD: picks the scene for the current style ── */
+const DrumPad = React.memo(function DrumPad({ engine, style, reduced, scale = 1 }) {
+  const W = Math.round(220 * scale), H = Math.round(215 * scale);
+  const Scene = SCENES[style] || SCENES[DEFAULT_STYLE];
+  return <Scene key={style} engine={engine} W={W} H={H} reduced={reduced}/>;
+});
 
 /* ── NOTATION SVG ── */
 function NotationSVG({ pattern, currentIdx }) {
@@ -329,7 +1043,7 @@ function StickingRow({ pattern, currentIdx }) {
             color: active
               ? '#e8a020'
               : (note.h === 'R' ? '#7a6050' : '#506070'),
-            transition: 'all 0.06s ease',
+            transition: 'all var(--flash-ms, 60ms) ease',
             letterSpacing: '0.5px',
             fontWeight: active ? '600' : '400',
             boxShadow: active ? '0 0 10px rgba(232,160,32,0.3)' : 'none'
@@ -364,61 +1078,76 @@ function App() {
   const [bpm, setBpm]               = useState(80);
   const [clickOn, setClickOn]       = useState(true);
   const [currentIdx, setCurrentIdx] = useState(-1);
-  const [lKey, setLKey]             = useState(0);
-  const [rKey, setRKey]             = useState(0);
+  const [noteMs, setNoteMs]         = useState(150);
   const [activeHand, setActiveHand] = useState(null);
   const [learned, setLearned]       = useState(() => getLearned());
   const [tipsOpen, setTipsOpen]     = useState(false);
 
   const audioCtxRef     = useRef(null);
-  const isPlayingRef    = useRef(false);
   const bpmRef          = useRef(bpm);
   const clickRef        = useRef(clickOn);
-  const noteTimerRef    = useRef(null);
-  const noteIdxRef      = useRef(0);
+  const schedTimerRef   = useRef(null);
   const activeHandTimer = useRef(null);
+  // One pose engine per page: owns the note grid, lookahead and stick poses.
+  const engineRef = useRef(null);
+  if (!engineRef.current) engineRef.current = new PoseEngine();
+  const engine = engineRef.current;
 
-  useEffect(() => { bpmRef.current = bpm; }, [bpm]);
+  // prefers-reduced-motion forces the simplest style; ?motion=full opts back in.
+  const reduceMotion = usePrefersReducedMotion() && params.get('motion') !== 'full';
+  const effStyle = reduceMotion ? 'classic'
+    : (SCENES[tweaks.animStyle] ? tweaks.animStyle : DEFAULT_STYLE);
+
   useEffect(() => { clickRef.current = clickOn; }, [clickOn]);
+
+  const { pattern, subdivision } = rudiment;
+
+  // BPM change: the engine keeps the next pending note in place and blends
+  // the pose into the new timing, so neither sound nor sticks jump.
+  useEffect(() => {
+    bpmRef.current = bpm;
+    const I = 60000 / bpm / subdivision;
+    setNoteMs(Math.round(I));
+    engine.setTempo(I, performance.now());
+  }, [bpm]);
 
   // Page title
   useEffect(() => {
     document.title = `${rudiment.name} — Drum Rudiments`;
   }, [rudiment]);
 
-  const { pattern, subdivision } = rudiment;
-
-  function getNoteInterval() {
-    return 60 / bpmRef.current / subdivision;
-  }
-
-  function triggerVisual(noteIdx) {
-    const note = pattern[noteIdx];
-    setCurrentIdx(noteIdx);
-    if (note.h === 'R') setRKey(k => k + 1);
-    else setLKey(k => k + 1);
-    setActiveHand(note.h);
+  // Highlight fires from the render loop on the frame the stick lands.
+  engine.onNote = nt => {
+    setCurrentIdx(nt.idx);
+    setActiveHand(nt.note.h);
     if (activeHandTimer.current) clearTimeout(activeHandTimer.current);
-    activeHandTimer.current = setTimeout(() => setActiveHand(null), 90);
-  }
+    activeHandTimer.current = setTimeout(() => setActiveHand(null), timingFor(engine.I).flash);
+  };
 
-  // Recursive setTimeout scheduler — reads bpmRef each tick so BPM changes
-  // take effect immediately without restarting playback.
-  function scheduleNext() {
-    if (!isPlayingRef.current) return;
-    const ni = noteIdxRef.current % pattern.length;
-
-    triggerVisual(ni);
-
-    // Click track on beat boundaries
-    if (clickRef.current && audioCtxRef.current && ni % subdivision === 0) {
-      const ctx = audioCtxRef.current;
-      playClick(ctx, ctx.currentTime + 0.005, ni === 0);
+  // Audio lookahead scheduler: clicks are placed on the audio clock at the
+  // exact impact time of the note (performance.now() mapped to audio time).
+  function audioTimeFor(ctx, T) {
+    let at;
+    if (ctx.getOutputTimestamp) {
+      const ts = ctx.getOutputTimestamp();
+      if (ts && ts.performanceTime > 0) at = ts.contextTime + (T - ts.performanceTime) / 1000;
     }
-
-    noteIdxRef.current++;
-    const interval = 60000 / bpmRef.current / subdivision;
-    noteTimerRef.current = setTimeout(scheduleNext, interval);
+    if (at === undefined) at = ctx.currentTime + (T - performance.now()) / 1000;
+    return Math.max(ctx.currentTime, at);
+  }
+  function schedule() {
+    if (!engine.playing) return;
+    const now = performance.now();
+    engine.resyncIfStarved(now);
+    engine.generate(now);
+    const ctx = audioCtxRef.current;
+    for (const nt of engine.notes) {
+      if (nt.clicked || nt.t > now + 100) continue;
+      nt.clicked = true;
+      if (!clickRef.current || !ctx || nt.idx % subdivision !== 0 || nt.t < now - 30) continue;
+      playClick(ctx, audioTimeFor(ctx, nt.t), nt.idx === 0);
+    }
+    schedTimerRef.current = setTimeout(schedule, 25);
   }
 
   async function startPlay() {
@@ -426,15 +1155,16 @@ function App() {
       audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
     }
     await audioCtxRef.current.resume();
-    isPlayingRef.current = true;
-    noteIdxRef.current = 0;
+    engine.start(pattern, 60000 / bpmRef.current / subdivision, performance.now());
     setIsPlaying(true);
-    scheduleNext();
+    clearTimeout(schedTimerRef.current);
+    schedule();
   }
 
   function stopPlay() {
-    isPlayingRef.current = false;
-    clearTimeout(noteTimerRef.current);
+    clearTimeout(schedTimerRef.current);
+    clearTimeout(activeHandTimer.current);
+    engine.stop(performance.now());      // sticks rebound and ease to rest
     setIsPlaying(false);
     setCurrentIdx(-1);
     setActiveHand(null);
@@ -444,8 +1174,12 @@ function App() {
     isPlaying ? stopPlay() : startPlay();
   }
 
-  // Stop on unmount
-  useEffect(() => () => { isPlayingRef.current = false; clearTimeout(noteTimerRef.current); }, []);
+  // Stop on unmount (each scene cancels its own animation frame loop)
+  useEffect(() => () => {
+    clearTimeout(schedTimerRef.current);
+    clearTimeout(activeHandTimer.current);
+    engine.stop(performance.now());
+  }, []);
 
   // Keyboard: space = play/pause
   useEffect(() => {
@@ -604,7 +1338,7 @@ function App() {
   };
 
   return (
-    <div style={S.page}>
+    <div style={{ ...S.page, "--note-ms": noteMs + "ms", "--flash-ms": timingFor(noteMs).flash + "ms" }}>
       {/* Top Bar */}
       <div style={S.topBar} className="no-print">
         <a href="index.html" style={S.backBtn} onMouseOver={e=>e.currentTarget.style.color='#d8cfb4'} onMouseOut={e=>e.currentTarget.style.color='#6b6250'}>
@@ -665,7 +1399,7 @@ function App() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ ...S.card, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 16px 12px' }}>
               <div style={S.sectionLabel}>Drum Pad</div>
-              <DrumPad activeHand={activeHand} lKey={lKey} rKey={rKey}/>
+              <DrumPad engine={engine} style={effStyle} reduced={reduceMotion}/>
               <HandDots activeHand={activeHand}/>
             </div>
             <ControlsPanel {...{isPlaying,togglePlay,bpm,setBpm,clickOn,setClickOn,presets,S}}/>
@@ -693,7 +1427,7 @@ function App() {
               background: '#141109', border: '1px solid #2c2820',
               borderRadius: '14px', padding: '28px 20px 16px'
             }}>
-              <DrumPad activeHand={activeHand} lKey={lKey} rKey={rKey} scale={tweaks.drumScale}/>
+              <DrumPad engine={engine} style={effStyle} reduced={reduceMotion} scale={tweaks.drumScale}/>
               <HandDots activeHand={activeHand}/>
             </div>
             {/* Compact controls column */}
@@ -776,6 +1510,21 @@ function App() {
             ]}
           />
         </TweakSection>
+        <TweakSection label="Animation">
+          <TweakRadio
+            id="animStyle"
+            label={reduceMotion ? 'Style (reduced motion: Classic)' : 'Stick style'}
+            value={effStyle}
+            onChange={v => setTweak('animStyle', v)}
+            options={[
+              { value: 'classic', label: 'Classic' },
+              { value: 'drummer', label: 'Drummer' },
+              { value: 'hands',   label: 'Hands' },
+              { value: 'neon',    label: 'Neon' },
+              { value: 'bounce',  label: 'Bounce' }
+            ]}
+          />
+        </TweakSection>
         {tweaks.layout === 'center' && (
           <TweakSection label="Drum Size">
             <TweakSlider
@@ -800,10 +1549,10 @@ function HandDots({ activeHand }) {
         <div key={h} style={{ display: 'flex', alignItems: 'center', gap: '5px',
           fontSize: '11px', fontFamily: "'DM Mono',monospace",
           color: activeHand === h ? (h==='R'?'#ff8060':'#5a9fff') : '#5a5040',
-          transition: 'color 0.08s', fontWeight: activeHand===h?'700':'400' }}>
+          transition: 'color var(--flash-ms, 80ms)', fontWeight: activeHand===h?'700':'400' }}>
           <div style={{ width:'7px', height:'7px', borderRadius:'50%',
             background: h==='R'?'#ff8060':'#5a9fff',
-            opacity: activeHand===h?1:0.25, transition:'opacity 0.08s' }}/>
+            opacity: activeHand===h?1:0.25, transition:'opacity var(--flash-ms, 80ms)' }}/>
           {h==='L'?'Left':'Right'}
         </div>
       ))}

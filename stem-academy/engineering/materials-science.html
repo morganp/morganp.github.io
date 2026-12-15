@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Materials Science">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;">ENGINEERING</a> / MATERIALS SCIENCE</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// MATERIALS STRAND — LEVEL L4 (A-LEVEL / HIGHER ENGINEERING SCIENCE / BTEC NATIONAL)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Materials science</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Clamp a test piece in a tensile testing machine and pull until it snaps. The graph of <b>stress</b> (force per area) against <b>strain</b> (fractional stretch) is a material's fingerprint. It shows how stiff the material is, when it stops springing back, how strong it is, and whether it gives warning before it breaks.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — THE TENSILE TEST</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MATERIAL</span>
+        <sc-for list="{{ matTabs }}" as="t" hint-placeholder-count="5">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 240px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e8590c;">PULL (STRAIN APPLIED)</span><input type="range" min="0" max="1000" step="1" value="{{ pull }}" onInput="{{ onPull }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"></div>
+        <div onClick="{{ onZoom }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ zBg }}; color: {{ zFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ zLabel }}</div>
+      </div>
+      <svg viewBox="0 0 640 110" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="20" y="25" width="70" height="60" fill="#a89d8e" stroke="#2b2620" stroke-width="2"></rect>
+        <rect x="{{ rgX }}" y="25" width="70" height="60" fill="#a89d8e" stroke="#2b2620" stroke-width="2"></rect>
+        <path d="{{ specPath }}" fill="{{ matCol }}" stroke="#2b2620" stroke-width="2"></path>
+        <sc-if value="{{ broken }}">
+          <path d="{{ brokePath }}" fill="{{ matCol }}" stroke="#2b2620" stroke-width="2"></path>
+        </sc-if>
+        <text x="55" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">fixed grip</text>
+        <text x="{{ rgLX }}" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">moving grip →</text>
+        <text x="320" y="16" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">{{ specLbl }}</text>
+      </svg>
+      <svg viewBox="0 0 640 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ yT }}" as="g" hint-placeholder-count="5">
+          <line x1="70" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="62" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xT }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="250" x2="{{ g.x }}" y2="256" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="268" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <polyline points="{{ ghost }}" fill="none" stroke="#d8d0c4" stroke-width="2.5"></polyline>
+        <polyline points="{{ done }}" fill="none" stroke="{{ matCol }}" stroke-width="3.5"></polyline>
+        <sc-for list="{{ keyPts }}" as="k" hint-placeholder-count="3">
+          <circle cx="{{ k.x }}" cy="{{ k.y }}" r="5" fill="#fff" stroke="#2b2620" stroke-width="2"></circle>
+          <text x="{{ k.lx }}" y="{{ k.ly }}" text-anchor="{{ k.anchor }}" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2b2620">{{ k.label }}</text>
+        </sc-for>
+        <circle cx="{{ ptX }}" cy="{{ ptY }}" r="7" fill="#e8590c" stroke="#2b2620" stroke-width="1.5"></circle>
+        <line x1="70" y1="250" x2="620" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="16" x2="70" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <text x="345" y="292" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">strain, ε = extension ÷ original length (no unit)</text>
+        <text x="16" y="133" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 133)">stress, σ (MPa)</text>
+        <text x="612" y="30" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#7048a8">GRAPH 01</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3.5px solid {{ matCol }};"></span>{{ matName }} so far</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px solid #d8d0c4;"></span>the rest of its curve</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #2b2620;"></span>Y = yield point · UTS = ultimate tensile strength · F = fracture</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>now</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">NOW</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">σ = {{ sigStr }} MPa</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">ε = {{ epsStr }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">REGION</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ region }}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">{{ regionNote }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">PROPERTIES</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-line;">{{ props }}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — WORDS ENGINEERS USE PRECISELY</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">PROPERTY</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">MEANING ON THE GRAPH</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">stiffness</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">Young's modulus E = σ ÷ ε: the gradient of the straight part</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">strength</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">yield stress (permanent stretch begins) or UTS (highest point)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">ductility</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">how far it stretches before fracture: a long plastic region</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">brittleness</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">little or no plastic region; snaps without warning</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">toughness</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">energy absorbed before fracture: the area under the curve</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">STRESS, STRAIN &amp; SAFETY</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">σ = F ÷ A (N/m² = Pa; 1 MPa = 1 N/mm²)<br>ε = ΔL ÷ L₀<br>E = σ ÷ ε (GPa)<br>factor of safety = failure stress ÷ working stress</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Designers keep working stresses well inside the <b>elastic</b> region, typically with a factor of safety of 2–10, so parts always spring back. Ductile metals give a warning: they neck visibly before breaking. That is why steel, not cast iron, is used in bridges and car bodies.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> SQA <b>Higher Engineering Science</b> covers stress, strain, Young's modulus, the tensile test and factor of safety. A-level Physics (AQA, OCR, Edexcel) covers stress–strain curves and the Young modulus required practical. A-level Design &amp; Technology and BTEC National cover material selection. GCSE Engineering covers properties qualitatively.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="materials-science" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Stress%E2%80%93strain_curve" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Stress–strain curve ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Young%27s_modulus" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Young's modulus ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Tensile_testing" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Tensile testing ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="thermo-fluids.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Thermodynamics &amp; fluids (L4) →</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / MATERIALS SCIENCE</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mat: "steel", pull: 300, zoom: false, broke: {}, zoomed: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("materials-science"); }
+  _M() {
+    return {
+      steel: { name: "mild steel", E: 200, sy: 250, uts: 400, eu: 0.15, ef: 0.25, sf: 330, col: "#6b7c8a" },
+      al: { name: "aluminium alloy", E: 69, sy: 275, uts: 310, eu: 0.08, ef: 0.12, sf: 280, col: "#b9c4cc" },
+      cu: { name: "annealed copper", E: 117, sy: 70, uts: 220, eu: 0.35, ef: 0.45, sf: 180, col: "#c97a4a" },
+      ci: { name: "grey cast iron", E: 100, sy: null, uts: 200, eu: 0.0025, ef: 0.0025, sf: 200, col: "#4a4a4a", brittle: true },
+      pe: { name: "HDPE polymer", E: 1, sy: 26, uts: 26, eu: 0.08, ef: 0.5, sf: 20, col: "#e8d48a", polymer: true },
+    };
+  }
+  _sig(m, e) {
+    const Emp = m.E * 1000;
+    if (m.brittle) { const ey = m.ef; return e > ey ? null : m.uts * (1 - Math.pow(1 - e / ey, 1.25)) * 1.02 + 0; }
+    const ey = m.sy / Emp;
+    if (e <= ey) return Emp * e;
+    if (e > m.ef) return null;
+    if (m.polymer) { if (e <= m.eu) return m.sy - (m.sy - m.sf) * (e - ey) / (m.eu - ey) * 0.0 - 0; return m.sf + (m.sy - m.sf) * Math.exp(-(e - m.eu) * 30); }
+    if (e <= m.eu) { const t = (e - ey) / (m.eu - ey); return m.sy + (m.uts - m.sy) * (1 - Math.pow(1 - t, 2)); }
+    const t = (e - m.eu) / (m.ef - m.eu); return m.uts - (m.uts - m.sf) * t * t;
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, MM = this._M(), m = MM[s.mat];
+    const eMax = s.zoom ? 0.005 : 0.5, frac = s.pull / 1000;
+    const eNow = Math.min(eMax, frac * Math.max(eMax, 0)) ;
+    const broken = this._sig(m, eNow) === null;
+    const X = e => 70 + e / eMax * 550, Y = v => 250 - v / 450 * 230;
+    const pts = [], donePts = [];
+    for (let i = 0; i <= 400; i++) { const e = eMax * i / 400, v = this._sig(m, e); if (v === null) break; pts.push(X(e).toFixed(1) + "," + Y(v).toFixed(1)); if (e <= eNow) donePts.push(pts[pts.length - 1]); }
+    const lastE = Math.min(eNow, m.ef);
+    const sig = broken ? 0 : this._sig(m, eNow);
+    const keys = [];
+    const kp = (e, label, anchor = "start", dy = -10) => { if (e <= eMax) { const v = this._sig(m, Math.min(e, m.ef - 1e-9)); if (v !== null) keys.push({ x: X(e).toFixed(1), y: Y(v).toFixed(1), lx: (X(e) + (anchor === "end" ? -8 : 8)).toFixed(1), ly: (Y(v) + dy).toFixed(1), label: T(label), anchor }); } };
+    if (!m.brittle) kp(m.sy / (m.E * 1000), "Y", "start", -8);
+    kp(m.eu, "UTS", "middle", -12);
+    kp(m.ef - 1e-6, "F", "start", -8);
+    let region, note;
+    const ey = m.brittle ? m.ef : m.sy / (m.E * 1000);
+    if (broken) { region = "FRACTURED"; note = m.brittle ? "Brittle fracture: it snapped with almost no stretch and no warning." : "Ductile fracture after necking. The broken ends show a cup-and-cone surface."; }
+    else if (eNow <= ey) { region = m.brittle ? "ELASTIC (up to fracture)" : "ELASTIC"; note = "Stress ∝ strain (Hooke's law). Let go now and it returns to its original length."; }
+    else if (eNow <= m.eu) { region = "PLASTIC: WORK HARDENING"; note = "Past the yield point the stretch is permanent. Dislocations slide and tangle, so it gets harder to stretch further."; }
+    else { region = "NECKING"; note = "After the UTS, one section thins rapidly. The force needed falls, and fracture is close."; }
+    const L0 = 220, ext = Math.min(220, eNow / (s.zoom ? 0.005 : 0.5) * 220 * (s.zoom ? 0.15 : 1));
+    const neck = !broken && eNow > m.eu ? Math.min(12, (eNow - m.eu) / (m.ef - m.eu) * 12) : 0;
+    const x0 = 90, x1 = 210 + L0 + ext - 120, cx = (x0 + x1) / 2;
+    const specPath = broken ? `M ${x0} 35 L ${x0 + 30} 45 L ${cx - 6} 45 L ${cx - 6} 65 L ${x0 + 30} 65 L ${x0} 75 Z` : `M ${x0} 35 L ${x0 + 30} 45 L ${cx - 30} 45 Q ${cx} ${45 + neck} ${cx + 30} 45 L ${x1 - 30} 45 L ${x1} 35 L ${x1} 75 L ${x1 - 30} 65 L ${cx + 30} 65 Q ${cx} ${65 - neck} ${cx - 30} 65 L ${x0 + 30} 65 L ${x0} 75 Z`;
+    const brokePath = `M ${cx + 6} 45 L ${x1 - 30} 45 L ${x1} 35 L ${x1} 75 L ${x1 - 30} 65 L ${cx + 6} 65 Z`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const nb = Object.keys(s.broke).length;
+    const yTicks = [0, 100, 200, 300, 400];
+    const xTicks = s.zoom ? [0, 0.001, 0.002, 0.003, 0.004, 0.005] : [0, 0.1, 0.2, 0.3, 0.4, 0.5];
+    const mark = (p) => this.setState(p, () => { const t = this.state, mm = this._M()[t.mat], e = Math.min(t.zoom ? 0.005 : 0.5, t.pull / 1000 * (t.zoom ? 0.005 : 0.5)); if (this._sig(mm, e) === null && !t.broke[t.mat]) this.setState({ broke: { ...t.broke, [t.mat]: true } }, () => { if (Object.keys(this.state.broke).length >= 3 && this.state.zoomed && window.Progress) window.Progress.markCompleted("materials-science", { via: "tensile-tests" }); }); });
+    return {
+      matTabs: Object.keys(MM).map(k => ({ label: MM[k].name.toUpperCase(), bg: s.mat === k ? "#7048a8" : "#faf6ef", fg: s.mat === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ mat: k, pull: 0 }) })),
+      pull: s.pull, onPull: e => mark({ pull: +e.target.value }),
+      zLabel: s.zoom ? "✓ ZOOMED: ELASTIC REGION (ε ≤ 0.005)" : "ZOOM INTO THE ELASTIC REGION", zBg: s.zoom ? "#7048a8" : "#faf6ef", zFg: s.zoom ? "#faf6ef" : "#2b2620",
+      onZoom: () => mark({ zoom: !s.zoom, zoomed: true }),
+      rgX: x1 - 2, rgLX: x1 + 33, specPath, brokePath, broken, matCol: m.col, matName: m.name,
+      specLbl: T(broken ? "SNAP!" : neck > 0 ? "necking: the middle is thinning" : s.zoom ? "elastic stretch (exaggerated)" : "test piece"),
+      yT: yTicks.map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: T(v) })),
+      xT: xTicks.map(v => ({ x: X(v).toFixed(1), label: T(v) })),
+      ghost: pts.join(" "), done: donePts.join(" "), keyPts: keys,
+      ptX: X(Math.min(eNow, m.ef)).toFixed(1), ptY: Y(sig).toFixed(1),
+      sigStr: broken ? "0 (broken)" : sig.toFixed(0), epsStr: eNow.toFixed(s.zoom ? 5 : 3),
+      region, regionNote: note,
+      props: `E = ${m.E} GPa\n${m.sy ? "yield σ_y = " + m.sy + " MPa\n" : "no clear yield (brittle)\n"}UTS = ${m.uts} MPa\nelongation at fracture = ${(m.ef * 100).toFixed(m.ef < 0.01 ? 2 : 0)}%${m.polymer ? " (shown to 50%)" : ""}`,
+      checks: [chk(nb >= 3, `break 3 different materials (${nb}/3)`), chk(s.zoomed, "zoom into the elastic region")],
+    };
+  }
+}
+</script>
+</body>
+</html>

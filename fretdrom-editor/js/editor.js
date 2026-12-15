@@ -79,7 +79,8 @@ function render(){
   catch(e){ setStatus('err', `JSON5: ${e.message}`); return; }
 
   let detectedType = null;
-  if(parsed.chord) detectedType = 'chord';
+  if(Array.isArray(parsed.chords)) detectedType = 'chords';
+  else if(parsed.chord) detectedType = 'chord';
   else if(parsed.scale) detectedType = 'scale';
   else if(parsed.tab) detectedType = 'tab';
   if(detectedType && detectedType !== state.type) setActiveType(detectedType, false);
@@ -92,14 +93,17 @@ function render(){
   })(inj);
 
   // LABELS MODE: rewrite intervals/fingers in render copy
-  if(inj.chord && inj.chord.frets){
+  const labelChord = (c, fallbackTuning) => {
+    if(!c || !c.frets) return;
     if(state.labels === 'intervals'){
-      const lbl = intervalsFromFrets(inj.chord.frets, inj.chord.tuning || state.tuning, $('#root-override').value);
-      if(lbl) inj.chord.intervals = lbl;
+      const lbl = intervalsFromFrets(c.frets, c.tuning || fallbackTuning, $('#root-override').value);
+      if(lbl) c.intervals = lbl;
     }else if(state.labels === 'fingers'){
-      delete inj.chord.intervals;
+      delete c.intervals;
     }
-  }
+  };
+  labelChord(inj.chord, state.tuning);
+  if(Array.isArray(inj.chords)) inj.chords.forEach(c => labelChord(c, inj.tuning || state.tuning));
   if(inj.scale && inj.scale.grid && state.labels === 'intervals'){
     const t = parseTuning(inj.scale.tuning || state.tuning);
     if(t && !t.compact){
@@ -136,13 +140,8 @@ function render(){
     }
   }
 
-  // sanitize tuning for renderer (strip octaves so it just uses string count)
-  (function sanitizeTuning(o){
-    const node = o.chord || o.scale;
-    if(node && node.tuning && /\d/.test(node.tuning)){
-      node.tuning = node.tuning.replace(/\d+/g,'').replace(/\s+/g,'');
-    }
-  })(inj);
+  // octave-tagged tunings (e.g. "E2 A2 D3 G3 B3 E4") pass through untouched —
+  // fretdrom 0.3.0+ accepts them natively, so no stripping is required.
 
   let svg;
   try{ svg = window.FretDrom.renderSVG(inj); }
@@ -155,11 +154,17 @@ function render(){
 
   $('#crumb-type').textContent = detectedType || state.type;
   const node = parsed.chord || parsed.scale || parsed;
-  $('#crumb-name').textContent = node.name || 'untitled';
+  if(Array.isArray(parsed.chords)){
+    const names = parsed.chords.map(c => (c && c.name) || '?').join(' · ');
+    $('#crumb-name').textContent = names || 'untitled';
+  }else{
+    $('#crumb-name').textContent = node.name || 'untitled';
+  }
   $('#crumb-skin').textContent = state.skin;
 
   let stringCount = 0;
   if(parsed.chord && parsed.chord.frets) stringCount = parsed.chord.frets.length;
+  else if(Array.isArray(parsed.chords) && parsed.chords[0] && parsed.chords[0].frets) stringCount = parsed.chords[0].frets.length;
   else if(parsed.scale && parsed.scale.grid) stringCount = parsed.scale.grid.length;
   else if(parsed.tab) stringCount = parsed.tab.length;
   metaStringCount.textContent = stringCount + ' string' + (stringCount===1?'':'s');
@@ -175,6 +180,13 @@ function scheduleRender(){
 }
 
 /* ---------- INTERACTIVE OVERLAY ---------- */
+// A hit zone carries data-chord-index when it belongs to a chords row; without
+// one it belongs to the single top-level chord.
+function chordNodeOf(p, idx){
+  if(idx === undefined || idx === null || idx === '') return p.chord;
+  return (Array.isArray(p.chords) && p.chords[+idx]) || null;
+}
+
 function attachInteractive(parsed, type){
   const stage = previewEl.querySelector('.stage');
   if(!stage) return;
@@ -204,7 +216,8 @@ function attachInteractive(parsed, type){
     stage.appendChild(div);
   }
 
-  // start-fret stepper visibility
+  // start-fret stepper visibility -- a row has one start_fret per chord, so
+  // there is nothing for a single stepper to act on
   const sfCtl = $('#start-fret-ctl');
   if(type==='chord' || type==='scale'){
     sfCtl.style.display = 'inline-flex';
@@ -214,28 +227,30 @@ function attachInteractive(parsed, type){
     sfCtl.style.display = 'none';
   }
 
-  if(type==='chord'){
+  if(type==='chord' || type==='chords'){
     svg.querySelectorAll('.fd-hit-fret').forEach(rect=>{
       rect.addEventListener('mousedown', (e)=>{
         e.preventDefault();
         const i = +rect.dataset.i, f = +rect.dataset.f;
+        const idx = rect.dataset.chordIndex;
         let p; try{ p = JSON5.parse(codeEl.value); }catch{ return; }
-        const c = p.chord; if(!c) return;
+        const c = chordNodeOf(p, idx); if(!c) return;
         const startFret = c.start_fret || 1;
         const targetFret = startFret + f;
         const fretsArr = Array.from(c.frets || '');
         const fingersArr = c.fingers ? Array.from(c.fingers) : [];
         const hasDot = (fretCharToNum(fretsArr[i]) === targetFret);
         const carriedFinger = (fingersArr[i] && fingersArr[i] !== '0') ? fingersArr[i] : '-';
-        chordDrag = { startI:i, startF:f, curI:i, curF:f, moved:false, hasDot, carriedFinger };
+        chordDrag = { idx, startI:i, startF:f, curI:i, curF:f, moved:false, hasDot, carriedFinger };
         updateDragGhost(rect);
       });
     });
     svg.querySelectorAll('.fd-hit-open').forEach(rect=>{
       rect.addEventListener('click', ()=>{
         const i = +rect.dataset.i;
+        const idx = rect.dataset.chordIndex;
         mutateSource(p=>{
-          const c = p.chord; if(!c) return false;
+          const c = chordNodeOf(p, idx); if(!c) return false;
           const fretsArr = Array.isArray(c.frets) ? [...c.frets] : Array.from(c.frets||'');
           const cur = fretCharToNum(fretsArr[i]);
           if(cur === -1) fretsArr[i] = '0';
@@ -264,10 +279,12 @@ function attachInteractive(parsed, type){
 /* ---------- DRAG GHOST ---------- */
 function removeDragGhost(){ document.querySelectorAll('.fd-drag-ghost').forEach(n=>n.remove()); }
 function updateDragGhost(rect){
-  const svg = rect.ownerSVGElement; if(!svg) return;
+  // the ghost goes in the hit zone's own group: in a chords row that group sits
+  // under a <g transform>, so rect coordinates are only valid there
+  const host = rect.parentNode; if(!host) return;
   const x = +rect.getAttribute('x') + (+rect.getAttribute('width'))/2;
   const y = +rect.getAttribute('y') + (+rect.getAttribute('height'))/2;
-  let g = svg.querySelector('.fd-drag-ghost');
+  let g = host.querySelector('.fd-drag-ghost');
   if(!g){
     const NS = 'http://www.w3.org/2000/svg';
     g = document.createElementNS(NS,'g');
@@ -282,7 +299,7 @@ function updateDragGhost(rect){
     t.setAttribute('font-weight','600'); t.setAttribute('fill','#fff');
     t.setAttribute('font-family','JetBrains Mono, monospace');
     g.appendChild(t);
-    svg.appendChild(g);
+    host.appendChild(g);
   }
   const c = g.querySelector('circle');
   const t = g.querySelector('text');
@@ -296,7 +313,10 @@ function setupChordDocHandlers(){
   document.addEventListener('mousemove', e=>{
     if(!chordDrag) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
-    if(el && el.classList && el.classList.contains('fd-hit-fret')){
+    // dragging out of the chord it started in would move a dot on the wrong
+    // diagram, so hit zones from other panels are ignored
+    const sameChord = el && el.dataset && el.dataset.chordIndex === chordDrag.idx;
+    if(el && el.classList && el.classList.contains('fd-hit-fret') && sameChord){
       const i = +el.dataset.i, f = +el.dataset.f;
       if(i !== chordDrag.startI || f !== chordDrag.startF) chordDrag.moved = true;
       chordDrag.curI = i; chordDrag.curF = f;
@@ -312,7 +332,7 @@ function setupChordDocHandlers(){
 
     if(d.moved){
       mutateSource(p=>{
-        const c = p.chord; if(!c) return false;
+        const c = chordNodeOf(p, d.idx); if(!c) return false;
         const startFret = c.start_fret || 1;
         const fretsArr = Array.from(c.frets || '');
         let fingersArr = c.fingers ? Array.from(c.fingers) : Array(fretsArr.length).fill('-');
@@ -332,7 +352,7 @@ function setupChordDocHandlers(){
       });
     }else{
       mutateSource(p=>{
-        const c = p.chord; if(!c) return false;
+        const c = chordNodeOf(p, d.idx); if(!c) return false;
         const startFret = c.start_fret || 1;
         const targetFret = startFret + d.startF;
         const fretsArr = Array.from(c.frets || '');
@@ -367,7 +387,7 @@ function setActiveType(t, andLoad){
     b.classList.toggle('on', b.dataset.type === t);
   });
   if(andLoad){
-    const map = { chord:'ex-c-maj', scale:'ex-am-pent', tab:'ex-riff' };
+    const map = { chord:'ex-c-maj', chords:'ex-chord-row', scale:'ex-am-pent', tab:'ex-riff' };
     loadExample(map[t]);
   }
 }
@@ -407,33 +427,38 @@ $('#preset-instrument').addEventListener('change', (e)=>{
 $('#tuning-input').addEventListener('input', e=>{ state.tuning = e.target.value; });
 $('#tuning-input').addEventListener('change', e=>{ applyTuningToSource(e.target.value.trim()); });
 
+// Grows or trims one chord's per-string arrays to match a new string count.
+function resizeChordStrings(c, target){
+  if(!c || !c.frets) return;
+  const cur = c.frets.length;
+  if(target === cur) return;
+  let fr = Array.isArray(c.frets) ? [...c.frets] : Array.from(c.frets);
+  if(target > cur) while(fr.length < target) fr.push('x');
+  else fr = fr.slice(0, target);
+  c.frets = Array.isArray(c.frets) ? fr : fr.join('');
+  if(c.fingers){
+    let fg = Array.isArray(c.fingers) ? [...c.fingers] : Array.from(c.fingers);
+    if(target > cur) while(fg.length < target) fg.push('-');
+    else fg = fg.slice(0, target);
+    c.fingers = Array.isArray(c.fingers) ? fg : fg.join('');
+  }
+  if(Array.isArray(c.intervals)){
+    if(target > cur) while(c.intervals.length < target) c.intervals.push(null);
+    else c.intervals = c.intervals.slice(0, target);
+  }
+}
+
 function applyTuningToSource(t){
   if(!t) return;
   let parsed;
   try{ parsed = JSON5.parse(codeEl.value); }catch{ return; }
-  const node = parsed.chord || parsed.scale;
+  const isRow = Array.isArray(parsed.chords);
+  const node = parsed.chord || parsed.scale || (isRow ? parsed : null);
   if(!node) return;
   const tokens = t.split(/\s+/);
-  if(parsed.chord && parsed.chord.frets){
-    const cur = parsed.chord.frets.length;
-    const target = tokens.length;
-    if(target !== cur){
-      let fr = Array.isArray(parsed.chord.frets) ? [...parsed.chord.frets] : Array.from(parsed.chord.frets);
-      if(target > cur) while(fr.length < target) fr.push('x');
-      else fr = fr.slice(0, target);
-      parsed.chord.frets = Array.isArray(parsed.chord.frets) ? fr : fr.join('');
-      if(parsed.chord.fingers){
-        let fg = Array.isArray(parsed.chord.fingers) ? [...parsed.chord.fingers] : Array.from(parsed.chord.fingers);
-        if(target > cur) while(fg.length < target) fg.push('-');
-        else fg = fg.slice(0, target);
-        parsed.chord.fingers = Array.isArray(parsed.chord.fingers) ? fg : fg.join('');
-      }
-      if(Array.isArray(parsed.chord.intervals)){
-        if(target > cur) while(parsed.chord.intervals.length < target) parsed.chord.intervals.push(null);
-        else parsed.chord.intervals = parsed.chord.intervals.slice(0, target);
-      }
-    }
-  }
+  if(parsed.chord) resizeChordStrings(parsed.chord, tokens.length);
+  // a row shares one tuning, so every entry follows it
+  if(isRow) parsed.chords.forEach(c => resizeChordStrings(c, tokens.length));
   if(parsed.scale && parsed.scale.grid){
     const cur = parsed.scale.grid.length;
     const target = tokens.length;
@@ -469,7 +494,7 @@ $('#apply-tuning').addEventListener('click', ()=>{
   if(!t) return;
   const parsed = (()=>{ try{ return JSON5.parse(codeEl.value); }catch{ return null; }})();
   if(!parsed){ toast('fix JSON before applying tuning'); return; }
-  const node = parsed.chord || parsed.scale;
+  const node = parsed.chord || parsed.scale || (Array.isArray(parsed.chords) ? parsed : null);
   if(node){
     node.tuning = t;
     codeEl.value = stringify(parsed);
@@ -494,6 +519,20 @@ $('#auto-intervals').addEventListener('click', ()=>{
     codeEl.value = stringify(parsed);
     scheduleRender();
     toast('intervals computed');
+    return;
+  }
+
+  if(Array.isArray(parsed.chords)){
+    let done = 0;
+    parsed.chords.forEach(c=>{
+      if(!c || !c.frets) return;
+      const labels = intervalsFromFrets(c.frets, c.tuning || parsed.tuning || state.tuning, $('#root-override').value);
+      if(labels){ c.intervals = labels; done++; }
+    });
+    if(!done){ toast('need octave-tagged tuning, e.g. E2 A2 D3 G3 B3 E4'); return; }
+    codeEl.value = stringify(parsed);
+    scheduleRender();
+    toast(`intervals computed for ${done} chord${done===1?'':'s'}`);
     return;
   }
 
@@ -550,6 +589,18 @@ $('#root-override').addEventListener('change', ()=>{
     const lbl = intervalsFromFrets(parsed.chord.frets, parsed.chord.tuning || state.tuning, $('#root-override').value);
     if(lbl){
       parsed.chord.intervals = lbl;
+      codeEl.value = stringify(parsed);
+      scheduleRender();
+      toast('intervals recomputed');
+    }
+  }else if(Array.isArray(parsed.chords)){
+    let done = 0;
+    parsed.chords.forEach(c=>{
+      if(!c || !c.intervals || !c.frets) return;
+      const lbl = intervalsFromFrets(c.frets, c.tuning || parsed.tuning || state.tuning, $('#root-override').value);
+      if(lbl){ c.intervals = lbl; done++; }
+    });
+    if(done){
       codeEl.value = stringify(parsed);
       scheduleRender();
       toast('intervals recomputed');

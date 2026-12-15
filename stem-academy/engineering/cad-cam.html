@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="CAD/CAM & Manufacturing Systems">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;">ENGINEERING</a> / CAD/CAM</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #8a6a1a;">// CONTROL STRAND — LEVEL L4 (A-LEVEL D&amp;T / BTEC NATIONAL)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">CAD/CAM &amp; manufacturing systems</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A design drawn in CAD becomes a list of coordinates, <b>G-code</b>, that tells a CNC machine exactly where to move its cutter. Whether to make a part on a CNC router or by injection moulding is a <b>cost</b> question: how many will you make?</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// FIG. 01 — RUN A G-CODE PROGRAM ON A CNC ROUTER</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PART</span>
+          <sc-for list="{{ partTabs }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">FEED RATE F</span><input type="range" min="100" max="1200" step="50" value="{{ feed }}" onInput="{{ onFeed }}" style="accent-color: #8a6a1a; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">F{{ feed }} mm/min</span></div>
+        <div style="display: flex; gap: 6px;">
+          <div onClick="{{ onStep }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 16px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">STEP ▸</div>
+          <div onClick="{{ onRun }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">RUN ALL</div>
+          <div onClick="{{ onReset }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">RESET</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 14px;">
+        <div style="border: 2px solid #2b2620; background: #2b2620; padding: 10px; display: flex; flex-direction: column; gap: 2px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;">
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="8">
+            <div style="padding: 3px 6px; background: {{ l.bg }}; color: {{ l.fg }};">{{ l.txt }}</div>
+          </sc-for>
+        </div>
+        <svg viewBox="0 0 360 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #f3e9d8;">
+          <sc-for list="{{ grid }}" as="g" hint-placeholder-count="11">
+            <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="270" stroke="#e0d3bc" stroke-width="1"></line>
+            <line x1="40" y1="{{ g.y }}" x2="340" y2="{{ g.y }}" stroke="#e0d3bc" stroke-width="1"></line>
+          </sc-for>
+          <sc-for list="{{ rapids }}" as="r" hint-placeholder-count="0">
+            <line x1="{{ r.x1 }}" y1="{{ r.y1 }}" x2="{{ r.x2 }}" y2="{{ r.y2 }}" stroke="#2a6fb0" stroke-width="2" stroke-dasharray="5 4"></line>
+          </sc-for>
+          <sc-for list="{{ cuts }}" as="c" hint-placeholder-count="0">
+            <line x1="{{ c.x1 }}" y1="{{ c.y1 }}" x2="{{ c.x2 }}" y2="{{ c.y2 }}" stroke="#8a5a00" stroke-width="6" stroke-linecap="round"></line>
+          </sc-for>
+          <line x1="40" y1="270" x2="80" y2="270" stroke="#c0392b" stroke-width="3"></line>
+          <polygon points="92,270 80,264 80,276" fill="#c0392b"></polygon>
+          <line x1="40" y1="270" x2="40" y2="230" stroke="#2f7d3a" stroke-width="3"></line>
+          <polygon points="40,218 34,230 46,230" fill="#2f7d3a"></polygon>
+          <text x="96" y="274" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#c0392b">X</text>
+          <text x="46" y="216" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2f7d3a">Y</text>
+          <text x="44" y="288" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">origin (0,0) · grid = 10 mm</text>
+          <circle cx="{{ tx }}" cy="{{ ty }}" r="9" fill="{{ toolFill }}" stroke="#2b2620" stroke-width="2.5"></circle>
+          <circle cx="{{ tx }}" cy="{{ ty }}" r="2.5" fill="#2b2620"></circle>
+        </svg>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2a6fb0;"></span>G00 rapid move (cutter up, not cutting)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 6px solid #8a5a00;"></span>G01 cut at feed rate F</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ toolFill }}; border: 2px solid #2b2620;"></span>cutter ({{ toolState }})</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #c0392b;"></span>+X / <span style="width: 0; height: 14px; border-left: 3px solid #2f7d3a;"></span> +Y axes</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">CURRENT LINE</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #2b2620;">{{ explain }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">CYCLE TIME (CUTTING ONLY)</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ cutLen }} mm ÷ F{{ feed }} = {{ cutTime }} s</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ feedNote }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// GRAPH 01 — CNC OR INJECTION MOULDING? COST PER PART vs QUANTITY</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">BATCH SIZE (LOG SCALE)</span><input type="range" min="0" max="5" step="0.05" value="{{ qLog }}" onInput="{{ onQ }}" style="accent-color: #e8590c; width: 240px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ qStr }} parts</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MOULD TOOL COST</span><input type="range" min="2000" max="40000" step="1000" value="{{ tool }}" onInput="{{ onTool }}" style="accent-color: #7048a8; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">£{{ toolStr }}</span></div>
+      </div>
+      <svg viewBox="0 0 640 260" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ cY }}" as="g" hint-placeholder-count="5">
+          <line x1="70" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="62" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ cX }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="210" x2="{{ g.x }}" y2="216" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="228" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <polyline points="{{ cncLine }}" fill="none" stroke="#8a6a1a" stroke-width="3"></polyline>
+        <polyline points="{{ imLine }}" fill="none" stroke="#7048a8" stroke-width="3" stroke-dasharray="8 4"></polyline>
+        <line x1="{{ beX }}" y1="20" x2="{{ beX }}" y2="210" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="4 3"></line>
+        <text x="{{ beLX }}" y="30" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2f7d3a">{{ beLbl }}</text>
+        <line x1="{{ qX }}" y1="20" x2="{{ qX }}" y2="210" stroke="#e8590c" stroke-width="2.5"></line>
+        <line x1="70" y1="210" x2="620" y2="210" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="16" x2="70" y2="210" stroke="#2b2620" stroke-width="2"></line>
+        <text x="345" y="252" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">number of parts made (log scale)</text>
+        <text x="16" y="113" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620" transform="rotate(-90 16 113)">cost per part (£, log scale)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #8a6a1a;"></span>CNC machining (£50 set-up + £12 per part)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px dashed #7048a8;"></span>injection moulding (mould tool + £0.40 per part)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2f7d3a;"></span>break-even quantity</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px solid #e8590c;"></span>your batch</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">VERDICT FOR {{ qStr }} PARTS</span>
+        <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ verdict }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ costs }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// TABLE 01 — SCALES OF PRODUCTION</div>
+      <div style="display: grid; grid-template-columns: auto auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">SCALE</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">QUANTITY</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">EXAMPLE &amp; PROCESS</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">one-off</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">1</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">prototype, bridge: hand/CNC, 3D printing</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">batch</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">10s–1000s</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">furniture runs: CNC with jigs and fixtures</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">mass</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">100 000s+</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">phone cases: injection moulding, robotic assembly lines</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">continuous</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">non-stop</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">steel, paper, chemicals: 24/7 plant</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">FROM CAD TO PART</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">CAD model → CAM software chooses tools, feeds and toolpaths → post-processor writes G-code for the specific machine → CNC executes it. Feed rate is a trade-off: faster saves time, but too fast breaks tools or leaves a rough finish. Computer-integrated manufacturing (CIM) links design, stock control and machines; just-in-time (JIT) delivers parts only as they are needed.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> A-level Design &amp; Technology (AQA, OCR, Edexcel) covers CAD/CAM, scales of production, JIT and lean manufacturing. BTEC National Engineering includes CNC programming with G-code. SQA Higher Engineering Science focuses on systems and control rather than G-code. GCSE Engineering covers CAD/CAM and production scales.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="cad-cam" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/G-code" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — G-code ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Computer-aided_manufacturing" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Computer-aided manufacturing ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Injection_moulding" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Injection moulding ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT</span>
+    <a href="statics-dynamics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Design it to survive: statics &amp; dynamics (L4) →</a>
+    <a href="control-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Level up: Control systems (L5)</a> <a href="mechanical-engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Level up: Mechanical engineering (L5)</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / CAD/CAM &amp; MANUFACTURING</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { part: "sq", feed: 400, pc: 0, qLog: 2, tool: 12000, ran: {}, sideC: false, sideI: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("cad-cam"); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  _P() {
+    return {
+      sq: { tab: "SQUARE PLATE", pts: [["G00", 20, 20], ["G01", 120, 20], ["G01", 120, 120], ["G01", 20, 120], ["G01", 20, 20], ["G00", 0, 0]] },
+      tri: { tab: "TRIANGLE BRACKET", pts: [["G00", 30, 30], ["G01", 150, 30], ["G01", 30, 150], ["G01", 30, 30], ["G00", 0, 0]] },
+      L: { tab: "L-SECTION", pts: [["G00", 20, 20], ["G01", 140, 20], ["G01", 140, 60], ["G01", 60, 60], ["G01", 60, 160], ["G01", 20, 160], ["G01", 20, 20], ["G00", 0, 0]] },
+    };
+  }
+  _done() { const s = this.state; if (Object.keys(s.ran).length >= 2 && s.sideC && s.sideI && window.Progress) window.Progress.markCompleted("cad-cam", { via: "gcode-and-costing" }); }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, P = this._P()[s.part], prog = P.pts, n = prog.length;
+    const X = x => 40 + x * 1.5, Y = y => 270 - y * 1.5;
+    const all = [["G21", null, null], ["G90", null, null], ...prog.map(p => p), ["M30", null, null]];
+    const header = 2;
+    const lines = all.map((l, i) => { const active = i === s.pc + header - 1 + 0; const txt = l[1] === null ? (l[0] === "G21" ? "G21  (units: mm)" : l[0] === "G90" ? "G90  (absolute coords)" : "M30  (end of program)") : `${l[0]} X${l[1]} Y${l[2]}${l[0] === "G01" ? " F" + s.feed : ""}`; const doneL = i < s.pc + header; return { txt: `N${(i + 1) * 10} ${txt}`, bg: i === s.pc + header ? "#e8590c" : "transparent", fg: i === s.pc + header ? "#faf6ef" : doneL ? "#a89d8e" : "#faf6ef" }; });
+    let cur = [0, 0]; const rapids = [], cuts = []; let cutLenAll = 0;
+    prog.forEach((p, i) => { const L = Math.hypot(p[1] - cur[0], p[2] - cur[1]); if (p[0] === "G01") cutLenAll += L; if (i < s.pc) { const seg = { x1: X(cur[0]), y1: Y(cur[1]), x2: X(p[1]), y2: Y(p[2]) }; (p[0] === "G00" ? rapids : cuts).push(seg); } cur = [p[1], p[2]]; });
+    const pk = Math.min(s.pc, n), pos = pk === 0 ? [0, 0] : [prog[pk - 1][1], prog[pk - 1][2]];
+    const lastCmd = pk === 0 || s.pc > n ? null : prog[pk - 1][0];
+    const nextLine = all[s.pc + header];
+    let explain;
+    if (!nextLine) explain = "M30: program complete. The spindle stops and the machine returns control to the operator.";
+    else if (nextLine[1] === null) explain = nextLine[0] === "M30" ? "Next: M30 ends the program." : "Set-up codes.";
+    else explain = nextLine[0] === "G00" ? `Next: G00 is a rapid move to (${nextLine[1]}, ${nextLine[2]}). The cutter is raised clear of the work and travels as fast as possible.` : `Next: G01 is a straight-line cut to (${nextLine[1]}, ${nextLine[2]}) at feed rate F${s.feed} mm/min.`;
+    const cutTime = cutLenAll / s.feed * 60;
+    // costing
+    const q = Math.round(Math.pow(10, s.qLog)), cnc = qq => 50 / qq + 12, im = qq => s.tool / qq + 0.4;
+    const be = (s.tool - 50) / (12 - 0.4);
+    const CX = lq => 70 + lq / 5 * 550, CY = c => 210 - (Math.log10(Math.max(0.1, Math.min(10000, c))) + 1) / 5 * 190;
+    const line = f => Array.from({ length: 101 }, (_, i) => { const lq = i / 20; return CX(lq).toFixed(1) + "," + CY(f(Math.pow(10, lq))).toFixed(1); }).join(" ");
+    const cheaper = cnc(q) < im(q) ? "CNC" : "IM";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const step = () => { const t = this.state; if (t.pc < n + 1) this.setState({ pc: t.pc + 1 }, () => { if (this.state.pc >= n + 1) this.setState({ ran: { ...this.state.ran, [this.state.part]: true } }, () => this._done()); }); };
+    return {
+      partTabs: Object.keys(this._P()).map(k => ({ label: this._P()[k].tab, bg: s.part === k ? "#8a6a1a" : "#faf6ef", fg: s.part === k ? "#faf6ef" : "#2b2620", onPick: () => { clearInterval(this.timer); this.setState({ part: k, pc: 0 }); } })),
+      feed: s.feed, onFeed: e => this.setState({ feed: +e.target.value }),
+      onStep: step, onRun: () => { clearInterval(this.timer); this.setState({ pc: 0 }); this.timer = setInterval(() => { if (this.state.pc >= n + 1) clearInterval(this.timer); else step(); }, 450); },
+      onReset: () => { clearInterval(this.timer); this.setState({ pc: 0 }); },
+      lines, grid: Array.from({ length: 11 }, (_, i) => ({ x: 40 + i * 30, y: 270 - i * 25 })).filter(g => g.y >= 20),
+      rapids, cuts, tx: X(pos[0]).toFixed(1), ty: Y(pos[1]).toFixed(1),
+      toolFill: lastCmd === "G01" ? "#e8590c" : "#cfd8e0", toolState: lastCmd === "G01" ? "cutting" : "raised",
+      explain, cutLen: cutLenAll.toFixed(0), cutTime: cutTime.toFixed(1),
+      feedNote: s.feed > 900 ? "fast: risk of tool breakage and a rough edge" : s.feed < 200 ? "slow: good finish, but expensive machine time" : "a sensible feed for a router in plywood",
+      qLog: s.qLog, qStr: q.toLocaleString("en-GB"), onQ: e => { const v = +e.target.value, qq = Math.round(Math.pow(10, v)); this.setState({ qLog: v, [cnc(qq) < im(qq) ? "sideC" : "sideI"]: true }, () => this._done()); },
+      tool: s.tool, toolStr: s.tool.toLocaleString("en-GB"), onTool: e => this.setState({ tool: +e.target.value }),
+      cY: [0.1, 1, 10, 100, 1000, 10000].filter(c => c <= 10000).map(c => ({ y: CY(c).toFixed(1), ty: (CY(c) + 3.5).toFixed(1), label: T(c >= 1 ? "£" + c.toLocaleString("en-GB") : "£0.10") })),
+      cX: [0, 1, 2, 3, 4, 5].map(l => ({ x: CX(l).toFixed(1), label: T(Math.pow(10, l).toLocaleString("en-GB")) })),
+      cncLine: line(cnc), imLine: line(im),
+      beX: CX(Math.log10(be)).toFixed(1), beLX: (CX(Math.log10(be)) + 6).toFixed(1), beLbl: T(`break-even ≈ ${Math.round(be).toLocaleString("en-GB")} parts`),
+      qX: CX(s.qLog).toFixed(1),
+      verdict: cheaper === "CNC" ? "CNC machining is cheaper: the mould tool would never pay for itself." : "Injection moulding is cheaper: the big tooling cost is spread across many parts.",
+      costs: `CNC £${cnc(q).toFixed(2)} each · moulding £${im(q).toFixed(2)} each · total ${cheaper === "CNC" ? "£" + (cnc(q) * q).toFixed(0) : "£" + (im(q) * q).toFixed(0)}`,
+      checks: [chk(Object.keys(s.ran).length >= 2, "run 2 complete programs"), chk(s.sideC && s.sideI, "find batches where each method wins")],
+    };
+  }
+}
+</script>
+</body>
+</html>

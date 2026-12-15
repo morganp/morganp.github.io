@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Momentum & Impulse">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="physics.html" style="color: #6b6156; text-decoration: none;">PHYSICS</a> / LEVEL L4</span>
+      <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← PHYSICS MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// FORCE × TIME — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Momentum &amp; impulse</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">To stop a moving object you must remove its momentum, p = mv. The amount you remove is fixed, but you choose how quickly. <b>Impulse = F × Δt = Δp</b>. Spread the stop over a longer time and the force drops. Crumple zones, airbags and bending your knees all rely on this.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 01 — THE EGG DROP: SAME IMPULSE, DIFFERENT FORCE</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">DROP HEIGHT h</span><input type="range" min="0.2" max="5" step="0.1" value="{{ h }}" onInput="{{ onH }}" style="accent-color: #e8590c; width: 170px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">h = {{ hStr }} m</span></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">LANDS ON</span>
+          <sc-for list="{{ surfTabs }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div onClick="{{ onBounce }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ bBg }}; color: {{ bFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ bLabel }}</div>
+      </div>
+      <svg viewBox="0 0 640 280" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ yTicks }}" as="g" hint-placeholder-count="3">
+          <line x1="70" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <line x1="64" y1="{{ g.y }}" x2="70" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="60" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xTicks }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="230" x2="{{ g.x }}" y2="236" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="248" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <polygon points="{{ pulseArea }}" fill="#e8590c" fill-opacity="0.25"></polygon>
+        <polyline points="{{ pulseLine }}" fill="none" stroke="#e8590c" stroke-width="3"></polyline>
+        <line x1="70" y1="{{ breakY }}" x2="620" y2="{{ breakY }}" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5"></line>
+        <text x="616" y="{{ breakLY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#c0392b">shell breaks above ≈ 25 N</text>
+        <line x1="70" y1="230" x2="620" y2="230" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="20" x2="70" y2="230" stroke="#2b2620" stroke-width="2"></line>
+        <text x="345" y="272" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time since impact, t (ms)</text>
+        <text x="16" y="125" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 125)">force on egg, F (N)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>force during the collision</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(232,89,12,0.25); border: 1.5px solid #2b2620;"></span>area = impulse = Δp</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #c0392b;"></span>breaking force (approx.)</span>
+        <span>{{ scaleNote }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">IMPACT SPEED</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">v = √(2gh) = {{ vImp }} m/s</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">IMPULSE Δp</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ dp }} N s</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ dpWork }}</span>
+        </div>
+        <div style="border: 2px solid {{ eggBorder }}; background: {{ eggBg }}; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ eggBorder }};">AVERAGE FORCE = Δp ÷ Δt</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px; color: {{ eggBorder }};">{{ Favg }} N · {{ eggVerdict }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">contact time Δt = {{ dtStr }}</span>
+        </div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// TABLE 01 — THE SAME DROP ON EVERY SURFACE</div>
+      <div style="display: grid; grid-template-columns: repeat(4, auto); border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">SURFACE</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">CONTACT TIME</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">AVERAGE FORCE</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">EGG</div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">{{ r.name }}</div>
+          <div style="padding: 8px; border-top: 1px solid #d8d0c4;">{{ r.dt }}</div>
+          <div style="padding: 8px; border-top: 1px solid #d8d0c4;">{{ r.F }}</div>
+          <div style="padding: 8px; border-top: 1px solid #d8d0c4; color: {{ r.col }}; font-weight: 600;">{{ r.v }}</div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 02 — RECOIL: MOMENTUM BEFORE = MOMENTUM AFTER = 0</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">CANNON MASS M</span><input type="range" min="100" max="2000" step="50" value="{{ M }}" onInput="{{ onM }}" style="accent-color: #2a6fb0; width: 170px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">M = {{ M }} kg</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SHELL MASS m</span><input type="range" min="1" max="20" step="1" value="{{ ms }}" onInput="{{ onMs }}" style="accent-color: #e8590c; width: 170px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">m = {{ ms }} kg</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SHELL SPEED</span><input type="range" min="50" max="400" step="10" value="{{ vs }}" onInput="{{ onVs }}" style="accent-color: #e8590c; width: 170px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ vs }} m/s →</span></div>
+      </div>
+      <svg viewBox="0 0 640 220" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="320" y1="20" x2="320" y2="170" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ pbars }}" as="b" hint-placeholder-count="3">
+          <text x="12" y="{{ b.ty }}" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ b.name }}</text>
+          <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="30" fill="{{ b.fill }}" stroke="#2b2620" stroke-width="1.5"></rect>
+          <text x="{{ b.lx }}" y="{{ b.ty }}" text-anchor="{{ b.anchor }}" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ b.val }}</text>
+        </sc-for>
+        <line x1="40" y1="170" x2="600" y2="170" stroke="#2b2620" stroke-width="2"></line>
+        <text x="40" y="186" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">← backwards (−)</text>
+        <text x="600" y="186" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">forwards (+) →</text>
+        <text x="320" y="210" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">momentum after firing, p (kg m/s)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #e8590c; border: 1.5px solid #2b2620;"></span>shell</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>cannon</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>total (always 0)</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0;">RECOIL SPEED</span>
+        <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">V = −mv ÷ M = {{ recoil }} m/s</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">Before firing nothing moves, so the total momentum is 0. Afterwards the two momenta are equal in size and opposite in direction. A heavier cannon recoils more slowly. Kinetic energy is <b>not</b> conserved here: it comes from the chemical energy of the explosion. Shell KE = {{ keS }} kJ, cannon KE = {{ keC }} kJ.</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">WHERE F × Δt = Δp COMES FROM</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">F = ma = m(v − u) ÷ Δt<br>F·Δt = mv − mu = Δp<br>unit: N s = kg m/s</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">This is Newton's second law in its original form: force is the <b>rate of change of momentum</b>. When the force varies, the impulse is the <b>area under the force–time graph</b>. A bounce reverses the velocity, so Δp is bigger than for a dead stop, and so is the force.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">ELASTIC OR INELASTIC?</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Momentum is conserved in <b>every</b> collision or explosion where no external force acts. Kinetic energy is conserved only in <b>elastic</b> collisions. The L3 page on momentum lets you test both with carts.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR A-level Physics cover impulse, force–time graphs and elastic/inelastic collisions in Year 1, plus momentum in 2D for some boards. SQA Higher Physics (Our Dynamic Universe) covers impulse and force–time graphs explicitly, along with conservation of momentum and elastic/inelastic collisions. GCSE Higher covers F = mΔv/Δt and safety features.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="impulse" bank="../lib/checks/physics.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Impulse_(physics)" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Impulse (physics) ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Momentum" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Momentum ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Crumple_zone" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Crumple zone ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="work-power.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Work, energy &amp; power (L4) →</a>
+    <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Physics map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>PHYSICS / MOMENTUM &amp; IMPULSE</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { h: 1, surf: "concrete", bounce: false, broke: false, saved: false, M: 500, ms: 10, vs: 200, recoiled: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("impulse"); this._eval(); }
+  _S() { return { concrete: { name: "concrete", dt: 0.002 }, grass: { name: "grass", dt: 0.015 }, foam: { name: "foam cushion", dt: 0.12 } }; }
+  _calc(h, dt, bounce) { const m = 0.06, v = Math.sqrt(2 * 9.8 * h), dp = m * v * (bounce ? 1.5 : 1); return { v, dp, F: dp / dt }; }
+  _eval() {
+    const s = this.state, S = this._S()[s.surf], c = this._calc(s.h, S.dt, s.bounce);
+    const patch = {}; if (c.F > 25) patch.broke = true; else patch.saved = true;
+    this.setState(patch, () => { const t = this.state; if (t.broke && t.saved && t.recoiled && window.Progress) window.Progress.markCompleted("impulse", { via: "egg-and-recoil" }); });
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, SS = this._S(), S = SS[s.surf], c = this._calc(s.h, S.dt, s.bounce);
+    const ms = S.dt < 0.01, tScale = ms ? 1000 : 1000, tMax = S.dt * 1.25;
+    const X = t => 70 + t / tMax * 550;
+    const peak = c.F * Math.PI / 2;
+    const yMax = Math.max(peak, 30) * 1.1;
+    const Y = f => 230 - f / yMax * 205;
+    const pts = []; for (let i = 0; i <= 60; i++) { const t = S.dt * i / 60; pts.push(X(t).toFixed(1) + "," + Y(peak * Math.sin(Math.PI * t / S.dt)).toFixed(1)); }
+    const line = pts.join(" ");
+    const xt = Array.from({ length: 6 }, (_, i) => tMax * i / 5);
+    const fmt = v => v >= 100 ? Math.round(v).toString() : v >= 10 ? v.toFixed(1) : v.toFixed(2);
+    const rows = Object.keys(SS).map(k => { const r = this._calc(s.h, SS[k].dt, s.bounce); return { name: SS[k].name, dt: (SS[k].dt * 1000) + " ms", F: fmt(r.F) + " N", v: r.F > 25 ? "BREAKS" : "survives", col: r.F > 25 ? "#c0392b" : "#2f7d3a" }; });
+    const breaks = c.F > 25;
+    // recoil
+    const M = s.M, m = s.ms, v = s.vs, ps = m * v, V = -ps / M;
+    const pMax = 8000, PX = p => 320 + p / pMax * 270;
+    const bar = (name, p, fill, y) => { const x0 = Math.min(PX(0), PX(p)), w = Math.max(2, Math.abs(PX(p) - PX(0))); const right = p >= 0; return { name: T(name), x: x0.toFixed(1), y, w: w.toFixed(1), fill, ty: y + 20, val: T((p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(Math.round(p)).toLocaleString("en-GB")), lx: (right ? PX(p) + 6 : PX(p) - 6).toFixed(1), anchor: right ? "start" : "end" }; };
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const upd = p => this.setState(p, () => this._eval());
+
+    return {
+      h: s.h, hStr: s.h.toFixed(1), onH: e => upd({ h: +e.target.value }),
+      surfTabs: Object.keys(SS).map(k => ({ label: SS[k].name.toUpperCase(), bg: s.surf === k ? "#e8590c" : "#faf6ef", fg: s.surf === k ? "#faf6ef" : "#2b2620", onPick: () => upd({ surf: k }) })),
+      bLabel: s.bounce ? "✓ IT BOUNCES BACK" : "IT STOPS DEAD", bBg: s.bounce ? "#2b2620" : "#faf6ef", bFg: s.bounce ? "#faf6ef" : "#2b2620", onBounce: () => upd({ bounce: !s.bounce }),
+      yTicks: [0, yMax / 2.2, yMax / 1.1].map(f => ({ y: Y(f).toFixed(1), ty: (Y(f) + 3.5).toFixed(1), label: T(fmt(f)) })),
+      xTicks: xt.map(t => ({ x: X(t).toFixed(1), label: T(+(t * tScale).toFixed(2)) })), tUnit: "ms",
+      pulseLine: line, pulseArea: `${X(0).toFixed(1)},230 ${line} ${X(S.dt).toFixed(1)},230`,
+      breakY: Y(25).toFixed(1), breakLY: (Y(25) - 6).toFixed(1),
+      scaleNote: "the force axis rescales to fit the selected surface",
+      vImp: c.v.toFixed(2), dp: c.dp.toFixed(3), dpWork: s.bounce ? `0.06 kg × (${c.v.toFixed(2)} + ${(c.v / 2).toFixed(2)} rebound)` : `0.06 kg × ${c.v.toFixed(2)} m/s → 0`,
+      Favg: fmt(c.F), dtStr: (S.dt * 1000) + " ms", eggVerdict: breaks ? "CRACK!" : "SAFE",
+      eggBorder: breaks ? "#c0392b" : "#2f7d3a", eggBg: breaks ? "#fbeceb" : "#eef6ef", rows,
+      M, ms: m, vs: v,
+      onM: e => this.setState({ M: +e.target.value, recoiled: true }, () => this._eval()), onMs: e => this.setState({ ms: +e.target.value, recoiled: true }, () => this._eval()), onVs: e => this.setState({ vs: +e.target.value, recoiled: true }, () => this._eval()),
+      pbars: [bar("shell", ps, "#e8590c", 28), bar("cannon", -ps, "#2a6fb0", 76), bar("total", 0, "#2f7d3a", 124)],
+      recoil: V.toFixed(2).replace("-", "−"), keS: (0.5 * m * v * v / 1000).toFixed(1), keC: (0.5 * M * V * V / 1000).toFixed(2),
+      checks: [chk(s.broke, "break the egg"), chk(s.saved, "save the egg"), chk(s.recoiled, "change the cannon")],
+    };
+  }
+}
+</script>
+</body>
+</html>

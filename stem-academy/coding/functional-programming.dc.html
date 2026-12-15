@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Functional programming">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;">CODING</a> / FUNCTIONAL PROGRAMMING</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d3a;">// PROGRAMMING STRAND — LEVEL L5 (AQA A-LEVEL CS PAPER 2)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Functional programming: map, filter, fold</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Instead of loops that change variables step by step, functional programs <b>pass data through functions</b> that never modify anything. Three <b>higher-order functions</b> (functions that take other functions as arguments) do most of the work: <b>map</b> transforms every item, <b>filter</b> keeps some, and <b>fold</b> (reduce) combines them into one value.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// FIG. 01 — PIPELINE BUILDER: DATA FLOWS LEFT → RIGHT THROUGH EACH FUNCTION</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PUZZLE</span>
+        <sc-for list="{{ puzTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 15px;"><b>Goal:</b> {{ goal }} &nbsp;→&nbsp; <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600;">target = {{ target }}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ADD A STAGE (click to append; click a stage in the pipeline to remove it)</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <sc-for list="{{ palette }}" as="p" hint-placeholder-count="10">
+            <div onClick="{{ p.on }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 12px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid {{ p.col }}; background: #fff; color: {{ p.col }}; cursor: pointer;">{{ p.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156; width: 110px;">INPUT</span>
+          <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+            <sc-for list="{{ input }}" as="x" hint-placeholder-count="8">
+              <span style="min-width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0 4px;">{{ x }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ stages }}" as="st" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div onClick="{{ st.onRemove }}" style="width: 110px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid {{ st.col }}; background: {{ st.col }}; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; padding: 2px 4px; box-sizing: border-box;">↓ {{ st.label }} ✕</div>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+              <sc-for list="{{ st.out }}" as="x" hint-placeholder-count="4">
+                <span style="min-width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{ st.col }}; background: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0 4px;">{{ x }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #2a6fb0;"></span>map: list → list (same length)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #7048a8;"></span>filter: list → shorter list</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #b0472e;"></span>fold: list → single value</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #2b2620; color: #e9e3d6; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap;">{{ hs }}</div>
+        <div style="border: 2px solid {{ vB }}; background: {{ vBg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ vB }};">RESULT</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; color: {{ vB }};">{{ verdict }}</span></div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// TABLE 01 — FUNCTIONAL VS IMPERATIVE</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;"></div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">IMPERATIVE</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">FUNCTIONAL</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">state</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">variables change (mutable)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">values never change (immutable)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">repetition</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">FOR / WHILE loops</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">recursion, map / filter / fold</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">functions</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">may have side effects</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">pure: same input → same output</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">why?</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">close to the hardware</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">easy to test and to run in parallel</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">KEY IDEAS (HASKELL NOTATION)</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">map (*2) [1,2,3] = [2,4,6]<br>filter even [1,2,3,4] = [2,4]<br>foldl (+) 0 [1,2,3] = 6<br>composition: (f . g) x = f (g x)<br>partial application: add 3 is a function</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Functional programming (first-class functions, map/filter/fold, composition, partial application, lists as head:tail) is <b>only in AQA</b> A-level Computer Science (section 4.12). OCR and SQA Advanced Higher teach programming paradigms in general but not this detail.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="functional-programming" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Functional_programming" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Functional programming ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Higher-order_function" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Higher-order function ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Fold_(higher-order_function)" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Fold (higher-order function) ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="algorithms-complexity.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Algorithms &amp; complexity →</a>
+    <a href="theory-of-computation.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Theory of computation</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / FUNCTIONAL PROGRAMMING</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { puz: 0, pipe: [], solved: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("functional-programming"); }
+  _P() { return [
+    { label: "SUM OF SQUARES OF EVENS", input: [1, 2, 3, 4, 5, 6, 7, 8], goal: "add up the squares of the even numbers", target: "120" },
+    { label: "COUNT THE BIG ONES", input: [3, 14, 7, 22, 9, 31, 2, 18], goal: "how many numbers are greater than 10?", target: "4" },
+    { label: "DOUBLE THEN KEEP < 20", input: [4, 9, 2, 11, 6, 15, 1, 8], goal: "double everything, keep results under 20, as a list", target: "[8,18,4,12,2,16]" },
+  ]; }
+  _ops() { return {
+    sq: ["map (^2)", "map", "map (^2)", x => x * x], dbl: ["map (*2)", "map", "map (*2)", x => x * 2], inc: ["map (+1)", "map", "map (+1)", x => x + 1], one: ["map (const 1)", "map", "map (const 1)", () => 1],
+    even: ["filter even", "filter", "filter even", x => x % 2 === 0], odd: ["filter odd", "filter", "filter odd", x => x % 2 !== 0], gt10: ["filter (>10)", "filter", "filter (>10)", x => x > 10], lt20: ["filter (<20)", "filter", "filter (<20)", x => x < 20],
+    sum: ["foldl (+) 0", "fold", "foldl (+) 0", (a, b) => a + b, 0], prod: ["foldl (*) 1", "fold", "foldl (*) 1", (a, b) => a * b, 1], max: ["foldl1 max", "fold", "foldl1 max", (a, b) => Math.max(a, b), null],
+  }; }
+  _eval(input, pipe) { const O = this._ops(); let v = input; const outs = []; for (const k of pipe) { const [, kind, , f, z] = O[k]; if (!Array.isArray(v)) { outs.push({ err: "can't apply to a single value", v }); continue; } if (kind === "map") v = v.map(f); else if (kind === "filter") v = v.filter(f); else v = z === null ? (v.length ? v.reduce(f) : "error: empty") : v.reduce(f, z); outs.push({ v }); } return { v, outs }; }
+  renderVals() {
+    const L = x => [String(x)];
+    const s = this.state, P = this._P()[s.puz], O = this._ops(), cols = { map: "#2a6fb0", filter: "#7048a8", fold: "#b0472e" };
+    const { v, outs } = this._eval(P.input, s.pipe);
+    const show = val => Array.isArray(val) ? (val.length ? val.map(L) : [L("[ ]")]) : [L(val)];
+    const stages = s.pipe.map((k, i) => ({ label: L(O[k][0]), col: cols[O[k][1]], out: outs[i].err ? [L("✗ " + outs[i].err)] : show(outs[i].v), onRemove: () => this.setState({ pipe: s.pipe.filter((_, j) => j !== i) }) }));
+    const res = Array.isArray(v) ? "[" + v.join(",") + "]" : String(v);
+    const ok = s.pipe.length > 0 && res === P.target && !outs.some(o => o.err);
+    if (ok && !s.solved[s.puz]) setTimeout(() => this.setState(st => ({ solved: { ...st.solved, [st.puz]: true } }), () => { if (Object.keys(this.state.solved).length >= 3 && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("functional-programming", { via: "pipelines" }); } }), 0);
+    const comp = s.pipe.length ? s.pipe.slice().reverse().map(k => "(" + O[k][2] + ")").join(" . ") : "id";
+    const hs = `-- Haskell: compose right-to-left\nresult = ${comp} [${P.input.join(",")}]\n\n-- Python equivalent\n${s.pipe.reduce((acc, k) => { const [, kind] = O[k]; const fn = { sq: "lambda x: x**2", dbl: "lambda x: x*2", inc: "lambda x: x+1", one: "lambda x: 1", even: "lambda x: x%2==0", odd: "lambda x: x%2==1", gt10: "lambda x: x>10", lt20: "lambda x: x<20", sum: "operator.add, ", prod: "operator.mul, ", max: "max" }[k]; return kind === "fold" ? (k === "max" ? `reduce(max, ${acc})` : `reduce(${fn}${acc}, ${k === "sum" ? 0 : 1})`) : `${kind}(${fn}, ${acc})`; }, "xs")}`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      puzTabs: this._P().map((p, i) => ({ label: (s.solved[i] ? "✓ " : "") + p.label, bg: s.puz === i ? "#e8590c" : "#faf6ef", fg: s.puz === i ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ puz: i, pipe: [] }) })),
+      goal: P.goal, target: P.target, input: P.input.map(L),
+      palette: Object.entries(O).map(([k, [l, kind]]) => ({ label: l, col: cols[kind], on: () => this.setState({ pipe: [...s.pipe, k].slice(0, 5) }) })),
+      stages, hs, verdict: ok ? `✓ ${res} — solved!` : s.pipe.length ? `${res} (target ${P.target})` : "Add stages to build a pipeline", vB: ok ? "#2f7d3a" : "#6b6156", vBg: ok ? "#eef6ef" : "#faf6ef",
+      checks: this._P().map((p, i) => chk(s.solved[i], "solve: " + p.label.toLowerCase())),
+    };
+  }
+}
+</script>
+</body>
+</html>

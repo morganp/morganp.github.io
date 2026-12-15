@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Genetics &amp; genomics">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="biology.html" style="color: #6b6156; text-decoration: none;">BIOLOGY</a> / LEVEL L5</span>
+      <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← BIOLOGY MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// DIHYBRID CROSSES, LINKAGE &amp; THE χ² TEST — LEVEL L5 (A-LEVEL / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Genetics &amp; Genomics</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Mendel predicted that two genes on different chromosomes sort independently, giving neat 9:3:3:1 or 1:1:1:1 ratios. Real counts are never exactly that. The <b>chi-squared test</b> asks whether the gap is just chance or a sign that the genes are <b>linked</b> on the same chromosome.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 01 — BREED FRUIT FLIES: BODY COLOUR (G grey &gt; g black) × WING (L long &gt; l vestigial)</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ crossTabs }}" as="t" hint-placeholder-count="2">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: end;">
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">TRUE RECOMBINATION FREQUENCY (hidden from the test)</span><input type="range" min="0.05" max="0.5" step="0.01" value="{{ r }}" onInput="{{ onR }}" style="accent-color: #7048a8; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px; color: #7048a8;">{{ rLabel }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">NUMBER OF OFFSPRING COUNTED</span><input type="range" min="40" max="800" step="20" value="{{ n }}" onInput="{{ onN }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">n = {{ n }}</span></div>
+        <div onClick="{{ onBreed }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0 20px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; cursor: pointer; box-shadow: 3px 3px 0 #2b2620;">▶ BREED &amp; COUNT</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ crossDesc }}</div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 01 — OBSERVED VS EXPECTED OFFSPRING</div>
+      <svg viewBox="0 0 560 270" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ yT }}" as="g" hint-placeholder-count="5">
+          <line x1="60" y1="{{ g.y }}" x2="540" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="54" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="220" x2="540" y2="220" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="220" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="4">
+          <rect x="{{ b.ex }}" y="{{ b.ey }}" width="44" height="{{ b.eh }}" fill="#fff" stroke="#2b2620" stroke-width="2" stroke-dasharray="5 3"></rect>
+          <rect x="{{ b.ox }}" y="{{ b.oy }}" width="44" height="{{ b.oh }}" fill="{{ b.col }}" stroke="#2b2620" stroke-width="1.5"></rect>
+          <text x="{{ b.cx }}" y="238" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">{{ b.name }}</text>
+          <text x="{{ b.cx }}" y="251" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">{{ b.kind }}</text>
+        </sc-for>
+        <text x="16" y="120" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 120)">number of flies</text>
+        <text x="300" y="266" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">offspring phenotype</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #fff; border: 2px dashed #2b2620;"></span>expected if genes assort independently (null hypothesis)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #e8590c; border: 1.5px solid #2b2620;"></span>observed: parental type</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>observed: recombinant (test cross) / non-parental combination (F1 × F1)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-line;">{{ chiWork }}</div>
+        <div style="border: 2px solid {{ vBorder }}; background: {{ vBg }}; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ vBorder }};">VERDICT AT p = 0.05 (df = 3, critical value 7.815)</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px; color: {{ vBorder }};">{{ verdict }}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42; line-height: 1.5;">{{ vNote }}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — χ² CRITICAL VALUES (p = 0.05)</div>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: center;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">df</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">1</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">2</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">3</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">4</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">χ²</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">3.841</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">5.991</div><div style="padding: 8px; border-top: 1px solid #d8d0c4; background: #fdf0e7; font-weight: 600;">7.815</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">9.488</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">Degrees of freedom = number of categories − 1. Four phenotypes gives df = 3.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">χ² = Σ (O − E)² ÷ E<br>recombination frequency = recombinants ÷ total<br>1% recombination ≈ 1 map unit (centimorgan)<br>Hardy–Weinberg: p² + 2pq + q² = 1</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Dihybrid crosses, autosomal linkage, epistasis and the χ² test are AQA A-level Topic 7 and OCR Module 6. SQA <b>Advanced Higher</b> covers linkage and recombination frequency. Higher covers monohybrid inheritance only. Genomics (sequencing, bioinformatics) is in all A-level specs and SQA Higher "Genomics".</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="genomics" bank="../lib/checks/biology.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Genetic_linkage" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Genetic linkage ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Chi-squared_test" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Chi-squared test ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Dihybrid_cross" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Dihybrid cross ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="speciation.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Evolution &amp; speciation →</a>
+    <a href="gene-technology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Gene technology</a>
+    <a href="../math/normal-hypothesis.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Hypothesis testing (Maths)</a>
+    <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Biology map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>BIOLOGY / GENETICS &amp; GENOMICS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { cross: "test", r: 0.5, n: 160, obs: null, seed: 1, runs: 0, sig: false, nonsig: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("genomics"); }
+  _probs(cross, r) {
+    if (cross === "test") return [(1 - r) / 2, r / 2, r / 2, (1 - r) / 2];
+    const q = Math.pow((1 - r) / 2, 2); return [0.5 + q, 0.25 - q, 0.25 - q, q];
+  }
+  _breed() {
+    const s = this.state, P = this._probs(s.cross, s.r);
+    let seed = (s.seed * 9301 + 49297) % 233280 || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const o = [0, 0, 0, 0];
+    for (let i = 0; i < s.n; i++) { const u = rnd(); let acc = 0; for (let k = 0; k < 4; k++) { acc += P[k]; if (u < acc || k === 3) { o[k]++; break; } } }
+    const E = (s.cross === "test" ? [1, 1, 1, 1].map(x => x / 4) : [9, 3, 3, 1].map(x => x / 16)).map(p => p * s.n);
+    const chi = o.reduce((a, O, k) => a + Math.pow(O - E[k], 2) / E[k], 0);
+    const p = { obs: o, seed: s.seed + 1, runs: s.runs + 1 };
+    if (chi > 7.815) p.sig = true; else p.nonsig = true;
+    this.setState(p, () => { const t = this.state; if (t.runs >= 3 && t.sig && t.nonsig && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("genomics", { via: "chi-squared-linkage" }); } });
+  }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, T = s.cross === "test";
+    const E = (T ? [1, 1, 1, 1].map(x => x / 4) : [9, 3, 3, 1].map(x => x / 16)).map(p => p * s.n);
+    const O = s.obs || [0, 0, 0, 0];
+    const names = ["grey long", "grey vestigial", "black long", "black vestigial"];
+    const rec = T ? [false, true, true, false] : [false, true, true, false];
+    const maxV = Math.max(...E, ...O, 1) * 1.1, Y = v => 220 - v / maxV * 190;
+    const bars = names.map((nm, k) => { const cx = 120 + k * 112; return { cx, name: L(nm), kind: L(rec[k] ? (T ? "recombinant" : "non-parental") : "parental"), ex: cx - 46, ey: Y(E[k]).toFixed(1), eh: (220 - Y(E[k])).toFixed(1), ox: cx + 2, oy: Y(O[k]).toFixed(1), oh: (220 - Y(O[k])).toFixed(1), col: rec[k] ? "#2a6fb0" : "#e8590c" }; });
+    const step = maxV > 400 ? 100 : maxV > 200 ? 50 : maxV > 80 ? 20 : 10;
+    const yT = []; for (let v = 0; v <= maxV; v += step) yT.push({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: L(v) });
+    let chiWork = "Press BREED & COUNT to collect data.", verdict = "—", vNote = "", vB = "#6b6156", vBg = "#faf6ef";
+    if (s.obs) {
+      const terms = O.map((o, k) => Math.pow(o - E[k], 2) / E[k]), chi = terms.reduce((a, b) => a + b, 0);
+      chiWork = "O vs E:  " + O.map((o, k) => `${o}/${E[k].toFixed(1)}`).join("  ") + "\n(O−E)²/E: " + terms.map(t => t.toFixed(2)).join(" + ") + `\nχ² = ${chi.toFixed(2)}` + (T ? `\nobserved recombination freq = ${((O[1] + O[2]) / s.n * 100).toFixed(1)}%` : "");
+      if (chi > 7.815) { verdict = `χ² = ${chi.toFixed(2)} > 7.815: reject H₀`; vNote = "The difference is too big to be chance (p < 0.05). The genes are probably linked: parental combinations are inherited together more often than expected."; vB = "#b0472e"; vBg = "#fdf0e7"; }
+      else { verdict = `χ² = ${chi.toFixed(2)} ≤ 7.815: accept H₀`; vNote = s.r < 0.45 ? "Not significant, even though the genes ARE linked. The sample is too small to detect it (a Type II error). Increase n and breed again." : "The difference is small enough to be chance. The data fit independent assortment."; vB = "#2f7d3a"; vBg = "#eef6ef"; }
+    }
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      crossTabs: [["test", "TEST CROSS  GgLl × ggll"], ["self", "F1 × F1  GgLl × GgLl"]].map(([k, l]) => ({ label: l, bg: s.cross === k ? "#e8590c" : "#faf6ef", fg: s.cross === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ cross: k, obs: null }) })),
+      r: s.r, rLabel: s.r >= 0.5 ? "50% → genes on different chromosomes (unlinked)" : `${Math.round(s.r * 100)}% → linked, ~${Math.round(s.r * 100)} map units apart`,
+      onR: e => this.setState({ r: +e.target.value, obs: null }), n: s.n, onN: e => this.setState({ n: +e.target.value, obs: null }),
+      onBreed: () => this._breed(),
+      crossDesc: T ? "Test cross: the heterozygote's gametes show directly in the offspring. Expected 1 : 1 : 1 : 1 if the genes are unlinked." : "F1 selfed: expected 9 : 3 : 3 : 1 if the genes are unlinked. Parental alleles are in coupling (GL / gl).",
+      yT, bars, chiWork, verdict, vNote, vBorder: vB, vBg,
+      checks: [chk(s.runs >= 3, `run 3 crosses (${s.runs}/3)`), chk(s.sig, "get a significant result"), chk(s.nonsig, "get a non-significant result")],
+    };
+  }
+}
+</script>
+</body>
+</html>

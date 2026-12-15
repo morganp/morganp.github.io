@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Work, Energy & Power">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="physics.html" style="color: #6b6156; text-decoration: none;">PHYSICS</a> / LEVEL L4</span>
+      <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← PHYSICS MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// W = Fd, P = W/t — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Work, energy &amp; power</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A ramp lets you push with less force, so why isn't it free energy? Because you push for longer. <b>Work = force × distance moved in the direction of the force</b>, and on a frictionless ramp it comes out exactly the same as lifting straight up. <b>Power</b> is how fast that work is done.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 01 — PUSH A 50 kg CRATE ONTO A 1.5 m HIGH STAGE</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">RAMP ANGLE θ</span><input type="range" min="10" max="90" step="1" value="{{ th }}" onInput="{{ onTh }}" style="accent-color: #e8590c; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ thStr }}</span></div>
+        <div onClick="{{ onFric }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ fBg }}; color: {{ fFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ fLabel }}</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+        <svg viewBox="0 0 320 240" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+          <rect x="230" y="{{ stageY }}" width="80" height="{{ stageH }}" fill="#e7ddcd" stroke="#2b2620" stroke-width="2"></rect>
+          <polygon points="{{ rampPts }}" fill="#f3e9d8" stroke="#2b2620" stroke-width="2"></polygon>
+          <line x1="10" y1="210" x2="310" y2="210" stroke="#2b2620" stroke-width="2"></line>
+          <g transform="{{ crateTf }}"><rect x="-16" y="-28" width="32" height="28" fill="#f2c14e" stroke="#2b2620" stroke-width="2"></rect></g>
+          <line x1="{{ pa.x1 }}" y1="{{ pa.y1 }}" x2="{{ pa.x2 }}" y2="{{ pa.y2 }}" stroke="#e8590c" stroke-width="3.5"></line>
+          <polygon points="{{ pa.head }}" fill="#e8590c"></polygon>
+          <line x1="300" y1="{{ stageY }}" x2="300" y2="210" stroke="#7048a8" stroke-width="2" stroke-dasharray="4 3"></line>
+          <text x="296" y="{{ hLY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#7048a8">h = 1.5 m</text>
+          <text x="{{ dLX }}" y="{{ dLY }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2b2620">{{ dLabel }}</text>
+        </svg>
+        <svg viewBox="0 0 320 240" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+          <line x1="50" y1="200" x2="310" y2="200" stroke="#2b2620" stroke-width="2"></line>
+          <line x1="50" y1="14" x2="50" y2="200" stroke="#2b2620" stroke-width="2"></line>
+          <rect x="50" y="{{ liftY }}" width="{{ liftW }}" height="{{ liftH }}" fill="none" stroke="#7048a8" stroke-width="2.5" stroke-dasharray="6 4"></rect>
+          <rect x="50" y="{{ useY }}" width="{{ rampW }}" height="{{ useH }}" fill="#e8590c" fill-opacity="0.3" stroke="#e8590c" stroke-width="2.5"></rect>
+          <sc-if value="{{ fric }}">
+            <rect x="50" y="{{ frY }}" width="{{ rampW }}" height="{{ frH }}" fill="#a89d8e" fill-opacity="0.45" stroke="#6b6156" stroke-width="2"></rect>
+          </sc-if>
+          <sc-for list="{{ fTicks }}" as="g" hint-placeholder-count="3">
+            <line x1="44" y1="{{ g.y }}" x2="50" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+            <text x="40" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">{{ g.label }}</text>
+          </sc-for>
+          <sc-for list="{{ dTicks }}" as="g" hint-placeholder-count="5">
+            <line x1="{{ g.x }}" y1="200" x2="{{ g.x }}" y2="206" stroke="#2b2620" stroke-width="2"></line>
+            <text x="{{ g.x }}" y="217" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">{{ g.label }}</text>
+          </sc-for>
+          <text x="180" y="234" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">distance pushed, d (m)</text>
+          <text x="10" y="108" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620" transform="rotate(-90 10 108)">force, F (N)</text>
+          <text x="306" y="26" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">GRAPH 01</text>
+        </svg>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3.5px solid #e8590c;"></span>your push (FIG. 01)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(232,89,12,0.3); border: 2px solid #e8590c;"></span>GRAPH 01: area = useful work = mgh</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border: 2px dashed #7048a8;"></span>straight lift for comparison (same area)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(168,157,142,0.45); border: 2px solid #6b6156;"></span>extra work against friction</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">PUSH NEEDED</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">F = {{ Fpush }} N</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ Fwork }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">DISTANCE ALONG RAMP</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">d = h ÷ sin θ = {{ dStr }} m</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">WORK DONE = F × d</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ Wtot }} J</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ Wnote }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 02 — A MOTOR LIFTS IT INSTEAD: POWER &amp; EFFICIENCY</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">TIME TO LIFT t</span><input type="range" min="0.5" max="20" step="0.5" value="{{ t }}" onInput="{{ onT }}" style="accent-color: #2a6fb0; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">t = {{ tStr }} s</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MOTOR EFFICIENCY η</span><input type="range" min="10" max="95" step="5" value="{{ eff }}" onInput="{{ onEff }}" style="accent-color: #2a6fb0; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">η = {{ eff }}%</span></div>
+      </div>
+      <svg viewBox="0 0 640 240" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="30" y="{{ inY }}" width="140" height="{{ inH }}" fill="#2a6fb0" stroke="#2b2620" stroke-width="1.5"></rect>
+        <path d="{{ usefulPath }}" fill="#2f7d3a" stroke="#2b2620" stroke-width="1.5"></path>
+        <path d="{{ wastePath }}" fill="#a89d8e" stroke="#2b2620" stroke-width="1.5"></path>
+        <text x="100" y="{{ inLY }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#faf6ef">{{ inLabel }}</text>
+        <text x="610" y="{{ uLY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#faf6ef">{{ uLabel }}</text>
+        <text x="{{ wLX }}" y="230" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ wLabel }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>electrical energy in</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>useful: gravitational PE gained (mgh = 735 J)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #a89d8e; border: 1.5px solid #2b2620;"></span>wasted: heat &amp; sound</span>
+        <span>band width ∝ energy (Sankey diagram)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">USEFUL POWER OUT</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">P = W ÷ t = {{ Pout }} W</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0;">POWER DRAWN FROM SUPPLY</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">P_in = P_out ÷ η = {{ Pin }} W</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ compare }}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — THE ENERGY EQUATIONS</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">QUANTITY</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">EQUATION</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">work done</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">W = Fd cos θ (θ between F and the motion)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">kinetic energy</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">Eₖ = ½mv²</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">gravitational PE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">ΔEₚ = mgΔh</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">power</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">P = W ÷ t = Fv</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">efficiency</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">η = useful output ÷ total input (× 100%)</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">MACHINES TRADE FORCE FOR DISTANCE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">A ramp, a lever or a pulley can reduce the force you need, but never the work. With no friction, F × d = mgh whatever the angle, so a shallower ramp means less force over more distance. Friction always adds work, which turns into heat; that is why real machines are less than 100% efficient. P = Fv follows from P = Fd/t: pushing at a steady speed v against a force F takes power Fv.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR A-level Physics teach W = Fd cos θ, P = Fv and efficiency in Year 1 mechanics. SQA Higher Physics covers work done, Eₖ, Eₚ and power within Our Dynamic Universe and uses energy methods on slopes. GCSE covers W = Fd, Eₖ, Eₚ, P = E/t and efficiency, but not F at an angle.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="work-power" bank="../lib/checks/physics.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Work_(physics)" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Work (physics) ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Power_(physics)" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Power (physics) ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Sankey_diagram" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Sankey diagram ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="circuit-analysis.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Circuit analysis (L4) →</a>
+    <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Physics map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>PHYSICS / WORK, ENERGY &amp; POWER</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { th: 30, fric: false, t: 5, eff: 60, angles: {}, usedFric: false, usedEff: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("work-power"); }
+  _upd(p) { this.setState(p, () => { const s = this.state; if (Object.keys(s.angles).length >= 3 && s.usedFric && s.usedEff && window.Progress) window.Progress.markCompleted("work-power", { via: "ramp-and-motor" }); }); }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, m = 50, g = 9.8, h = 1.5, mu = 0.25, th = s.th * Math.PI / 180;
+    const d = h / Math.sin(th), Fg = m * g * Math.sin(th), Ff = s.fric && s.th < 90 ? mu * m * g * Math.cos(th) : 0, F = Fg + Ff;
+    const Wuse = m * g * h, Wf = Ff * d, W = Wuse + Wf;
+    const H = 90, topY = 210 - H, foot = 230 - Math.min(220, H / Math.tan(th));
+    const rampPts = s.th >= 89.5 ? `230,210 230,${topY} 230,210` : `${foot.toFixed(1)},210 230,${topY} 230,210`;
+    const mid = 0.5, cx = foot + (230 - foot) * mid, cy = 210 - H * mid;
+    const ux = Math.cos(th), uy = -Math.sin(th);
+    const crateTf = s.th >= 89.5 ? `translate(214 ${210 - H * 0.5})` : `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(-s.th).toFixed(1)})`;
+    const L = 20 + F / 490 * 70, sx = s.th >= 89.5 ? 214 : cx - ux * 40 - Math.sin(th) * 14, sy = s.th >= 89.5 ? 210 - H * 0.5 + 30 : cy - uy * 40 - Math.cos(th) * 14;
+    const dx = s.th >= 89.5 ? 0 : ux * L, dy = s.th >= 89.5 ? -L : uy * L;
+    const ex = sx + dx, ey = sy + dy, ll = Math.hypot(dx, dy), vx = dx / ll, vy = dy / ll, bx = ex - vx * 13, by = ey - vy * 13;
+    const pa = { x1: sx.toFixed(1), y1: sy.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1), head: `${ex.toFixed(1)},${ey.toFixed(1)} ${(bx - vy * 7).toFixed(1)},${(by + vx * 7).toFixed(1)} ${(bx + vy * 7).toFixed(1)},${(by - vx * 7).toFixed(1)}` };
+    // graph: F up to 600 N, d up to 9 m
+    const GX = v => 50 + v / 9 * 255, GY = v => 200 - v / 600 * 180;
+    const fTicks = [0, 300, 600].map(v => ({ y: GY(v).toFixed(1), ty: (GY(v) + 3).toFixed(1), label: T(v) }));
+    const dTicks = [0, 2, 4, 6, 8].map(v => ({ x: GX(v).toFixed(1), label: T(v) }));
+    // sankey
+    const eff = s.eff / 100, Pout = Wuse / s.t, Pin = Pout / eff;
+    const scale = 140 / 1;
+    const inH = 140, uH = 140 * eff, wH = inH - uH, top = 30;
+    const usefulPath = `M 170 ${top} L 610 ${top} L 610 ${top + uH} L 170 ${top + uH} Z`;
+    const wx = 260 + wH / 2, aa = top + uH, bb = top + inH;
+    const wastePath = `M 170 ${aa} L 260 ${aa} A ${wH} ${wH} 0 0 1 ${260 + wH} ${bb} L ${260 + wH} 212 L 260 212 L 260 ${bb} L 170 ${bb} Z`;
+    const kettle = Pin > 2000 ? "more than a 2 kW kettle!" : Pin > 1000 ? "about the same as a microwave" : Pin > 100 ? "about a desktop computer's worth" : "less than an old 100 W light bulb";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      th: s.th, thStr: s.th >= 90 ? "θ = 90° (straight lift)" : `θ = ${s.th}°`, onTh: e => { const v = +e.target.value; this._upd({ th: v, angles: { ...s.angles, [Math.round(v / 10)]: true } }); },
+      fric: !!Ff, fLabel: s.fric ? "✓ FRICTION ON (μ = 0.25)" : "FRICTIONLESS", fBg: s.fric ? "#2b2620" : "#faf6ef", fFg: s.fric ? "#faf6ef" : "#2b2620", onFric: () => this._upd({ fric: !s.fric, usedFric: true }),
+      stageY: topY, stageH: H, rampPts, crateTf, pa, hLY: 210 - H / 2,
+      dLX: ((foot + 230) / 2).toFixed(1), dLY: 228, dLabel: T(`d = ${d.toFixed(2)} m`),
+      liftY: GY(m * g).toFixed(1), liftW: (GX(h) - 50).toFixed(1), liftH: (200 - GY(m * g)).toFixed(1),
+      useY: GY(Fg).toFixed(1), useH: (200 - GY(Fg)).toFixed(1), rampW: (GX(Math.min(9, d)) - 50).toFixed(1),
+      frY: GY(F).toFixed(1), frH: (GY(Fg) - GY(F)).toFixed(1), fTicks, dTicks,
+      Fpush: F.toFixed(0), Fwork: Ff ? `mg sin θ + μmg cos θ = ${Fg.toFixed(0)} + ${Ff.toFixed(0)}` : `mg sin θ = 490 × sin ${s.th}°`,
+      dStr: d.toFixed(2), Wtot: W.toFixed(0),
+      Wnote: Ff ? `${Wuse.toFixed(0)} J useful + ${Wf.toFixed(0)} J heat · efficiency ${(Wuse / W * 100).toFixed(0)}%` : "= mgh = 735 J at every angle",
+      t: s.t, tStr: s.t.toFixed(1), onT: e => this._upd({ t: +e.target.value }),
+      eff: s.eff, onEff: e => this._upd({ eff: +e.target.value, usedEff: true }),
+      inY: top, inH, inLY: top + inH / 2 + 4, inLabel: T(`in ${(Wuse / eff).toFixed(0)} J`),
+      usefulPath, wastePath, uLY: top + Math.max(14, uH / 2 + 4), uLabel: T(`useful ${Wuse.toFixed(0)} J`),
+      wLX: wx.toFixed(1), wLabel: T(`wasted ${(Wuse / eff - Wuse).toFixed(0)} J`),
+      Pout: Pout.toFixed(0), Pin: Pin.toFixed(0), compare: kettle,
+      checks: [chk(Object.keys(s.angles).length >= 3, "try 3 very different angles"), chk(s.usedFric, "add friction"), chk(s.usedEff, "change the motor's efficiency")],
+    };
+  }
+}
+</script>
+</body>
+</html>

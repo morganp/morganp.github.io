@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Control systems">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;">ENGINEERING</a> / CONTROL SYSTEMS</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #8a6a1a;">// CONTROL STRAND — LEVEL L5 (ADVANCED HIGHER ENGINEERING SCIENCE / BTEC NATIONAL / UNIVERSITY YEAR 1)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Control systems: tuning a PID controller</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A robot arm must swing to exactly 90° and stop there: no overshoot, no wobble, and it must hold position when something pushes on it. A closed-loop controller measures the <b>error</b> and combines three responses to it: <b>P</b>roportional (the present), <b>I</b>ntegral (the past) and <b>D</b>erivative (the predicted future).</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// FIG. 01 — CLOSED-LOOP BLOCK DIAGRAM</div>
+      <svg viewBox="0 0 600 130" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <text x="10" y="54" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">setpoint 90°</text>
+        <line x1="80" y1="60" x2="112" y2="60" stroke="#2b2620" stroke-width="2.5"></line><polygon points="122,60 110,54 110,66" fill="#2b2620"></polygon>
+        <circle cx="134" cy="60" r="12" fill="#fff" stroke="#2b2620" stroke-width="2.5"></circle>
+        <text x="134" y="64" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="#2b2620">Σ</text>
+        <text x="118" y="42" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">+</text><text x="138" y="88" font-family="IBM Plex Mono" font-size="12" fill="#2b2620">−</text>
+        <line x1="146" y1="60" x2="178" y2="60" stroke="#e8590c" stroke-width="3"></line><polygon points="190,60 178,53 178,67" fill="#e8590c"></polygon>
+        <text x="150" y="52" font-family="IBM Plex Mono" font-size="9" fill="#e8590c">error e</text>
+        <rect x="190" y="35" width="120" height="50" fill="#fdf0e7" stroke="#2b2620" stroke-width="2.5"></rect>
+        <text x="250" y="57" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">PID</text>
+        <text x="250" y="73" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">Kp·e + Ki∫e + Kd·de/dt</text>
+        <line x1="310" y1="60" x2="348" y2="60" stroke="#2b2620" stroke-width="2.5"></line><polygon points="360,60 348,54 348,66" fill="#2b2620"></polygon>
+        <text x="318" y="52" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">torque u</text>
+        <rect x="360" y="35" width="110" height="50" fill="#dbe8f5" stroke="#2b2620" stroke-width="2.5"></rect>
+        <text x="415" y="57" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">ARM + MOTOR</text>
+        <text x="415" y="73" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">(the "plant")</text>
+        <line x1="415" y1="6" x2="415" y2="25" stroke="#b0472e" stroke-width="2.5" opacity="{{ dOp }}"></line><polygon points="415,35 409,23 421,23" fill="#b0472e" opacity="{{ dOp }}"></polygon>
+        <text x="425" y="16" font-family="IBM Plex Mono" font-size="9" fill="#b0472e" opacity="{{ dOp }}">disturbance (load)</text>
+        <line x1="470" y1="60" x2="568" y2="60" stroke="#2b2620" stroke-width="2.5"></line><polygon points="580,60 568,54 568,66" fill="#2b2620"></polygon>
+        <text x="520" y="52" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">angle θ</text>
+        <polyline points="530,60 530,112 134,112 134,82" fill="none" stroke="#2a6fb0" stroke-width="2.5"></polyline><polygon points="134,72 128,84 140,84" fill="#2a6fb0"></polygon>
+        <text x="330" y="106" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2a6fb0">feedback: angle sensor (encoder)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>error signal</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>feedback path</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #b0472e;"></span>disturbance</span>
+      </div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 01 — STEP RESPONSE: ARM ANGLE AFTER THE COMMAND "GO TO 90°"</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #b0472e;">PROPORTIONAL GAIN Kp</span><input type="range" min="0" max="40" step="0.5" value="{{ Kp }}" onInput="{{ onKp }}" style="accent-color: #b0472e; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">Kp = {{ Kp }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2f7d3a;">INTEGRAL GAIN Ki</span><input type="range" min="0" max="20" step="0.5" value="{{ Ki }}" onInput="{{ onKi }}" style="accent-color: #2f7d3a; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">Ki = {{ Ki }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #7048a8;">DERIVATIVE GAIN Kd</span><input type="range" min="0" max="15" step="0.25" value="{{ Kd }}" onInput="{{ onKd }}" style="accent-color: #7048a8; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">Kd = {{ Kd }}</span></div>
+        <div onClick="{{ onDist }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: {{ distBg }}; color: {{ distFg }}; cursor: pointer; align-self: center;">{{ distLabel }}</div>
+      </div>
+      <svg viewBox="0 0 560 280" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="60" y="{{ bandY }}" width="480" height="{{ bandH }}" fill="#2f7d3a" opacity="0.1"></rect>
+        <sc-for list="{{ yT }}" as="q" hint-placeholder-count="5">
+          <line x1="60" y1="{{ q.y }}" x2="540" y2="{{ q.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="54" y="{{ q.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ q.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xT }}" as="q" hint-placeholder-count="6">
+          <line x1="{{ q.x }}" y1="240" x2="{{ q.x }}" y2="246" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ q.x }}" y="258" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ q.label }}</text>
+        </sc-for>
+        <line x1="60" y1="240" x2="540" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="{{ spY }}" x2="540" y2="{{ spY }}" stroke="#2b2620" stroke-width="2" stroke-dasharray="6 4"></line>
+        <sc-if value="{{ dist }}" hint-placeholder-val="{{ false }}">
+          <line x1="{{ dX }}" y1="20" x2="{{ dX }}" y2="240" stroke="#b0472e" stroke-width="2" stroke-dasharray="4 3"></line>
+          <text x="{{ dTx }}" y="34" font-family="IBM Plex Mono" font-size="9" fill="#b0472e">load applied</text>
+        </sc-if>
+        <polyline points="{{ pts }}" fill="none" stroke="#e8590c" stroke-width="3"></polyline>
+        <text x="300" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time, t (s)</text>
+        <text x="16" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 130)">arm angle, θ (°)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>arm angle θ(t)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2b2620;"></span>setpoint 90°</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 11px; background: rgba(47,125,58,0.2);"></span>±2% settling band</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #b0472e;"></span>disturbance at t = 5 s</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+        <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="3">
+          <div style="border: 2px solid {{ m.b }}; background: {{ m.bg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ m.b }};">{{ m.label }}</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ m.v }}</span></div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ note }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// TABLE 01 — WHAT RAISING EACH GAIN DOES</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">↑ GAIN</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">RISE</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">OVERSHOOT</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">STEADY ERROR</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; color: #b0472e; font-weight: 600;">Kp</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">faster</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">more</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">smaller (not zero under load)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; color: #2f7d3a; font-weight: 600;">Ki</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">faster</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">more</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">eliminated</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; color: #7048a8; font-weight: 600;">Kd</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">slightly slower</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">less (damping)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">no effect</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">u(t) = Kp·e + Ki∫e dt + Kd·de/dt<br>plant here: J θ″ + b θ′ = u − load (J = 1, b = 1)<br>open loop: no feedback, can't correct disturbances</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Open vs closed loop and feedback are SQA Higher and A-level D&amp;T content. PID and its effect on step responses are in SQA <b>Advanced Higher Engineering Science</b> and BTEC National "Control systems" units. Transfer functions and Laplace analysis come at university.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="control-systems" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Proportional%E2%80%93integral%E2%80%93derivative_controller" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — PID controller ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Closed-loop_controller" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Closed-loop controller ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Step_response" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Step response ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="materials-engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Materials engineering →</a>
+    <a href="electrical-electronic.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Electrical &amp; electronic (op-amps)</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / CONTROL SYSTEMS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { Kp: 4, Ki: 0, Kd: 0, dist: false, osc: false, ssErr: false, tuned: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("control-systems"); }
+  _sim(s) {
+    const dt = 0.005, sp = 90; let th = 0, w = 0, I = 0, prevE = sp; const out = [];
+    for (let i = 0; i <= 2000; i++) { const t = i * dt; const e = sp - th; I += e * dt; const D = i === 0 ? 0 : (e - prevE) / dt; prevE = e; const load = s.dist && t >= 5 ? 200 : 0; const u = s.Kp * e + s.Ki * I + s.Kd * D; const a = u - w - load; w += a * dt; th += w * dt; if (i % 5 === 0) out.push([t, th]); }
+    return out;
+  }
+  _metrics(D, s) {
+    const mx = Math.max(...D.filter(([t]) => t < 5).map(d => d[1])), os = Math.max(0, (mx - 90) / 90 * 100);
+    let ts = null; const lim = s.dist ? 5 : 10; for (let i = D.length - 1; i >= 0; i--) { if (D[i][0] >= lim) continue; if (Math.abs(D[i][1] - 90) > 1.8) { ts = D[i + 1] ? D[i + 1][0] : null; break; } if (i === 0) ts = 0; }
+    const end = D[D.length - 1][1], ss = Math.abs(90 - end) / 90 * 100;
+    return { os, ts, ss };
+  }
+  _upd(p) { this.setState(p, () => { const s = this.state, D = this._sim(s), m = this._metrics(D, s), q = {}; if (m.os > 40) q.osc = true; if (s.dist && s.Ki === 0 && m.ss > 2) q.ssErr = true; if (s.dist && m.os < 10 && m.ts !== null && m.ts < 3 && m.ss < 2) q.tuned = true; this.setState(q, () => { const t = this.state; if (t.osc && t.ssErr && t.tuned && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("control-systems", { via: "pid-tuning" }); } }); }); }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, D = this._sim(s), m = this._metrics(D, s);
+    const X = t => 60 + t / 10 * 480, Y = th => 240 - th / 150 * 220;
+    const pts = D.map(([t, th]) => X(t).toFixed(1) + "," + Y(Math.max(-10, Math.min(150, th))).toFixed(1)).join(" ");
+    const good = (ok) => ok ? ["#2f7d3a", "#eef6ef"] : ["#b0472e", "#fdf0e7"];
+    const [b1, g1] = good(m.os < 10), [b2, g2] = good(m.ts !== null && m.ts < 3), [b3, g3] = good(m.ss < 2);
+    const metrics = [{ label: "OVERSHOOT (target < 10%)", v: m.os.toFixed(1) + "%", b: b1, bg: g1 }, { label: "SETTLING TIME ±2% (target < 3 s)", v: m.ts === null ? "never settles" : m.ts.toFixed(2) + " s", b: b2, bg: g2 }, { label: "FINAL ERROR (target < 2%)", v: m.ss.toFixed(1) + "%", b: b3, bg: g3 }];
+    let note;
+    if (s.Kp === 0) note = "With Kp = 0 the controller ignores the error and the arm never moves. Feedback needs gain.";
+    else if (m.os > 40) note = "Big overshoot and ringing: proportional control alone acts like a spring with no damper. Add Kd. It responds to how fast the error is changing and brakes the arm before it arrives.";
+    else if (s.dist && s.Ki === 0 && m.ss > 2) note = `The load drags the arm ${(90 - D[D.length - 1][1]).toFixed(1)}° short. P and D can't fix this: they only push when there's an error, so a constant load needs a constant error. Add Ki. The integral keeps growing until the error is zero.`;
+    else if (m.os < 10 && m.ts !== null && m.ts < 3 && m.ss < 2) note = "Well tuned: fast, little overshoot, and it recovers from the load. This is the balance every control engineer is chasing.";
+    else note = "Adjust the three gains. Turn on the disturbance to test whether the arm holds 90° when a 200 N m load is hung on it at t = 5 s.";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      Kp: s.Kp, Ki: s.Ki, Kd: s.Kd, onKp: e => this._upd({ Kp: +e.target.value }), onKi: e => this._upd({ Ki: +e.target.value }), onKd: e => this._upd({ Kd: +e.target.value }),
+      dist: s.dist, dOp: s.dist ? 1 : 0.2, onDist: () => this._upd({ dist: !s.dist }), distLabel: s.dist ? "■ LOAD AT t = 5 s" : "□ ADD A LOAD AT t = 5 s", distBg: s.dist ? "#2b2620" : "#faf6ef", distFg: s.dist ? "#faf6ef" : "#2b2620",
+      bandY: Y(91.8).toFixed(1), bandH: (Y(88.2) - Y(91.8)).toFixed(1), spY: Y(90).toFixed(1), dX: X(5).toFixed(1), dTx: (X(5) + 6).toFixed(1),
+      yT: [0, 30, 60, 90, 120, 150].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: L(v) })),
+      xT: [0, 2, 4, 6, 8, 10].map(t => ({ x: X(t).toFixed(1), label: L(t) })),
+      pts, metrics, note,
+      checks: [chk(s.osc, "cause > 40% overshoot"), chk(s.ssErr, "show steady-state error (no Ki)"), chk(s.tuned, "tune it to all 3 targets under load")],
+    };
+  }
+}
+</script>
+</body>
+</html>

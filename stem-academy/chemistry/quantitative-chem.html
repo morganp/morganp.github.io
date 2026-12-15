@@ -64,6 +64,37 @@
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;">{{ particleCount }}</div>
     </div>
 
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — PRACTICE: WORK IT OUT, THEN REVEAL THE STEPS</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ pracStatus }}</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2a6fb0;">{{ pq.kind }}</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.4;">{{ pq.text }}</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ pq.data }}</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <label style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;">YOUR ANSWER
+          <input type="text" inputmode="decimal" value="{{ pracAns }}" onChange="{{ setPracAns }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 16px; width: 120px; min-height: 44px; box-sizing: border-box; padding: 6px 10px; border: 2px solid #2b2620; background: #fff; color: #2b2620;">
+        </label>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;">{{ pq.unit }}</span>
+        <button type="button" onClick="{{ pracCheck }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">CHECK</button>
+        <button type="button" onClick="{{ pracStep }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">{{ pracStepLabel }}</button>
+        <button type="button" onClick="{{ pracNext }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #fff; color: #2b2620;">NEW QUESTION ▶</button>
+      </div>
+      <sc-if value="{{ pracHasResult }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; border-left: 4px solid {{ pracCol }}; padding: 8px 14px; background: #faf6ef; color: {{ pracCol }};">{{ pracResult }}</div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <sc-for list="{{ pracSteps }}" as="ps" hint-placeholder-count="0">
+          <div style="display: flex; gap: 10px; align-items: baseline; border: 1.5px solid #2b2620; background: #faf6ef; padding: 8px 12px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c; flex: none;">STEP {{ ps.n }}</span>
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.5;">{{ ps.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">RELATIVE ATOMIC MASSES: H 1 · C 12 · N 14 · O 16 · Na 23 · Mg 24 · Al 27 · S 32 · Cl 35.5 · Ca 40 · Cu 63.5</div>
+    </div>
+
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — MOLAR MASS</div>
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">The <strong>molar mass (M)</strong> of a substance — in grams per mole — is just its relative formula mass read off the periodic table. Water (H₂O) is (2×1) + 16 = 18 g/mol, so 18 g of water is exactly one mole of it: 6.02 × 10²³ molecules.</div>
@@ -74,6 +105,22 @@
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Reactions happen atom-for-atom, molecule-for-molecule — not gram-for-gram. Converting mass to moles lets you use a balanced equation directly: if 2 moles of hydrogen react with 1 mole of oxygen, you now know exactly what mass of each you need, no matter how big or small the reaction.</div>
     </div>
 
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — REACTING MASSES IN THREE STEPS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;"><strong>1.</strong> Turn the mass you know into moles (moles = mass ÷ Mᵣ). <strong>2.</strong> Use the big numbers in the balanced equation to find the moles of the substance you want. <strong>3.</strong> Turn those moles back into a mass (mass = moles × Mᵣ). Every reacting-mass question is those three steps, however it is dressed up.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — PERCENTAGE YIELD AND ATOM ECONOMY</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">You rarely get all the product the equation promises: some is left on the filter paper, some reactions do not finish, and side reactions steal reactant. <strong>Percentage yield = actual mass ÷ theoretical mass × 100.</strong> <strong>Atom economy</strong> asks a different question: of all the atoms you put in, what share ends up in the product you actually want? Atom economy = Mᵣ of the desired product ÷ total Mᵣ of all reactants × 100. A reaction can have a high yield and still waste most of its atoms as by-products.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — CONCENTRATION</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">A solution’s concentration says how much solute is dissolved in each unit of volume: <strong>concentration (g/dm³) = mass (g) ÷ volume (dm³)</strong>. One dm³ is 1000 cm³, so divide a volume in cm³ by 1000 first. <span style="color: #554c42;">Exam boards: concentration in mol/dm³, atom economy and percentage yield are Higher tier or separate-science content at GCSE (AQA, Edexcel, OCR). SQA National 5 uses n = cV with concentration in mol/l. The Level 4 Stoichiometry topic takes these further.</span></div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="quantitative-chem" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -98,7 +145,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { substanceKey: "water", mass: 18, tried: {} };
+  state = { substanceKey: "water", mass: 18, tried: {}, pq: this._newQ(0), qn: 0, pracAns: "", pracRes: null, stepsShown: 0, pracRight: 0 };
 
   componentDidMount() {
     if (window.Progress) window.Progress.markVisited("quantitative-chem");
@@ -113,6 +160,50 @@ class Component extends DCLogic {
     { key: "nh3", label: "Ammonia (NH₃)", M: 17 },
   ];
 
+  _newQ(n) {
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const f = (x) => String(Math.round(x * 1000) / 1000);
+    const type = n % 6;
+    if (type === 0) {
+      const c = pick([
+        ["H₂SO₄", "(2 × 1) + 32 + (4 × 16)", 98], ["CaCO₃", "40 + 12 + (3 × 16)", 100], ["Mg(OH)₂", "24 + 2 × (16 + 1)", 58],
+        ["C₂H₅OH", "(2 × 12) + (6 × 1) + 16", 46], ["Al₂O₃", "(2 × 27) + (3 × 16)", 102], ["NaOH", "23 + 16 + 1", 40], ["CuSO₄", "63.5 + 32 + (4 × 16)", 159.5],
+      ]);
+      return { kind: "RELATIVE FORMULA MASS", text: "What is the relative formula mass (Mᵣ) of " + c[0] + "?", data: "Add up the atomic masses of every atom in the formula.", unit: "", ans: c[2],
+        steps: ["Count the atoms of each element in " + c[0] + ". A number outside a bracket multiplies everything inside it.", "Mᵣ = " + c[1], "Mᵣ = " + c[2] + " (no units, because it is a relative mass)"] };
+    }
+    const subs = [["water, H₂O", 18], ["carbon dioxide, CO₂", 44], ["sodium hydroxide, NaOH", 40], ["calcium carbonate, CaCO₃", 100], ["ammonia, NH₃", 17], ["methane, CH₄", 16]];
+    if (type === 1) {
+      const sb = pick(subs), mol = pick([0.25, 0.5, 2, 3, 0.1, 1.5]), m = sb[1] * mol;
+      return { kind: "MASS → MOLES", text: "How many moles are in " + f(m) + " g of " + sb[0] + "?", data: "Mᵣ = " + sb[1], unit: "mol", ans: mol,
+        steps: ["moles = mass ÷ Mᵣ", "moles = " + f(m) + " ÷ " + sb[1], "moles = " + f(mol) + " mol"] };
+    }
+    if (type === 2) {
+      const sb = pick(subs), mol = pick([0.2, 0.5, 2, 4, 0.05, 2.5]), m = sb[1] * mol;
+      return { kind: "MOLES → MASS", text: "What is the mass of " + f(mol) + " mol of " + sb[0] + "?", data: "Mᵣ = " + sb[1], unit: "g", ans: m,
+        steps: ["mass = moles × Mᵣ", "mass = " + f(mol) + " × " + sb[1], "mass = " + f(m) + " g"] };
+    }
+    if (type === 3) {
+      const r = pick([
+        { eq: "2Mg + O₂ → 2MgO", from: "magnesium", to: "magnesium oxide", Ma: 24, Mb: 40, ra: 2, rb: 2 },
+        { eq: "CaCO₃ → CaO + CO₂", from: "calcium carbonate", to: "calcium oxide", Ma: 100, Mb: 56, ra: 1, rb: 1 },
+        { eq: "2H₂ + O₂ → 2H₂O", from: "hydrogen", to: "water", Ma: 2, Mb: 18, ra: 2, rb: 2 },
+        { eq: "N₂ + 3H₂ → 2NH₃", from: "nitrogen", to: "ammonia", Ma: 28, Mb: 17, ra: 1, rb: 2 },
+      ]);
+      const molA = pick([0.5, 1, 2, 0.25, 4]), m = molA * r.Ma, molB = molA * r.rb / r.ra, out = molB * r.Mb;
+      return { kind: "REACTING MASSES", text: "What mass of " + r.to + " can be made from " + f(m) + " g of " + r.from + "?", data: r.eq + "   ·   Mᵣ: " + r.from + " = " + r.Ma + ", " + r.to + " = " + r.Mb, unit: "g", ans: out,
+        steps: ["Moles of " + r.from + " = " + f(m) + " ÷ " + r.Ma + " = " + f(molA) + " mol", "The equation’s ratio is " + r.ra + " : " + r.rb + ", so moles of " + r.to + " = " + f(molB) + " mol", "Mass of " + r.to + " = " + f(molB) + " × " + r.Mb + " = " + f(out) + " g"] };
+    }
+    if (type === 4) {
+      const theo = pick([20, 25, 40, 50, 80]), pc = pick([60, 70, 75, 80, 90]), act = theo * pc / 100;
+      return { kind: "PERCENTAGE YIELD", text: "A reaction should make " + theo + " g of product. Only " + f(act) + " g is collected. What is the percentage yield?", data: "percentage yield = actual ÷ theoretical × 100", unit: "%", ans: pc,
+        steps: ["percentage yield = actual mass ÷ theoretical mass × 100", "= " + f(act) + " ÷ " + theo + " × 100", "= " + pc + "%"] };
+    }
+    const vol = pick([100, 250, 500, 200]), conc = pick([4, 10, 20, 40, 8]), m = conc * vol / 1000;
+    return { kind: "CONCENTRATION", text: f(m) + " g of salt is dissolved to make " + vol + " cm³ of solution. What is the concentration in g/dm³?", data: "1 dm³ = 1000 cm³", unit: "g/dm³", ans: conc,
+      steps: ["Convert the volume: " + vol + " cm³ ÷ 1000 = " + f(vol / 1000) + " dm³", "concentration = mass ÷ volume = " + f(m) + " ÷ " + f(vol / 1000), "= " + conc + " g/dm³"] };
+  }
+
   track(key) {
     this.setState(s => {
       const tried = { ...s.tried, [key]: true };
@@ -125,7 +216,29 @@ class Component extends DCLogic {
     const sub = this.substances.find(s => s.key === this.state.substanceKey) || this.substances[0];
     const moles = this.state.mass / sub.M;
     const particles = moles * 6.02e23;
+    const st = this.state, pq = st.pq;
     return {
+      pq, pracAns: st.pracAns,
+      setPracAns: (e) => this.setState({ pracAns: e.target.value, pracRes: null }),
+      pracCheck: () => {
+        const v = parseFloat(String(this.state.pracAns).replace(",", "."));
+        if (!isFinite(v)) { this.setState({ pracRes: "empty" }); return; }
+        const ok = Math.abs(v - pq.ans) <= Math.max(0.011, Math.abs(pq.ans) * 0.011);
+        this.setState(s => {
+          const first = ok && !s.counted;
+          const pracRight = s.pracRight + (first ? 1 : 0);
+          if (first && pracRight >= 4 && window.Progress) window.Progress.markCompleted("quantitative-chem", { practice: pracRight });
+          return { pracRes: ok ? "right" : "wrong", pracRight, counted: s.counted || ok, stepsShown: ok ? pq.steps.length : s.stepsShown };
+        });
+      },
+      pracStep: () => this.setState(s => ({ stepsShown: Math.min(pq.steps.length, s.stepsShown + 1), counted: true })),
+      pracStepLabel: st.stepsShown >= pq.steps.length ? "ALL STEPS SHOWN" : st.stepsShown === 0 ? "SHOW THE FIRST STEP" : "NEXT STEP",
+      pracNext: () => this.setState(s => ({ qn: s.qn + 1, pq: this._newQ(s.qn + 1), pracAns: "", pracRes: null, stepsShown: 0, counted: false })),
+      pracSteps: pq.steps.slice(0, st.stepsShown).map((t, k) => ({ n: k + 1, text: t })),
+      pracHasResult: st.pracRes != null,
+      pracResult: st.pracRes === "right" ? "✓ Correct." : st.pracRes === "wrong" ? "✗ Not yet. Reveal a step and compare it with your working." : "Type a number first.",
+      pracCol: st.pracRes === "right" ? "#2f7d3a" : st.pracRes === "wrong" ? "#a8380a" : "#2b2620",
+      pracStatus: "QUESTION " + (st.qn + 1) + " · " + st.pracRight + " SOLVED UNAIDED · 4 COMPLETES THE TOPIC",
       substances: this.substances,
       substanceKey: this.state.substanceKey,
       mass: this.state.mass,

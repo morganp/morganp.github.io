@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    @keyframes mbJig { 0% { transform: translate(0,0); } 25% { transform: translate(7px,-6px); } 50% { transform: translate(-6px,5px); } 75% { transform: translate(4px,7px); } 100% { transform: translate(0,0); } }
+    @keyframes mbFlow { 0% { transform: translateX(42px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(-42px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .mb-e { animation: none !important; } .mb-t { transition: none !important; } }
     body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
   </style>
   <script src="../lib/progress-store.js"></script>
@@ -38,33 +41,122 @@
     </div>
 
     <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 01 — PICK A BOND TYPE</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 01 — DOT-AND-CROSS DIAGRAMS, STEP BY STEP</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
-          <div onClick="{{ tb.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ tb.bg }}; color: {{ tb.fg }};">{{ tb.label }}</div>
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="6">
+          <button type="button" onClick="{{ tb.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ tb.bg }}; color: {{ tb.fg }};">{{ tb.label }}</button>
         </sc-for>
       </div>
-      <div style="display: flex; justify-content: center;">
-        <x-import component-from-global-scope="bond-diagram" from="../lib/bond-diagram.js" kind="{{ kind }}" width="440" height="220" hint-size="440px,220px"></x-import>
+      <svg viewBox="0 0 560 320" role="img" aria-label="{{ figAria }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ shells }}" as="sh" hint-placeholder-count="4">
+          <circle class="mb-t" cx="0" cy="0" r="{{ sh.r }}" fill="{{ sh.fill }}" stroke="{{ sh.stroke }}" stroke-width="{{ sh.sw }}" stroke-dasharray="{{ sh.dash }}" style="transform: translate({{ sh.x }}px, {{ sh.y }}px); transition: transform 0.9s ease, opacity 0.6s ease; opacity: {{ sh.op }};"></circle>
+        </sc-for>
+        <sc-for list="{{ nuclei }}" as="nu" hint-placeholder-count="2">
+          <g class="mb-t" style="transform: translate({{ nu.x }}px, {{ nu.y }}px); transition: transform 0.9s ease;">
+            <circle cx="0" cy="0" r="{{ nu.r }}" fill="{{ nu.fill }}" stroke="#2b2620" stroke-width="1.5"></circle>
+            <text x="0" y="4" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="11" fill="{{ nu.ink }}">{{ nu.sym }}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{ electrons }}" as="el" hint-placeholder-count="12">
+          <g class="mb-t" style="transform: translate({{ el.x }}px, {{ el.y }}px); transition: transform 0.9s ease;">
+            <circle class="mb-e" cx="0" cy="0" r="{{ el.dotR }}" fill="{{ el.col }}" style="animation: {{ el.anim }};"></circle>
+            <path d="{{ el.d }}" stroke="{{ el.col }}" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+          </g>
+        </sc-for>
+        <sc-for list="{{ labels }}" as="lb" hint-placeholder-count="2">
+          <text x="{{ lb.x }}" y="{{ lb.y }}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="{{ lb.size }}" fill="{{ lb.col }}">{{ lb.t }}</text>
+        </sc-for>
+      </svg>
+      <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+        <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #2b2620; vertical-align: -1px;"></span> ELECTRON FROM THE METAL / HYDROGEN (DOT)</span>
+        <span><span style="color: #2a6fb0; font-weight: 700; font-size: 14px;">✕</span> ELECTRON FROM THE NON-METAL (CROSS)</span>
+        <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> NUCLEUS (ELEMENT SYMBOL)</span>
+        <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #a89d8e; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> METAL ION</span>
+        <span><span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #e8590c; vertical-align: -1px;"></span> DELOCALISED ELECTRON</span>
       </div>
-      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.6; color: #554c42; text-align: center;">{{ blurb }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <sc-if value="{{ hasSteps }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ back }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">◀ BACK</button>
+          <button type="button" onClick="{{ next }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">{{ nextLabel }}</button>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ stepLabel }}</span>
+        </sc-if>
+        <sc-if value="{{ isMetal }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ toggleVolt }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ voltBg }}; color: {{ voltFg }};">{{ voltLabel }}</button>
+          <button type="button" onClick="{{ togglePush }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ pushBg }}; color: {{ pushFg }};">{{ pushLabel }}</button>
+        </sc-if>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #2b2620; border-left: 4px solid #e8590c; padding: 8px 14px; background: #faf6ef;">{{ caption }}</div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — IONIC BONDING</div>
-      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">A metal atom (few outer electrons) hands them to a non-metal atom (nearly full outer shell). Both end up with full shells, but now the metal is positively charged and the non-metal negative — <strong>opposite charges lock them together</strong> in a giant repeating lattice. That lattice is why ionic compounds (like salt) are hard, brittle, and have high melting points.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">A metal atom (few outer electrons) hands them to a non-metal atom (nearly full outer shell). Both end up with full outer shells, but now the metal is a positive ion and the non-metal a negative ion — <strong>opposite charges attract in every direction</strong>, building a giant repeating lattice. That lattice is why ionic compounds (like salt) are hard, brittle and have high melting points. They conduct electricity only when molten or dissolved, because only then are the ions free to move.</div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — COVALENT BONDING</div>
-      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Two non-metal atoms — neither wants to give electrons away — <strong>share a pair instead</strong>, and both count the shared pair toward their own full shell. This makes strong bonds within a molecule, but the molecules themselves are only weakly attracted to each other — which is why covalent substances like water and CO₂ often have low melting/boiling points.</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — COVALENT BONDING: SIMPLE MOLECULES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Two non-metal atoms — neither can pull an electron right off the other — <strong>share a pair instead</strong>, and both count the shared pair toward their own full shell. The bonds <em>inside</em> each molecule are strong, but the forces <em>between</em> molecules are weak — which is why substances like water, methane and CO₂ have low melting and boiling points. Melting them separates the molecules; it does not break the covalent bonds.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — COVALENT BONDING: GIANT STRUCTURES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Some covalent substances have no separate molecules at all: every atom is covalently bonded to its neighbours in one enormous network. <strong>Diamond</strong> (each carbon bonded to four others) is the hardest natural material. <strong>Graphite</strong> (each carbon bonded to three, in layers) has one spare electron per atom that is delocalised, so it conducts electricity and its layers slide. <strong>Silicon dioxide</strong> (sand, quartz) is another. All have very high melting points, because melting means breaking strong covalent bonds. <span style="color: #554c42;">Exam boards: AQA, Edexcel and OCR call these “giant covalent” structures; SQA National 5 calls them “covalent networks”.</span></div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — METALLIC BONDING</div>
-      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Metal atoms all release their outer electrons into a shared <strong>"sea"</strong> that drifts freely between positive metal ions. That mobile sea explains metals' signature properties: it carries electric current easily, it lets layers of ions slide past each other without breaking (so metals bend rather than shatter), and it conducts heat well.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Metal atoms all release their outer electrons into a shared <strong>“sea” of delocalised electrons</strong> that drifts between positive metal ions. The attraction between the ions and the sea holds the metal together. That mobile sea explains metals’ signature properties: it carries electric current, it lets layers of ions slide past each other without the structure breaking (so metals bend rather than shatter), and it conducts heat well.</div>
     </div>
 
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// TABLE 01 — FOUR STRUCTURES, FOUR SETS OF PROPERTIES</div>
+      <div style="overflow-x: auto;">
+        <table style="border-collapse: collapse; width: 100%; min-width: 640px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.45;">
+          <thead>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;"></th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">GIANT IONIC</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">SIMPLE MOLECULAR</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">GIANT COVALENT</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">METALLIC</th></tr>
+          </thead>
+          <tbody>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">MADE FROM</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Metal + non-metal</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Non-metals</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Non-metals (C, Si)</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Metals</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">HELD BY</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Attraction between + and − ions</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Shared pairs inside molecules; weak forces between them</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Shared pairs throughout the whole structure</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">+ ions and a sea of delocalised electrons</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">MELTING POINT</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">High</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Low</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Very high</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Usually high</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">CONDUCTS ELECTRICITY?</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Only molten or dissolved</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">No</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">No (graphite is the exception)</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Yes, solid or liquid</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">EXAMPLES</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">NaCl, MgO</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">H₂O, CH₄, CO₂</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Diamond, graphite, SiO₂</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Cu, Fe, brass</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — PREDICT THE BOND (SCORE 6 OF 8 TO COMPLETE)</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ quizStatus }}</div>
+      </div>
+      <sc-if value="{{ quizLive }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px;">{{ q.formula }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #554c42;">{{ q.name }} — made from {{ q.parts }}</div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <sc-for list="{{ choices }}" as="ch" hint-placeholder-count="3">
+            <button type="button" onClick="{{ ch.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ ch.bg }}; color: {{ ch.fg }}; border-color: {{ ch.bd }};">{{ ch.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55; border-left: 4px solid {{ fbCol }}; padding: 8px 14px; background: #faf6ef;"><strong style="color: {{ fbCol }};">{{ fbHead }}</strong> {{ q.why }}</div>
+          <div><button type="button" onClick="{{ quizNext }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">{{ quizNextLabel }}</button></div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ quizDone }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;">
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px;">{{ quizScore }} / 8</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #554c42;">{{ quizVerdict }}</span>
+        </div>
+        <div><button type="button" onClick="{{ quizRestart }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">NEW ROUND ↻</button></div>
+      </sc-if>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42;">The rule of thumb: <strong>metal + non-metal → ionic</strong>, <strong>non-metal + non-metal → covalent</strong>, <strong>metal (or metal + metal) → metallic</strong>.</div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="bonding" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -89,32 +181,216 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { kind: "ionic", seen: { ionic: true } };
+  state = { mode: "nacl", step: 0, volt: false, push: false, quiz: this._newQuiz(), qi: 0, pick: null, score: 0 };
 
   componentDidMount() {
     if (window.Progress) window.Progress.markVisited("bonding");
   }
 
-  renderVals() {
-    const TABS = [
-      { key: "ionic", label: "IONIC (Na + Cl)", blurb: "Sodium gives its one spare outer electron to chlorine. Both reach a full shell — and the resulting Na⁺ / Cl⁻ ions are what you sprinkle on chips." },
-      { key: "covalent", label: "COVALENT (H–O–H)", blurb: "Oxygen and hydrogen share electron pairs rather than swapping them outright — this exact sharing pattern, twice over, builds a water molecule." },
-      { key: "metallic", label: "METALLIC", blurb: "Every atom in the block donates its outer electrons to a shared sea, leaving behind a lattice of positive ions the electrons flow freely between." },
+  _newQuiz() {
+    const POOL = [
+      { formula: "NaCl", name: "Sodium chloride", parts: "sodium and chlorine", a: "ionic", why: "Sodium is a metal and chlorine a non-metal, so an electron is transferred and the ions attract." },
+      { formula: "H₂O", name: "Water", parts: "hydrogen and oxygen", a: "covalent", why: "Both are non-metals, so they share pairs of electrons." },
+      { formula: "Cu", name: "Copper", parts: "copper atoms only", a: "metallic", why: "A metal on its own: positive ions in a sea of delocalised electrons." },
+      { formula: "MgO", name: "Magnesium oxide", parts: "magnesium and oxygen", a: "ionic", why: "Metal + non-metal. Magnesium transfers two electrons to oxygen, giving Mg²⁺ and O²⁻." },
+      { formula: "CO₂", name: "Carbon dioxide", parts: "carbon and oxygen", a: "covalent", why: "Two non-metals share electrons. Each C=O is a double bond: two shared pairs." },
+      { formula: "Fe", name: "Iron", parts: "iron atoms only", a: "metallic", why: "A metal on its own: positive ions held together by delocalised electrons." },
+      { formula: "KBr", name: "Potassium bromide", parts: "potassium and bromine", a: "ionic", why: "Potassium (group 1 metal) gives its one outer electron to bromine (group 7 non-metal)." },
+      { formula: "CH₄", name: "Methane", parts: "carbon and hydrogen", a: "covalent", why: "Two non-metals. Carbon shares one pair with each of four hydrogen atoms." },
+      { formula: "CaCl₂", name: "Calcium chloride", parts: "calcium and chlorine", a: "ionic", why: "Metal + non-metal. Calcium gives one electron to each of two chlorine atoms." },
+      { formula: "NH₃", name: "Ammonia", parts: "nitrogen and hydrogen", a: "covalent", why: "Two non-metals. Nitrogen shares a pair with each of three hydrogen atoms." },
+      { formula: "Cu + Zn", name: "Brass (an alloy)", parts: "copper and zinc", a: "metallic", why: "A mixture of two metals is still metallic: both kinds of ion sit in one shared sea of electrons." },
+      { formula: "HCl", name: "Hydrogen chloride gas", parts: "hydrogen and chlorine", a: "covalent", why: "Hydrogen is a non-metal too, so the two atoms share one pair of electrons." },
     ];
-    const cur = TABS.find(t => t.key === this.state.kind);
+    const a = POOL.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a.slice(0, 8);
+  }
+
+  // ---------- figure builders ----------
+  _pt(cx, cy, r, deg) { const a = deg * Math.PI / 180; return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }; }
+
+  _ionic(M, step) {
+    const INK = "#2b2620", BLUE = "#2a6fb0";
+    const CROSS = "M-4.5,-4.5 L4.5,4.5 M-4.5,4.5 L4.5,-4.5", NONE = "M0,0";
+    const R = [20, 38, 58], cy = 160;
+    const dx = step >= 2 ? 185 : 160, ax = step >= 2 ? 375 : 400;
+    const k = M.k;
+    const shells = [], electrons = [], T = v => [String(v)];
+    // donor rings + inner electrons (dots)
+    M.d.shells.forEach((n, i) => {
+      const outer = i === M.d.shells.length - 1;
+      shells.push({ r: R[i], x: dx, y: cy, fill: "none", stroke: "#8a7f72", sw: 1.5, dash: outer && step >= 1 ? "5 5" : "0", op: outer && step >= 1 ? 0.45 : 1 });
+      if (!outer) for (let e = 0; e < n; e++) { const p = this._pt(dx, cy, R[i], -90 + e * 360 / n); electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 4.5, d: NONE, col: INK, anim: "none" }); }
+    });
+    // acceptor rings + electrons (crosses)
+    const emptySlots = k === 1 ? [4] : [5, 3];
+    M.a.shells.forEach((n, i) => {
+      const outer = i === M.a.shells.length - 1;
+      shells.push({ r: R[i], x: ax, y: cy, fill: "none", stroke: "#8a7f72", sw: 1.5, dash: "0", op: 1 });
+      if (!outer) for (let e = 0; e < n; e++) { const p = this._pt(ax, cy, R[i], -90 + e * 360 / n); electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 0, d: CROSS, col: BLUE, anim: "none" }); }
+      else for (let sl = 0; sl < 8; sl++) { if (emptySlots.indexOf(sl) >= 0) continue; const p = this._pt(ax, cy, R[i], sl * 45); electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 0, d: CROSS, col: BLUE, anim: "none" }); }
+    });
+    // the transferring electrons (dots): on the donor's outer shell at step 0, in the acceptor's gaps afterwards
+    const dOuter = R[M.d.shells.length - 1], aOuter = R[M.a.shells.length - 1];
+    const startAngles = k === 1 ? [0] : [-28, 28];
+    for (let e = 0; e < k; e++) {
+      const p = step >= 1 ? this._pt(ax, cy, aOuter, emptySlots[e] * 45) : this._pt(dx, cy, dOuter, startAngles[e]);
+      electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 5, d: NONE, col: INK, anim: "none" });
+    }
+    const nuclei = [
+      { x: dx, y: cy, r: 13, fill: "#e8590c", ink: "#faf6ef", sym: T(M.d.sym) },
+      { x: ax, y: cy, r: 13, fill: "#e8590c", ink: "#faf6ef", sym: T(M.a.sym) },
+    ];
+    const labels = [
+      { x: dx, y: 254, size: 12, col: INK, t: T(step >= 1 ? M.d.ion + "  (" + M.d.after + ")" : M.d.sym + "  (" + M.d.shells.join(",") + ")") },
+      { x: ax, y: 254, size: 12, col: INK, t: T(step >= 1 ? M.a.ion + "  (" + M.a.after + ")" : M.a.sym + "  (" + M.a.shells.join(",") + ")") },
+      { x: 280, y: 290, size: 11, col: "#554c42", t: T(step >= 2 ? "OPPOSITE CHARGES ATTRACT → IONIC BOND" : step === 1 ? "ELECTRON" + (k > 1 ? "S" : "") + " TRANSFERRED: THE DOT" + (k > 1 ? "S" : "") + " AMONG THE CROSSES" : "TWO NEUTRAL ATOMS") },
+    ];
+    return { shells, nuclei, electrons, labels };
+  }
+
+  _covalent(M, step) {
+    const INK = "#2b2620", BLUE = "#2a6fb0";
+    const CROSS = "M-4.5,-4.5 L4.5,4.5 M-4.5,4.5 L4.5,-4.5", NONE = "M0,0";
+    const cx = 280, cy = 160, RO = 54, RH = 30, T = v => [String(v)];
+    const dist = step >= 1 ? 68 : 112;
+    const shells = [
+      { r: 20, x: cx, y: cy, fill: "none", stroke: "#8a7f72", sw: 1.5, dash: "0", op: 1 },
+      { r: RO, x: cx, y: cy, fill: "none", stroke: "#8a7f72", sw: 1.5, dash: "0", op: 1 },
+    ];
+    const electrons = [];
+    [0, 1].forEach(e => { const p = this._pt(cx, cy, 20, -90 + e * 180); electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 0, d: CROSS, col: BLUE, anim: "none" }); });
+    M.lone.forEach(ang => [-8, 8].forEach(off => { const p = this._pt(cx, cy, RO, ang + off); electrons.push({ x: p.x.toFixed(1), y: p.y.toFixed(1), dotR: 0, d: CROSS, col: BLUE, anim: "none" }); }));
+    const nuclei = [{ x: cx, y: cy, r: 13, fill: "#e8590c", ink: "#faf6ef", sym: T(M.sym) }];
+    M.bonds.forEach(ang => {
+      const h = this._pt(cx, cy, dist, ang);
+      shells.push({ r: RH, x: h.x.toFixed(1), y: h.y.toFixed(1), fill: "none", stroke: "#8a7f72", sw: 1.5, dash: "0", op: 1 });
+      nuclei.push({ x: h.x.toFixed(1), y: h.y.toFixed(1), r: 10, fill: "#faf6ef", ink: INK, sym: T("H") });
+      const a = ang * Math.PI / 180, px = -Math.sin(a), py = Math.cos(a);
+      // central atom's electron (cross) and hydrogen's electron (dot)
+      const c0 = step >= 1 ? this._pt(cx, cy, 46, ang) : this._pt(cx, cy, RO, ang);
+      const h0 = step >= 1 ? this._pt(cx, cy, 46, ang) : this._pt(cx, cy, dist - RH, ang);
+      const o = step >= 1 ? 6 : 0;
+      electrons.push({ x: (c0.x + px * o).toFixed(1), y: (c0.y + py * o).toFixed(1), dotR: 0, d: CROSS, col: BLUE, anim: "none" });
+      electrons.push({ x: (h0.x - px * o).toFixed(1), y: (h0.y - py * o).toFixed(1), dotR: 4.5, d: NONE, col: INK, anim: "none" });
+    });
+    const n = M.bonds.length;
+    const labels = [{ x: 280, y: 312, size: 11, col: "#554c42", t: T(step >= 1 ? n + " SHARED PAIRS = " + n + " COVALENT BONDS → " + M.formula : "SEPARATE ATOMS: EACH HAS A PARTLY FILLED OUTER SHELL") }];
+    return { shells, nuclei, electrons, labels };
+  }
+
+  _metal(volt, push) {
+    const T = v => [String(v)], NONE = "M0,0";
+    const shells = [], nuclei = [], electrons = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      const x = 120 + c * 80 + (r === 0 && push ? 80 : 0), y = 80 + r * 70;
+      nuclei.push({ x, y, r: 20, fill: "#a89d8e", ink: "#2b2620", sym: T("+") });
+    }
+    const spots = [[80, 115], [160, 45], [160, 115], [240, 185], [240, 115], [320, 45], [320, 115], [400, 185], [400, 115], [480, 45], [480, 115], [80, 185], [160, 185], [320, 185], [240, 45], [400, 45], [480, 185], [200, 255], [360, 255], [280, 255]];
+    spots.forEach((s, i) => {
+      const dur = (2.2 + (i % 5) * 0.35).toFixed(2), delay = (-(i * 0.37) % 2.5).toFixed(2);
+      electrons.push({ x: s[0], y: s[1], dotR: 5, d: NONE, col: "#e8590c", anim: volt ? "mbFlow " + (1.6 + (i % 4) * 0.2).toFixed(2) + "s linear " + delay + "s infinite" : "mbJig " + dur + "s ease-in-out " + delay + "s infinite" });
+    });
+    const labels = [];
+    if (volt) {
+      labels.push({ x: 34, y: 156, size: 22, col: "#2b2620", t: T("+") });
+      labels.push({ x: 526, y: 156, size: 22, col: "#2b2620", t: T("−") });
+      labels.push({ x: 280, y: 300, size: 11, col: "#554c42", t: T("ELECTRONS DRIFT TOWARDS THE POSITIVE TERMINAL → CURRENT") });
+    } else {
+      labels.push({ x: 280, y: 300, size: 11, col: "#554c42", t: T(push ? "THE TOP LAYER HAS SLID ALONG — STILL BONDED BY THE SEA" : "POSITIVE METAL IONS IN A SEA OF DELOCALISED ELECTRONS") });
+    }
+    return { shells, nuclei, electrons, labels };
+  }
+
+  renderVals() {
+    const MODES = [
+      { key: "nacl", label: "NaCl · IONIC", type: "ionic", k: 1, steps: 3,
+        d: { sym: "Na", shells: [2, 8, 1], ion: "Na⁺", after: "2,8" }, a: { sym: "Cl", shells: [2, 8, 7], ion: "Cl⁻", after: "2,8,8" },
+        caps: ["Sodium has one electron in its outer shell; chlorine has seven and needs one more to fill it.",
+               "Sodium’s outer electron transfers to chlorine. Sodium’s old outer shell is now empty, leaving a full shell underneath.",
+               "Sodium has lost an electron, so it is a positive ion, Na⁺. Chlorine has gained one, so it is a negative ion, Cl⁻. The opposite charges attract: that attraction is the ionic bond."] },
+      { key: "mgo", label: "MgO · IONIC", type: "ionic", k: 2, steps: 3,
+        d: { sym: "Mg", shells: [2, 8, 2], ion: "Mg²⁺", after: "2,8" }, a: { sym: "O", shells: [2, 6], ion: "O²⁻", after: "2,8" },
+        caps: ["Magnesium has two outer electrons; oxygen has six and needs two more.",
+               "Both of magnesium’s outer electrons transfer to oxygen.",
+               "Two electrons moved, so the charges are doubled: Mg²⁺ and O²⁻. Bigger charges attract more strongly, which is why MgO melts at a much higher temperature than NaCl."] },
+      { key: "h2o", label: "H₂O · COVALENT", type: "covalent", steps: 2, sym: "O", formula: "H₂O", bonds: [150, 30], lone: [240, 300],
+        caps: ["Oxygen has six outer electrons and needs two more. Each hydrogen has one and needs one more.",
+               "Each hydrogen shares its electron with oxygen, and oxygen shares one back. Count them: oxygen now has eight in its outer shell and each hydrogen has two. The two pairs on top are lone pairs, not bonds."] },
+      { key: "nh3", label: "NH₃ · COVALENT", type: "covalent", steps: 2, sym: "N", formula: "NH₃", bonds: [150, 30, 90], lone: [270],
+        caps: ["Nitrogen has five outer electrons and needs three more.",
+               "Three shared pairs give nitrogen a full outer shell of eight, with one lone pair left over."] },
+      { key: "ch4", label: "CH₄ · COVALENT", type: "covalent", steps: 2, sym: "C", formula: "CH₄", bonds: [0, 90, 180, 270], lone: [],
+        caps: ["Carbon has four outer electrons and needs four more.",
+               "Four shared pairs, one with each hydrogen: carbon has eight outer electrons and every hydrogen has two. (The real molecule is a 3D tetrahedron; a flat diagram cannot show that.)"] },
+      { key: "metal", label: "METALLIC", type: "metallic", steps: 1,
+        caps: ["Every atom has let go of its outer electrons. The grey circles are positive metal ions in fixed positions; the orange dots are delocalised electrons, free to wander through the whole structure."] },
+    ];
+    const st = this.state;
+    const M = MODES.find(m => m.key === st.mode);
+    const step = Math.min(st.step, M.steps - 1);
+    const fig = M.type === "ionic" ? this._ionic(M, step) : M.type === "covalent" ? this._covalent(M, step) : this._metal(st.volt, st.push);
+    const isMetal = M.type === "metallic";
+    let caption = M.caps[step];
+    if (isMetal && st.volt) caption = "Connect a battery and the delocalised electrons all drift the same way, towards the positive terminal. Moving charge is an electric current, which is why metals conduct.";
+    else if (isMetal && st.push) caption = "Hammer a metal and a layer of ions slides to a new position. The sea of electrons flows round and keeps bonding them, so the metal bends instead of shattering (it is malleable).";
+
+    // quiz
+    const q = st.quiz[Math.min(st.qi, 7)];
+    const quizDone = st.qi >= 8;
+    const answered = st.pick != null;
+    const TYPES = [{ key: "ionic", label: "IONIC" }, { key: "covalent", label: "COVALENT" }, { key: "metallic", label: "METALLIC" }];
+    const choices = TYPES.map(t => {
+      const isRight = answered && t.key === q.a, isWrongPick = answered && t.key === st.pick && t.key !== q.a;
+      return {
+        label: (isRight ? "✓ " : isWrongPick ? "✗ " : "") + t.label,
+        bg: isRight ? "#e4f1e6" : isWrongPick ? "#fbe7dc" : "#faf6ef",
+        fg: "#2b2620",
+        bd: isRight ? "#2f7d3a" : isWrongPick ? "#a8380a" : "#2b2620",
+        onClick: () => {
+          if (this.state.pick != null) return;
+          this.setState(s => ({ pick: t.key, score: s.score + (t.key === q.a ? 1 : 0) }));
+        },
+      };
+    });
+    const right = answered && st.pick === q.a;
+
     return {
-      kind: this.state.kind,
-      blurb: cur.blurb,
-      tabs: TABS.map(t => ({
-        label: t.label,
-        bg: t.key === this.state.kind ? "#2b2620" : "#faf6ef",
-        fg: t.key === this.state.kind ? "#faf6ef" : "#2b2620",
-        onClick: () => this.setState(s => {
-          const seen = { ...s.seen, [t.key]: true };
-          if (window.Progress && Object.keys(seen).length >= TABS.length) window.Progress.markCompleted("bonding");
-          return { kind: t.key, seen };
-        }),
+      tabs: MODES.map(m => ({
+        label: m.label,
+        bg: m.key === st.mode ? "#2b2620" : "#faf6ef",
+        fg: m.key === st.mode ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState({ mode: m.key, step: 0, volt: false, push: false }),
       })),
+      shells: fig.shells, nuclei: fig.nuclei, electrons: fig.electrons, labels: fig.labels,
+      figAria: "Diagram for " + M.label + ". " + caption,
+      caption,
+      hasSteps: !isMetal, isMetal,
+      stepLabel: "STEP " + (step + 1) + " OF " + M.steps,
+      nextLabel: step >= M.steps - 1 ? "REPLAY ↻" : "NEXT ▶",
+      next: () => this.setState(s => ({ step: Math.min(s.step, M.steps - 1) >= M.steps - 1 ? 0 : Math.min(s.step, M.steps - 1) + 1 })),
+      back: () => this.setState(s => ({ step: Math.max(0, Math.min(s.step, M.steps - 1) - 1) })),
+      toggleVolt: () => this.setState(s => ({ volt: !s.volt, push: false })),
+      togglePush: () => this.setState(s => ({ push: !s.push, volt: false })),
+      voltLabel: st.volt ? "BATTERY: ON" : "CONNECT A BATTERY",
+      voltBg: st.volt ? "#2b2620" : "#faf6ef", voltFg: st.volt ? "#faf6ef" : "#2b2620",
+      pushLabel: st.push ? "LAYER PUSHED — RESET" : "PUSH THE TOP LAYER",
+      pushBg: st.push ? "#2b2620" : "#faf6ef", pushFg: st.push ? "#faf6ef" : "#2b2620",
+
+      q, choices, answered, quizDone, quizLive: !quizDone,
+      quizStatus: quizDone ? "ROUND FINISHED" : "QUESTION " + (st.qi + 1) + " OF 8 · SCORE " + st.score,
+      fbHead: right ? "✓ Correct." : "✗ Not quite — it is " + q.a + ".",
+      fbCol: right ? "#2f7d3a" : "#a8380a",
+      quizNextLabel: st.qi >= 7 ? "SEE MY SCORE" : "NEXT ▶",
+      quizNext: () => this.setState(s => {
+        const qi = s.qi + 1;
+        if (qi >= 8 && s.score >= 6 && window.Progress) window.Progress.markCompleted("bonding", { score: s.score, total: 8 });
+        return { qi, pick: null };
+      }),
+      quizScore: st.score,
+      quizVerdict: st.score >= 6 ? "Topic complete. You can tell the three bond types apart from the elements alone." : "Use the metal / non-metal rule below and try a new round — 6 of 8 completes the topic.",
+      quizRestart: () => this.setState({ quiz: this._newQuiz(), qi: 0, pick: null, score: 0 }),
     };
   }
 }

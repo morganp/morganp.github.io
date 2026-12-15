@@ -50,6 +50,78 @@
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.6; color: #554c42; text-align: center;">{{ blurb }}</div>
     </div>
 
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — THE THERMOMETER TEST: HOTTER OR COLDER?</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ thStatus }}</div>
+      </div>
+      <div style="display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: stretch;">
+        <div role="img" aria-label="{{ thAria }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #554c42;">TEMP (°C)</div>
+          <div style="display: flex; gap: 6px; height: 200px;">
+            <div style="position: relative; width: 26px; height: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #554c42;">
+              <span style="position: absolute; right: 0; top: -6px;">60</span><span style="position: absolute; right: 0; top: 60px;">40</span><span style="position: absolute; right: 0; top: 127px;">20</span><span style="position: absolute; right: 0; bottom: -6px;">0</span>
+            </div>
+            <div style="position: relative; width: 22px; height: 100%; border: 2px solid #2b2620; background: #fff; border-radius: 11px; overflow: hidden;">
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{ thPct }}%; background: {{ thCol }}; transition: height 1.2s ease, background 1.2s ease;"></div>
+              <div style="position: absolute; left: 0; right: 0; bottom: 33.3%; border-top: 2px dashed #2b2620;"></div>
+            </div>
+          </div>
+          <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 20px;">{{ thTemp }} °C</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #554c42; text-align: center;">DASHED LINE = START, 20 °C</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2a6fb0;">{{ thCount }}</div>
+          <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.3;">{{ th.name }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55; color: #554c42;">{{ th.setup }}</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <sc-for list="{{ thOpts }}" as="to" hint-placeholder-count="2">
+              <button type="button" onClick="{{ to.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ to.bg }}; color: #2b2620; border-color: {{ to.bd }};">{{ to.label }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ thAnswered }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; border-left: 4px solid {{ thFbCol }}; padding: 8px 14px; background: #faf6ef;">{{ thFb }}</div>
+            <div><button type="button" onClick="{{ thNext }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">NEXT REACTION ▶</button></div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// TABLE 01 — BOND ENERGY BALANCE: ENERGY IN TO BREAK vs ENERGY OUT ON MAKING</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ beTabs }}" as="bt" hint-placeholder-count="4">
+          <button type="button" onClick="{{ bt.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ bt.bg }}; color: {{ bt.fg }};">{{ bt.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">BONDS BROKEN (ENERGY IN)</div>
+          <sc-for list="{{ beBreak }}" as="bb" hint-placeholder-count="2"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">{{ bb.line }}</div></sc-for>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; border-top: 1.5px solid #2b2620; padding-top: 6px;">TOTAL IN = {{ beIn }} kJ</div>
+        </div>
+        <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">BONDS MADE (ENERGY OUT)</div>
+          <sc-for list="{{ beMake }}" as="bm" hint-placeholder-count="2"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">{{ bm.line }}</div></sc-for>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; border-top: 1.5px solid #2b2620; padding-top: 6px;">TOTAL OUT = {{ beOut }} kJ</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;" aria-hidden="true">
+        <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;"><span>ENERGY IN</span><div style="height: 20px; border: 1.5px solid #2b2620; background: #fff;"><div style="height: 100%; width: {{ beInPct }}%; background: #2a6fb0; transition: width 0.5s ease;"></div></div></div>
+        <div style="display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;"><span>ENERGY OUT</span><div style="height: 20px; border: 1.5px solid #2b2620; background: #fff;"><div style="height: 100%; width: {{ beOutPct }}%; background: #e8590c; transition: width 0.5s ease;"></div></div></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600;">So overall this reaction is…</span>
+        <sc-for list="{{ beOpts }}" as="bo" hint-placeholder-count="2">
+          <button type="button" onClick="{{ bo.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ bo.bg }}; color: #2b2620; border-color: {{ bo.bd }};">{{ bo.label }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ beAnswered }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; border-left: 4px solid {{ beFbCol }}; padding: 8px 14px; background: #faf6ef;">{{ beFb }}</div>
+      </sc-if>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">BOND ENERGIES ARE AVERAGES IN kJ PER MOLE OF BONDS, SO ANSWERS ARE CLOSE TO, NOT EXACTLY, THE MEASURED VALUES.</div>
+    </div>
+
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — EXOTHERMIC</div>
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Making the new bonds releases <strong>more</strong> energy than breaking the old ones cost. The surplus energy escapes as heat — the surroundings warm up. Combustion and neutralisation are both exothermic; that's why a burning fire and a hand-warmer both feel hot.</div>
@@ -65,6 +137,12 @@
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Every reaction — exothermic or endothermic — has to climb over a hill first, labelled <strong>Eₐ</strong> on the diagram. That's why a pile of wood doesn't spontaneously combust: it needs a spark (a little starting energy) to get over the hill, even though burning releases far more energy once it's going.</div>
     </div>
 
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — CALCULATING THE ENERGY CHANGE FROM BOND ENERGIES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;"><strong>Energy change = energy in to break bonds − energy out from making bonds.</strong> A negative answer means more came out than went in: exothermic. A positive answer means endothermic. Break <em>every</em> bond in the reactants and make <em>every</em> bond in the products, and remember to multiply by the big numbers in the equation. <span style="color: #554c42;">Exam boards: bond-energy calculations are Higher tier at GCSE (AQA, Edexcel, OCR). SQA National 5 calculates energy released from E = cmΔT instead; bond enthalpies come in at Higher. The Level 4 Enthalpy topic goes further.</span></div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="energetics" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -89,7 +167,24 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { kind: "exo", seen: { exo: true } };
+  THERMO = [
+    { name: "Hydrochloric acid + sodium hydroxide solution", setup: "Two colourless solutions at 20 °C are mixed in a polystyrene cup.", exo: true, end: 33, why: "Neutralisation is exothermic: energy is transferred to the surroundings, so the solution warms up." },
+    { name: "Ammonium nitrate dissolving in water", setup: "White crystals are stirred into water at 20 °C. This is what is inside an instant cold pack.", exo: false, end: 6, why: "Endothermic: the dissolving takes energy in from the water, so the temperature falls." },
+    { name: "Magnesium ribbon + hydrochloric acid", setup: "A strip of magnesium is dropped into acid at 20 °C. It fizzes.", exo: true, end: 45, why: "A metal reacting with an acid is exothermic. The more reactive the metal, the bigger the temperature rise." },
+    { name: "Citric acid + sodium hydrogencarbonate", setup: "The two ingredients of sherbet are mixed in water at 20 °C. It fizzes.", exo: false, end: 12, why: "Endothermic, which is part of why sherbet feels cold and tingly on your tongue." },
+    { name: "Zinc powder + copper sulfate solution", setup: "Grey zinc powder is stirred into blue copper sulfate solution at 20 °C.", exo: true, end: 37, why: "Displacement reactions are exothermic. Zinc pushes copper out of solution and the mixture warms up." },
+    { name: "Iron powder + oxygen (a hand warmer)", setup: "The sachet is opened to the air, and the fine iron powder inside starts to rust quickly.", exo: true, end: 52, why: "Oxidation is exothermic. Rusting normally happens too slowly to notice the heat; powdering the iron speeds it up." },
+    { name: "Calcium chloride dissolving in water", setup: "White granules are stirred into water at 20 °C. This salt is used in self-heating cans.", exo: true, end: 41, why: "Not all dissolving is endothermic. This one releases energy, so the water warms up." },
+    { name: "Potassium nitrate dissolving in water", setup: "White crystals are stirred into water at 20 °C until they disappear.", exo: false, end: 11, why: "Endothermic: separating the ions takes in more energy than is released when water surrounds them, so the water cools." },
+  ];
+  BE = [
+    { label: "H₂ + Cl₂ → 2HCl", brk: [["H–H", 1, 436], ["Cl–Cl", 1, 242]], mk: [["H–Cl", 2, 431]] },
+    { label: "2H₂ + O₂ → 2H₂O", brk: [["H–H", 2, 436], ["O=O", 1, 498]], mk: [["O–H", 4, 463]] },
+    { label: "N₂ + 3H₂ → 2NH₃", brk: [["N≡N", 1, 945], ["H–H", 3, 436]], mk: [["N–H", 6, 391]] },
+    { label: "N₂ + O₂ → 2NO", brk: [["N≡N", 1, 945], ["O=O", 1, 498]], mk: [["N=O", 2, 631]] },
+  ];
+
+  state = { kind: "exo", seen: { exo: true }, ti: 0, tPick: null, tRight: 0, bi: 0, bePicks: {} };
 
   componentDidMount() {
     if (window.Progress) window.Progress.markVisited("energetics");
@@ -101,7 +196,48 @@ class Component extends DCLogic {
       { key: "endo", label: "ENDOTHERMIC (absorbs heat)", blurb: "Products end up higher in energy than reactants — the reaction pulls that energy in from its surroundings, which cool down. Thermal decomposition, photosynthesis, dissolving some salts." },
     ];
     const cur = TABS.find(t => t.key === this.state.kind);
+    const st = this.state;
+    // FIG. 02 thermometer
+    const th = this.THERMO[st.ti % this.THERMO.length];
+    const thAnswered = st.tPick != null;
+    const temp = thAnswered ? th.end : 20;
+    const thOpts = [{ exo: true, label: "GETS HOTTER (EXOTHERMIC)" }, { exo: false, label: "GETS COLDER (ENDOTHERMIC)" }].map(o => ({
+      label: (thAnswered && o.exo === th.exo ? "✓ " : thAnswered && o.exo === st.tPick ? "✗ " : "") + o.label,
+      bg: thAnswered && o.exo === th.exo ? "#e4f1e6" : thAnswered && o.exo === st.tPick ? "#fbe7dc" : "#faf6ef",
+      bd: thAnswered && o.exo === th.exo ? "#2f7d3a" : thAnswered && o.exo === st.tPick ? "#a8380a" : "#2b2620",
+      onClick: () => { if (this.state.tPick == null) this.setState(s => {
+        const tRight = s.tRight + (o.exo === th.exo ? 1 : 0);
+        if (tRight >= 6 && window.Progress) window.Progress.markCompleted("energetics", { predicted: tRight });
+        return { tPick: o.exo, tRight };
+      }); },
+    }));
+    // TABLE 01 bond energies
+    const B = this.BE[st.bi];
+    const sum = (l) => l.reduce((a, x) => a + x[1] * x[2], 0);
+    const beIn = sum(B.brk), beOut = sum(B.mk), dH = beIn - beOut, beMax = Math.max(beIn, beOut);
+    const bePick = st.bePicks[st.bi];
+    const line = (x) => ({ line: x[1] + " × " + x[0] + "  =  " + x[1] + " × " + x[2] + "  =  " + (x[1] * x[2]) + " kJ" });
+    const beOpts = [{ exo: true, label: "EXOTHERMIC" }, { exo: false, label: "ENDOTHERMIC" }].map(o => ({
+      label: (bePick != null && o.exo === (dH < 0) ? "✓ " : bePick != null && o.exo === bePick ? "✗ " : "") + o.label,
+      bg: bePick != null && o.exo === (dH < 0) ? "#e4f1e6" : bePick != null && o.exo === bePick ? "#fbe7dc" : "#faf6ef",
+      bd: bePick != null && o.exo === (dH < 0) ? "#2f7d3a" : bePick != null && o.exo === bePick ? "#a8380a" : "#2b2620",
+      onClick: () => { if (this.state.bePicks[this.state.bi] == null) this.setState(s => ({ bePicks: { ...s.bePicks, [s.bi]: o.exo } })); },
+    }));
     return {
+      th, thOpts, thAnswered, thTemp: temp, thPct: (temp / 60 * 100).toFixed(1),
+      thCol: temp > 20 ? "#e8590c" : temp < 20 ? "#2a6fb0" : "#8a7f72",
+      thAria: "Thermometer reading " + temp + " degrees Celsius",
+      thCount: "REACTION " + (st.ti % this.THERMO.length + 1) + " OF " + this.THERMO.length,
+      thFb: (st.tPick === th.exo ? "✓ Correct. " : "✗ Not this time. ") + "The thermometer goes from 20 °C to " + th.end + " °C. " + th.why,
+      thFbCol: st.tPick === th.exo ? "#2f7d3a" : "#a8380a",
+      thNext: () => this.setState(s => ({ ti: s.ti + 1, tPick: null })),
+      thStatus: st.tRight + " PREDICTED CORRECTLY · 6 COMPLETES THE TOPIC",
+      beTabs: this.BE.map((b, i) => ({ label: b.label, bg: i === st.bi ? "#2b2620" : "#faf6ef", fg: i === st.bi ? "#faf6ef" : "#2b2620", onClick: () => this.setState({ bi: i }) })),
+      beBreak: B.brk.map(line), beMake: B.mk.map(line), beIn, beOut,
+      beInPct: (beIn / beMax * 100).toFixed(1), beOutPct: (beOut / beMax * 100).toFixed(1),
+      beOpts, beAnswered: bePick != null,
+      beFb: (bePick === (dH < 0) ? "✓ Correct. " : "✗ Look at which bar is longer. ") + "Energy change = " + beIn + " − " + beOut + " = " + (dH > 0 ? "+" : "−") + Math.abs(dH) + " kJ/mol. " + (dH < 0 ? "More energy comes out on making the new bonds than went in to break the old ones, so the reaction is exothermic." : "More energy goes in to break the old bonds than comes out on making the new ones, so the reaction is endothermic."),
+      beFbCol: bePick === (dH < 0) ? "#2f7d3a" : "#a8380a",
       kind: this.state.kind,
       blurb: cur.blurb,
       tabs: TABS.map(t => ({
@@ -110,7 +246,6 @@ class Component extends DCLogic {
         fg: t.key === this.state.kind ? "#faf6ef" : "#2b2620",
         onClick: () => this.setState(s => {
           const seen = { ...s.seen, [t.key]: true };
-          if (window.Progress && Object.keys(seen).length >= TABS.length) window.Progress.markCompleted("energetics");
           return { kind: t.key, seen };
         }),
       })),

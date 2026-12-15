@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Exponentials & Logarithms">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / EXPONENTIALS &amp; LOGS</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// GROWTH, POWERS &amp; THEIR INVERSE — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Exponentials &amp; logarithms</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Something that <b>adds</b> the same amount each day grows linearly. Something that <b>multiplies</b> by the same amount each day grows exponentially, and it soon leaves the linear one far behind. A <b>logarithm</b> undoes the multiplying: it answers “what power do I need?”, and it turns runaway curves back into straight lines.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// GRAPH 01 — THE GROWTH RACE: +5 A DAY vs ×2 A DAY</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">DAY d</span><input type="range" min="1" max="20" step="1" value="{{ day }}" onInput="{{ onDay }}" style="accent-color: #7048a8; width: 240px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">day {{ day }}</span></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <sc-for list="{{ scaleTabs }}" as="t" hint-placeholder-count="2">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+      <svg viewBox="0 0 640 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ yTicks }}" as="yt" hint-placeholder-count="3">
+          <line x1="60" y1="{{ yt.y }}" x2="620" y2="{{ yt.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <line x1="54" y1="{{ yt.y }}" x2="60" y2="{{ yt.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ yt.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ yt.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xTicks }}" as="xt" hint-placeholder-count="5">
+          <line x1="{{ xt.x }}" y1="250" x2="{{ xt.x }}" y2="256" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ xt.x }}" y="268" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ xt.label }}</text>
+        </sc-for>
+        <line x1="60" y1="250" x2="620" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <polyline points="{{ linPts }}" fill="none" stroke="#2a6fb0" stroke-width="2.5"></polyline>
+        <polyline points="{{ expPts }}" fill="none" stroke="#e8590c" stroke-width="2.5"></polyline>
+        <sc-for list="{{ linDots }}" as="p" hint-placeholder-count="10">
+          <rect x="{{ p.x0 }}" y="{{ p.y0 }}" width="8" height="8" fill="#2a6fb0" stroke="#2b2620" stroke-width="1"></rect>
+        </sc-for>
+        <sc-for list="{{ expDots }}" as="p" hint-placeholder-count="10">
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4.5" fill="#e8590c" stroke="#2b2620" stroke-width="1"></circle>
+        </sc-for>
+        <text x="340" y="292" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time, d (days)</text>
+        <text x="12" y="135" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 12 135)">amount (units)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>linear: y = 1 + 5d (adds 5 a day)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>exponential: y = 2ᵈ (doubles every day)</span>
+        <span style="font-weight: 600; color: #2b2620;">{{ scaleNote }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0;">LINEAR ON DAY {{ day }}</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px;">{{ linVal }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">DOUBLING ON DAY {{ day }}</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px;">{{ expVal }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">WHO IS AHEAD?</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ leader }}</span>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ raceNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — THE “WHAT POWER?” MACHINE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #554c42; text-wrap: pretty;">Feed a number into the log machine. It tells you which power of the base makes that number. Run the answer back through the power machine and you get your number back, because the two machines undo each other.</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center;">
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">BASE b</span>
+          <sc-for list="{{ baseTabs }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; min-width: 44px; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">NUMBER x</span>
+          <sc-for list="{{ targetTabs }}" as="t" hint-placeholder-count="5">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; min-width: 44px; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; background: #fbfaf6; border: 1.5px solid #d8d0c4; padding: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8; width: 92px;">LOG MACHINE</span>
+          <div style="border: 2px solid #2b2620; background: #fff; padding: 10px 16px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; min-width: 60px; text-align: center;">{{ xStr }}</div>
+          <svg viewBox="0 0 56 20" style="width: 56px; height: 20px;"><line x1="2" y1="10" x2="40" y2="10" stroke="#2b2620" stroke-width="3"></line><polygon points="54,10 40,3 40,17" fill="#2b2620"></polygon></svg>
+          <div style="border: 2px solid #2b2620; background: #7048a8; color: #faf6ef; padding: 10px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 16px;">{{ logName }}</div>
+          <svg viewBox="0 0 56 20" style="width: 56px; height: 20px;"><line x1="2" y1="10" x2="40" y2="10" stroke="#2b2620" stroke-width="3"></line><polygon points="54,10 40,3 40,17" fill="#2b2620"></polygon></svg>
+          <div style="border: 2px solid #e8590c; background: #fdf0e7; padding: 10px 16px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; color: #b0472e; min-width: 60px; text-align: center;">{{ yStr }}</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0; width: 92px;">POWER MACHINE (CHECK)</span>
+          <div style="border: 2px solid #e8590c; background: #fdf0e7; padding: 10px 16px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; color: #b0472e; min-width: 60px; text-align: center;">{{ yStr }}</div>
+          <svg viewBox="0 0 56 20" style="width: 56px; height: 20px;"><line x1="2" y1="10" x2="40" y2="10" stroke="#2b2620" stroke-width="3"></line><polygon points="54,10 40,3 40,17" fill="#2b2620"></polygon></svg>
+          <div style="border: 2px solid #2b2620; background: #2a6fb0; color: #faf6ef; padding: 10px 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 16px;">{{ powName }}</div>
+          <svg viewBox="0 0 56 20" style="width: 56px; height: 20px;"><line x1="2" y1="10" x2="40" y2="10" stroke="#2b2620" stroke-width="3"></line><polygon points="54,10 40,3 40,17" fill="#2b2620"></polygon></svg>
+          <div style="border: 2px solid #2b2620; background: #fff; padding: 10px 16px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; min-width: 60px; text-align: center;">{{ xStr }}</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #7048a8; border: 1.5px solid #2b2620;"></span>log machine: x in, power out</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>power machine: power in, x out</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #fdf0e7; border: 2px solid #e8590c;"></span>the power y = log_b x</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">WORKING</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 1.7; color: #2b2620; white-space: pre-line;">{{ working }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 02 — LOG SCALES IN REAL LIFE: EVERY STEP IS ×10</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #554c42; text-wrap: pretty;">When a quantity can range from tiny to enormous, scientists quote its logarithm instead. Each whole step along these scales means <b>ten times</b> more.</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ rulerTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e8590c;">SLIDE ALONG THE SCALE</span><input type="range" min="{{ rMin }}" max="{{ rMax }}" step="0.1" value="{{ k }}" onInput="{{ onK }}" style="accent-color: #e8590c; width: 100%; max-width: 560px; height: 44px; margin: 0;"></div>
+      <svg viewBox="0 0 640 170" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="40" y1="80" x2="600" y2="80" stroke="#2b2620" stroke-width="3"></line>
+        <sc-for list="{{ rTicks }}" as="rt" hint-placeholder-count="10">
+          <line x1="{{ rt.x }}" y1="72" x2="{{ rt.x }}" y2="88" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ rt.x }}" y="104" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ rt.label }}</text>
+        </sc-for>
+        <sc-for list="{{ marks }}" as="m" hint-placeholder-count="6">
+          <line x1="{{ m.x }}" y1="{{ m.ly1 }}" x2="{{ m.x }}" y2="{{ m.ly2 }}" stroke="#2b2620" stroke-width="2" stroke-dasharray="3 3"></line>
+          <circle cx="{{ m.x }}" cy="80" r="6" fill="#2b2620"></circle>
+          <text x="{{ m.x }}" y="{{ m.ty }}" text-anchor="{{ m.anchor }}" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2b2620">{{ m.label }}</text>
+        </sc-for>
+        <polygon points="{{ markerPts }}" fill="#e8590c" stroke="#2b2620" stroke-width="1.5"></polygon>
+        <text x="320" y="164" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">{{ rAxis }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2b2620;"></span>real-world landmark</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid #e8590c;"></span>your slider position</span>
+        <span>tick labels = the power of 10 being measured</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">ON THE SCALE</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px;">{{ rReading }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ rRaw }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">WHAT THE LOG HIDES</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #2b2620;">{{ rNote }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — THE LAWS OF LOGARITHMS</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">LAW</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">WHY (POWERS VERSION)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">log(ab) = log a + log b</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">bᵐ × bⁿ = bᵐ⁺ⁿ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">log(a ÷ b) = log a − log b</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">bᵐ ÷ bⁿ = bᵐ⁻ⁿ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">log(aⁿ) = n log a</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">(bᵐ)ⁿ = bᵐⁿ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">log_b b = 1,  log_b 1 = 0</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">b¹ = b,  b⁰ = 1</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">aˣ = c  ⇒  x = log c ÷ log a</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">take logs of both sides</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">All logs here use the same base. ln means log to base e (e ≈ 2.718), and the curves y = eˣ and y = ln x are reflections of each other in the line y = x.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">WHY A LOG SCALE STRAIGHTENS THE CURVE</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">y = a·bˣ<br>log y = log a + x·log b<br>↑ this is Y = c + mX, a straight line</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Plot log y against x and exponential data falls on a straight line. The <b>gradient is log b</b> and the <b>intercept is log a</b>. For y = 2ᵈ in GRAPH 01 the gradient is log 2 ≈ 0.301 per day. For a power law y = axⁿ, plot log y against log x instead; the gradient is then n.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR teach exponentials and logarithms in A-level Pure Year 1, including eˣ, ln x and turning data into straight lines with logs. SQA Higher covers the laws of logs, solving aˣ = b and fitting experimental data with log graphs. GCSE and National 5 stop at recognising exponential graphs and repeated percentage change.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="exp-logs" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Logarithm" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Logarithm ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Exponential_growth" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Exponential growth ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Logarithmic_scale" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Logarithmic scale ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="trig-advanced.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Radians &amp; trig identities (L4) →</a>
+    <a href="../chemistry/acids-bases.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; background: #faf6ef; text-decoration: none;">Related: pH is a log scale (Chemistry)</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / EXPONENTIALS &amp; LOGARITHMS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { day: 8, log: false, usedLog: false, base: "10", ti: 0, tried: {}, ruler: "sound", k: 6 };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("exp-logs"); }
+  _short(v) {
+    if (v >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (v >= 1e4) return Math.round(v / 1000) + "k";
+    return String(Math.round(v));
+  }
+  _sup(n) { return String(n).replace(/[-0-9]/g, c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]); }
+  _upd(patch) {
+    this.setState(patch, () => {
+      const s = this.state;
+      if (s.usedLog && s.tried["2"] && s.tried["10"] && s.tried["e"] && window.Progress) window.Progress.markCompleted("exp-logs", { via: "log-scale-and-3-bases" });
+    });
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, D = s.day;
+    const X = d => 60 + d / 20 * 560;
+    const lin = d => 1 + 5 * d, ex = d => Math.pow(2, d);
+    const days = Array.from({ length: D + 1 }, (_, i) => i);
+    const ymax = Math.max(lin(D), ex(D));
+    const Y = s.log ? v => 250 - Math.log10(v) / 6.2 * 226 : v => 250 - v / (ymax * 1.05) * 226;
+    const pts = f => days.map(d => X(d).toFixed(1) + "," + Y(f(d)).toFixed(1)).join(" ");
+    const yTicks = s.log
+      ? [0, 1, 2, 3, 4, 5, 6].map(i => ({ y: Y(Math.pow(10, i)).toFixed(1), ty: (Y(Math.pow(10, i)) + 3.5).toFixed(1), label: T(["1", "10", "100", "1k", "10k", "100k", "1M"][i]) }))
+      : [0, ymax / 2, ymax].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: T(this._short(v)) }));
+    const L = lin(D), E = ex(D);
+    let raceNote;
+    if (s.log) raceNote = "On a log scale, each ×10 gets the same height on the axis. Doubling every day means the same multiplication every day, so the orange points lie on a perfectly straight line. The linear one is the curve now: it bends over, because adding 5 matters less and less as the amount grows.";
+    else if (D < 5) raceNote = "Early on, steady adding is winning: 1 + 5d starts ahead while 2ᵈ is still small. Keep sliding.";
+    else raceNote = `The doubler overtook on day 5 (32 vs 26), and every day it pulls further ahead. On day ${D} it is ${(E / L).toFixed(E / L > 100 ? 0 : 1)} times bigger. Now switch to the LOG SCALE: the runaway curve turns into a straight line.`;
+
+    // FIG 01
+    const B = { "2": 2, "10": 10, "e": Math.E };
+    const TG = {
+      "2": [[8, "8"], [32, "32"], [1024, "1024"], [0.5, "0.5"], [5, "5"]],
+      "10": [[1000, "1000"], [1e6, "1 000 000"], [0.01, "0.01"], [1, "1"], [50, "50"]],
+      "e": [[Math.E, "e"], [Math.E * Math.E, "e²"], [1, "1"], [20, "20"]],
+    };
+    const bk = s.base, b = B[bk], list = TG[bk], ti = Math.min(s.ti, list.length - 1);
+    const [xv, xs] = list[ti];
+    const yv = Math.log(xv) / Math.log(b), yr = Math.round(yv);
+    const exact = Math.abs(yv - yr) < 1e-9;
+    const yStr = exact ? String(yr).replace("-", "−") : yv.toFixed(4);
+    const logName = bk === "e" ? "ln( )" : bk === "10" ? "log₁₀( )" : "log₂( )";
+    const powName = bk === "e" ? "e^( )" : bk + "^( )";
+    let working = `${bk}^? = ${xs}\n? = ${logName.replace("( )", "(" + xs + ")")} = ${yStr}`;
+    if (exact) working += `\ncheck: ${bk}${this._sup(yr)} = ${xs} ✓`;
+    else {
+      const fl = Math.floor(yv), lo = Math.pow(b, fl), hi = Math.pow(b, fl + 1), fm = v => bk === "e" ? v.toFixed(2) : String(+v.toFixed(4));
+      working += `\n${bk}${this._sup(fl)} = ${fm(lo)} < ${xs} < ${fm(hi)} = ${bk}${this._sup(fl + 1)}, so the answer is between ${fl} and ${fl + 1}.\ncalculator: ${bk === "e" ? "ln " + xs : bk === "10" ? "log " + xs : "log " + xs + " ÷ log 2"} = ${yStr}`;
+    }
+    if (xv < 1) working += "\nNumbers between 0 and 1 need negative powers, so their logs are negative.";
+    if (xv === 1) working += "\nAny base to the power 0 is 1, so log 1 = 0 in every base.";
+
+    // FIG 02
+    const R = {
+      sound: { min: 0, max: 13, tab: "SOUND (dB)", axis: "sound intensity level (decibels, dB)",
+        marks: [[0, "hearing threshold"], [3, "whisper"], [6, "conversation"], [8, "busy traffic"], [11, "rock concert"], [12, "jet engine nearby"]],
+        read: k => `${Math.round(k * 10)} dB`, raw: k => `intensity = 10${this._sup(k.toFixed(1))} × the quietest sound you can hear`,
+        tick: i => String(i * 10),
+        note: "Every +10 dB is ten times the sound intensity. A 60 dB conversation carries a million times the intensity of the hearing threshold." },
+      quake: { min: 0, max: 10, tab: "EARTHQUAKES (MAGNITUDE)", axis: "moment magnitude, M (no unit)",
+        marks: [[2, "rarely felt"], [4, "light, rattles windows"], [6, "strong"], [7, "major"], [9.1, "Tōhoku, Japan 2011"]],
+        read: k => `magnitude ${k.toFixed(1)}`, raw: k => `ground shaking ≈ 10${this._sup(k.toFixed(1))} × a magnitude-0 tremor`,
+        tick: i => String(i),
+        note: "Each whole step on the magnitude scale means about 10 times more ground shaking and about 32 times more energy released. A magnitude 9 is not 'a bit worse' than a 7: it releases around 1000 times the energy." },
+      ph: { min: 0, max: 14, tab: "ACIDITY (pH)", axis: "pH = −log₁₀[H⁺] (no unit)",
+        marks: [[0, "battery acid"], [2, "lemon juice"], [5, "black coffee"], [7, "pure water"], [8, "seawater"], [13, "bleach"]],
+        read: k => `pH ${k.toFixed(1)}`, raw: k => `[H⁺] = 10${this._sup("-" + k.toFixed(1))} mol/dm³`,
+        tick: i => String(i),
+        note: "pH runs backwards: one step LOWER means ten times MORE hydrogen ions. Lemon juice (pH 2) has 100 000 times the [H⁺] of pure water (pH 7)." },
+    };
+    const rc = R[s.ruler], k = Math.min(rc.max, Math.max(rc.min, s.k));
+    const RX = v => 40 + (v - rc.min) / (rc.max - rc.min) * 560;
+    const rTicks = Array.from({ length: rc.max - rc.min + 1 }, (_, i) => ({ x: RX(rc.min + i).toFixed(1), label: T(rc.tick(rc.min + i)) }));
+    const marks = rc.marks.map(([v, l], i) => {
+      const up = i % 2 === 0, x = RX(v);
+      return { x: x.toFixed(1), ly1: up ? 44 : 112, ly2: up ? 74 : 86, ty: up ? 36 : 126, label: T(l), anchor: x < 90 ? "start" : x > 560 ? "end" : "middle" };
+    });
+    const mx = RX(k);
+    const markerPts = `${(mx - 9).toFixed(1)},52 ${(mx + 9).toFixed(1)},52 ${mx.toFixed(1)},72`;
+
+    const allTried = s.tried["2"] && s.tried["10"] && s.tried["e"];
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+
+    return {
+      day: D, onDay: e => this.setState({ day: +e.target.value }),
+      scaleTabs: [[false, "LINEAR SCALE"], [true, "LOG SCALE"]].map(([v, l]) => ({ label: l, bg: s.log === v ? "#7048a8" : "#faf6ef", fg: s.log === v ? "#faf6ef" : "#2b2620",
+        onPick: () => this._upd(v ? { log: true, usedLog: true } : { log: false }) })),
+      yTicks, xTicks: [0, 5, 10, 15, 20].map(d => ({ x: X(d).toFixed(1), label: T(d) })),
+      linPts: pts(lin), expPts: pts(ex),
+      linDots: days.map(d => ({ x0: (X(d) - 4).toFixed(1), y0: (Y(lin(d)) - 4).toFixed(1) })),
+      expDots: days.map(d => ({ x: X(d).toFixed(1), y: Y(ex(d)).toFixed(1) })),
+      scaleNote: s.log ? "VERTICAL AXIS: LOG SCALE (each gridline ×10)" : "VERTICAL AXIS: LINEAR SCALE",
+      linVal: L.toLocaleString("en-GB"), expVal: E.toLocaleString("en-GB"),
+      leader: E > L ? "Doubling ×2 a day" : E === L ? "Level" : "Adding +5 a day",
+      raceNote,
+      baseTabs: ["2", "10", "e"].map(v => ({ label: v, bg: bk === v ? "#7048a8" : "#faf6ef", fg: bk === v ? "#faf6ef" : "#2b2620",
+        onPick: () => this._upd({ base: v, ti: 0, tried: { ...s.tried, [v]: true } }) })),
+      targetTabs: list.map(([, l], i) => ({ label: l, bg: ti === i ? "#2b2620" : "#faf6ef", fg: ti === i ? "#faf6ef" : "#2b2620",
+        onPick: () => this._upd({ ti: i, tried: { ...s.tried, [bk]: true } }) })),
+      xStr: xs, yStr, logName, powName, working,
+      checks: [chk(s.tried["2"], "base 2"), chk(s.tried["10"], "base 10"), chk(s.tried["e"], "base e"), chk(s.usedLog, "GRAPH 01 on a log scale")],
+      rulerTabs: Object.keys(R).map(key => ({ label: R[key].tab, bg: s.ruler === key ? "#e8590c" : "#faf6ef", fg: s.ruler === key ? "#faf6ef" : "#2b2620",
+        onPick: () => this.setState({ ruler: key, k: key === "ph" ? 7 : key === "quake" ? 5 : 6 }) })),
+      rMin: rc.min, rMax: rc.max, k, onK: e => this.setState({ k: +e.target.value }),
+      rTicks, marks, markerPts, rAxis: T(rc.axis),
+      rReading: rc.read(k), rRaw: rc.raw(k), rNote: rc.note,
+    };
+  }
+}
+</script>
+</body>
+</html>

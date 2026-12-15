@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Control & Communication">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="biology.html" style="color: #6b6156; text-decoration: none;">BIOLOGY</a> / LEVEL L4</span>
+      <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← BIOLOGY MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d3a;">// NERVES, SYNAPSES &amp; HORMONES — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Control &amp; communication</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A nerve impulse is not electricity flowing down a wire. It is a wave of ion channels flipping open and shut, the <b>action potential</b>. It is <b>all-or-nothing</b>: a stimulus either crosses the threshold and fires a full-sized spike, or nothing happens. Stronger stimuli make <i>more</i> spikes, not bigger ones.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// GRAPH 01 — FIRE AN ACTION POTENTIAL</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">STIMULUS SIZE (DEPOLARISATION)</span><input type="range" min="2" max="40" step="1" value="{{ stim }}" onInput="{{ onStim }}" style="accent-color: #e8590c; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">+{{ stim }} mV</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SECOND STIMULUS AFTER</span><input type="range" min="1" max="8" step="0.5" value="{{ gap }}" onInput="{{ onGap }}" style="accent-color: #7048a8; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ gapStr }} ms</span></div>
+        <div onClick="{{ onTwo }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ twoBg }}; color: {{ twoFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ twoLabel }}</div>
+      </div>
+      <svg viewBox="0 0 640 290" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="{{ refX }}" y="16" width="{{ refW }}" height="224" fill="#7048a8" fill-opacity="0.08"></rect>
+        <text x="{{ refLX }}" y="30" font-family="IBM Plex Mono" font-size="9" font-weight="600" fill="#7048a8">refractory period</text>
+        <sc-for list="{{ yT }}" as="g" hint-placeholder-count="6">
+          <line x1="70" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="62" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xT }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="240" x2="{{ g.x }}" y2="246" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="258" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="70" y1="{{ thY }}" x2="620" y2="{{ thY }}" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 5"></line>
+        <text x="616" y="{{ thLY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#c0392b">threshold −55 mV</text>
+        <polyline points="{{ vLine }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+        <sc-for list="{{ stims }}" as="st" hint-placeholder-count="1">
+          <line x1="{{ st.x }}" y1="280" x2="{{ st.x }}" y2="262" stroke="#e8590c" stroke-width="3"></line>
+          <polygon points="{{ st.head }}" fill="#e8590c"></polygon>
+        </sc-for>
+        <line x1="70" y1="240" x2="620" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="16" x2="70" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <text x="345" y="288" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">time, t (ms)</text>
+        <text x="16" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620" transform="rotate(-90 16 128)">membrane potential (mV)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>potential across the axon membrane (inside relative to outside)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #c0392b;"></span>threshold</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 4px; height: 14px; background: #e8590c;"></span>↑ stimulus applied</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(112,72,168,0.12); border: 1px solid #7048a8;"></span>refractory period (no new spike possible)</span>
+      </div>
+      <div style="border: 2px solid {{ vBorder }}; background: {{ vBg }}; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ vBorder }};">RESULT</span>
+        <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px; color: {{ vBorder }};">{{ verdict }}</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #2b2620;">{{ vNote }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// GRAPH 02 — HOW FAST? MYELIN &amp; AXON DIAMETER</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">AXON DIAMETER</span><input type="range" min="1" max="20" step="1" value="{{ d }}" onInput="{{ onD }}" style="accent-color: #2f7d3a; width: 220px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ d }} μm</span></div>
+      </div>
+      <svg viewBox="0 0 640 170" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <text x="12" y="52" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">myelinated</text>
+        <rect x="120" y="36" width="{{ wMy }}" height="24" fill="#2f7d3a" stroke="#2b2620" stroke-width="1.5"></rect>
+        <text x="{{ lMy }}" y="53" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ vMyStr }}</text>
+        <text x="12" y="102" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">unmyelinated</text>
+        <rect x="120" y="86" width="{{ wUn }}" height="24" fill="#a89d8e" stroke="#2b2620" stroke-width="1.5"></rect>
+        <text x="{{ lUn }}" y="103" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ vUnStr }}</text>
+        <line x1="120" y1="126" x2="620" y2="126" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ sT }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="126" x2="{{ g.x }}" y2="132" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <text x="370" y="164" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">conduction speed (m/s)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>myelinated (saltatory: jumps node to node)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #a89d8e; border: 1.5px solid #2b2620;"></span>unmyelinated (continuous)</span>
+        <span>speeds are approximate rules of thumb for mammals</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ speedNote }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// TABLE 01 — THE ACTION POTENTIAL, STEP BY STEP</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">STAGE</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">WHAT THE CHANNELS DO</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">resting (−70 mV)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">the Na⁺/K⁺ pump keeps more Na⁺ outside; the membrane is more permeable to K⁺</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">depolarisation</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">past threshold, voltage-gated Na⁺ channels open and Na⁺ floods in (positive feedback)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">repolarisation</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">at about +40 mV, Na⁺ channels close and voltage-gated K⁺ channels open; K⁺ flows out</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">hyperpolarisation</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">K⁺ channels are slow to close, so the potential overshoots to about −80 mV</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">refractory period</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">Na⁺ channels can't reopen yet, so impulses travel one way and stay separate</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">ACROSS THE GAP: SYNAPSES &amp; HORMONES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">At a <b>synapse</b>, an arriving impulse opens Ca²⁺ channels. Vesicles release a neurotransmitter such as acetylcholine, which diffuses across the cleft and binds to receptors, depolarising the next neuron. Synapses make transmission one-way and allow <b>summation</b>: several weak inputs together can reach threshold. <b>Hormones</b> are slower: carried in the blood, acting on any cell with the right receptor, with longer-lasting effects. Insulin and glucagon controlling blood glucose is the classic negative-feedback example.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA (Topic 6), OCR and Edexcel A-level Biology all cover resting and action potentials, saltatory conduction, synapses and summation in Year 2. SQA Higher Human Biology covers the nervous system and neurotransmitters; SQA Higher Biology covers homeostasis. GCSE covers reflex arcs and synapses in outline.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="control-communication" bank="../lib/checks/biology.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Action_potential" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Action potential ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Saltatory_conduction" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Saltatory conduction ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Chemical_synapse" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Chemical synapse ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT</span>
+    <a href="../chemistry/equilibria.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Feedback in chemistry: equilibria (Chemistry L4) →</a>
+    <a href="homeostasis-detail.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Level up: Homeostasis in detail (L5)</a> <a href="biochemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Level up: Biochemistry (L5)</a>
+    <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Biology map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>BIOLOGY / CONTROL &amp; COMMUNICATION</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { stim: 25, gap: 5, two: false, sub: false, fired: false, refr: false, ok2: false, ds: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("control-communication"); this._eval(); }
+  _ap(t) { if (t < 0) return 0; const pts = [[0, 0], [0.3, 15], [0.8, 110], [1.6, 30], [2.4, -10], [3.6, -8], [5, 0]]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return va + (vb - va) * (t - a) / (b - a); } return 0; }
+  _sim() {
+    const s = this.state, fires = s.stim >= 15, t1 = 1, t2 = 1 + s.gap;
+    const sec = s.two ? (s.gap >= 4 ? "fire" : s.gap >= 2.5 ? "relative" : "absolute") : null;
+    const V = t => {
+      let v = -70;
+      if (fires) v += this._ap(t - t1); else if (t >= t1) v += s.stim * Math.exp(-(t - t1) / 0.6);
+      if (s.two && t >= t2) { if (fires && sec === "fire") v += this._ap(t - t2); else if (fires && sec === "relative" && s.stim >= 30) v += this._ap(t - t2) * 0.7; else v += s.stim * 0.4 * Math.exp(-(t - t2) / 0.5); if (!fires) v += 0; }
+      return v;
+    };
+    return { V, fires, sec, t1, t2 };
+  }
+  _eval() {
+    const s = this.state, m = this._sim(), p = {};
+    if (!m.fires) p.sub = true; else p.fired = true;
+    if (m.fires && s.two && m.sec === "absolute") p.refr = true;
+    if (m.fires && s.two && m.sec === "fire") p.ok2 = true;
+    this.setState(p, () => this._done());
+  }
+  _done() { const s = this.state; if (s.sub && s.fired && s.refr && s.ok2 && Object.keys(s.ds).length >= 2 && window.Progress) window.Progress.markCompleted("control-communication", { via: "threshold-and-refractory" }); }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, m = this._sim();
+    const X = t => 70 + t / 12 * 550, Y = v => 240 - (v + 90) / 140 * 224;
+    const vLine = Array.from({ length: 241 }, (_, i) => { const t = i / 20; return X(t).toFixed(1) + "," + Y(Math.max(-90, Math.min(48, m.V(t)))).toFixed(1); }).join(" ");
+    const stims = [m.t1].concat(s.two ? [m.t2] : []).map(t => ({ x: X(t).toFixed(1), head: `${X(t).toFixed(1)},248 ${(X(t) - 7).toFixed(1)},262 ${(X(t) + 7).toFixed(1)},262` }));
+    let verdict, vNote, vBorder = "#2f7d3a", vBg = "#eef6ef";
+    if (!m.fires) { verdict = "BELOW THRESHOLD: NO ACTION POTENTIAL"; vNote = `A +${s.stim} mV nudge only reaches ${-70 + s.stim} mV, short of −55 mV. Too few Na⁺ channels open, the potential leaks back to rest, and nothing is transmitted.`; vBorder = "#6b6156"; vBg = "#faf6ef"; }
+    else if (!s.two) { verdict = "ACTION POTENTIAL FIRED: +40 mV PEAK"; vNote = `Any stimulus that crosses threshold gives the same +40 mV spike; try +16 mV and +40 mV and compare. This is all-or-nothing. Now switch on a second stimulus and see how soon after the first it can fire again.`; }
+    else if (m.sec === "absolute") { verdict = "SECOND STIMULUS IGNORED: ABSOLUTE REFRACTORY PERIOD"; vNote = "The Na⁺ channels are inactivated and can't reopen, however strong the stimulus. This sets a maximum firing rate and makes impulses travel one way."; vBorder = "#7048a8"; vBg = "#f4eff9"; }
+    else if (m.sec === "relative") { verdict = s.stim >= 30 ? "RELATIVE REFRACTORY: A WEAKER SPIKE, BUT ONLY WITH A STRONG STIMULUS" : "RELATIVE REFRACTORY: NOT STRONG ENOUGH"; vNote = "Some Na⁺ channels have recovered, but the membrane is hyperpolarised, so a bigger-than-normal stimulus is needed to reach threshold."; vBorder = "#7048a8"; vBg = "#f4eff9"; }
+    else { verdict = "TWO SEPARATE ACTION POTENTIALS"; vNote = "The membrane has recovered, so the second stimulus fires a full spike. A strong stimulus is coded by the frequency of spikes, not their size."; }
+    const refStart = m.fires ? m.t1 + 0.3 : null;
+    const d = s.d || 10, vMy = 6 * d, vUn = 1.2 * Math.sqrt(d);
+    const SX = v => 120 + v / 120 * 500;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const upd = p => this.setState(p, () => this._eval());
+    return {
+      stim: s.stim, onStim: e => upd({ stim: +e.target.value }),
+      gap: s.gap, gapStr: s.gap.toFixed(1), onGap: e => upd({ gap: +e.target.value }),
+      twoLabel: s.two ? "✓ SECOND STIMULUS ON" : "ADD A SECOND STIMULUS", twoBg: s.two ? "#7048a8" : "#faf6ef", twoFg: s.two ? "#faf6ef" : "#2b2620", onTwo: () => upd({ two: !s.two }),
+      refX: refStart === null ? 0 : X(refStart).toFixed(1), refW: refStart === null ? 0 : (X(refStart + 3.5) - X(refStart)).toFixed(1), refLX: refStart === null ? -100 : (X(refStart) + 4).toFixed(1),
+      yT: [-80, -55, -40, 0, 40].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      xT: [0, 2, 4, 6, 8, 10, 12].map(v => ({ x: X(v).toFixed(1), label: T(v) })),
+      thY: Y(-55).toFixed(1), thLY: (Y(-55) - 6).toFixed(1), vLine, stims,
+      verdict, vNote, vBorder, vBg,
+      d, onD: e => { const v = +e.target.value; this.setState({ d: v, ds: { ...s.ds, [v < 5 ? "thin" : v > 12 ? "thick" : "mid"]: true } }, () => this._done()); },
+      wMy: (SX(vMy) - 120).toFixed(1), lMy: (SX(vMy) + 6).toFixed(1), vMyStr: T(`${vMy.toFixed(0)} m/s`),
+      wUn: Math.max(3, SX(vUn) - 120).toFixed(1), lUn: (Math.max(123, SX(vUn)) + 6).toFixed(1), vUnStr: T(`${vUn.toFixed(1)} m/s`),
+      sT: [0, 30, 60, 90, 120].map(v => ({ x: SX(v).toFixed(1), label: T(v) })),
+      speedNote: `Myelin, a fatty sheath made by Schwann cells, insulates the axon, so depolarisation can only happen at the gaps (nodes of Ranvier). The impulse jumps from node to node (saltatory conduction), about ${(vMy / vUn).toFixed(0)} times faster here. Wider axons also conduct faster because there is less resistance to the flow of ions along the inside. Squid giant axons are about 500 μm wide to make up for having no myelin.`,
+      checks: [chk(s.sub && s.fired, "fail AND succeed to reach threshold"), chk(s.refr && s.ok2, "hit the refractory period, then fire twice"), chk(Object.keys(s.ds).length >= 2, "compare a thin and a thick axon")],
+    };
+  }
+}
+</script>
+</body>
+</html>

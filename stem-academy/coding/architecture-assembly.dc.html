@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Architecture & Assembly">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;">CODING</a> / ARCHITECTURE &amp; ASSEMBLY</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #b0472e;">// COMPUTER SYSTEMS STRAND — LEVEL L4 (A-LEVEL CS / SQA HIGHER COMPUTING)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Architecture &amp; assembly language</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Every program you write ends up as a list of tiny instructions in memory. The CPU <b>fetches</b> one, <b>decodes</b> it and <b>executes</b> it, billions of times a second, using a handful of special registers. Step through a real program here, one register at a time.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// FIG. 01 — A TINY VON NEUMANN CPU RUNNING ASSEMBLY</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PROGRAM</span>
+        <sc-for list="{{ progTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+        </sc-for>
+        <div onClick="{{ onStep }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 16px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; margin-left: 10px;">{{ stepLabel }}</div>
+        <div onClick="{{ onCycle }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">WHOLE CYCLE</div>
+        <div onClick="{{ onReset }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: #2b2620; color: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">RESET</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">CPU REGISTERS</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <sc-for list="{{ regs }}" as="r" hint-placeholder-count="6">
+              <div style="border: 2px solid #2b2620; background: {{ r.bg }}; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">{{ r.name }}</span>
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ r.val }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">STAGE: {{ stage }}</span>
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5;">{{ stageNote }}</span>
+          </div>
+          <div style="border: 2px solid #2b2620; background: #2b2620; padding: 10px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #faf6ef;">OUTPUT: {{ out }}</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">MAIN MEMORY (instructions AND data share it)</span>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 3px;">
+            <sc-for list="{{ mem }}" as="m" hint-placeholder-count="12">
+              <div style="display: grid; grid-template-columns: 36px 1fr 1fr; gap: 6px; border: 1.5px solid {{ m.border }}; background: {{ m.bg }}; padding: 4px 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; align-items: center;">
+                <span style="color: #6b6156;">{{ m.addr }}</span>
+                <span style="font-weight: 600;">{{ m.asm }}</span>
+                <span style="color: #6b6156;">{{ m.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #fdf0e7; border: 2px solid #e8590c;"></span>address in the PC (next instruction)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #eaf1f8; border: 2px solid #2a6fb0;"></span>address being read/written via MAR</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #b9d3a8; border: 1.5px solid #2b2620;"></span>register just changed</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// TABLE 01 — THE INSTRUCTION SET USED HERE</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">MNEMONIC</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">EFFECT</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">LDA x</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">ACC ← memory[x]</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">STA x</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">memory[x] ← ACC</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">ADD x / SUB x</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">ACC ← ACC ± memory[x] (done by the ALU)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">BRZ x</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">if ACC = 0, PC ← x (branch if zero)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">BRA x</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">PC ← x (always branch)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">OUT</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">output the ACC</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">HLT</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">stop</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">DAT n</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">not an instruction: a stored data value</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">THE FETCH–DECODE–EXECUTE CYCLE</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">FETCH: MAR ← PC; MDR ← memory[MAR]; CIR ← MDR; PC ← PC + 1<br>DECODE: the control unit splits CIR into opcode + operand<br>EXECUTE: carry it out (ALU, memory or a branch)</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">The <b>PC</b> holds the address of the next instruction, the <b>MAR</b> the address being accessed, the <b>MDR</b> the data going to or from memory, the <b>CIR</b> the instruction being decoded, and the <b>ACC</b> the ALU's working result. Performance depends on clock speed, number of cores and cache size. A branch just overwrites the PC; that is how loops and IF statements exist at machine level.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA and OCR A-level Computer Science require the fetch–execute cycle with named registers, addressing modes and assembly programming; AQA uses its own instruction set, OCR uses LMC-style mnemonics. SQA <b>Higher Computing Science</b> covers the fetch–execute cycle and buses (address, data, control) without assembly coding. GCSE covers the cycle and registers in outline.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="architecture-assembly" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Instruction_cycle" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Instruction cycle ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Von Neumann architecture ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Little_man_computer" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Little man computer ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="databases-sql.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Databases &amp; SQL (L4) →</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / ARCHITECTURE &amp; ASSEMBLY</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { prog: "add", cpu: this._init("add"), did: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("architecture-assembly"); }
+  _P() {
+    return {
+      add: { tab: "ADD TWO NUMBERS", code: [["LDA", 6], ["ADD", 7], ["STA", 8], ["OUT"], ["HLT"], ["DAT", 0], ["DAT", 23], ["DAT", 19], ["DAT", 0]] },
+      count: { tab: "COUNTDOWN LOOP", code: [["LDA", 7], ["OUT"], ["SUB", 8], ["STA", 7], ["BRZ", 6], ["BRA", 0], ["HLT"], ["DAT", 3], ["DAT", 1]] },
+      max: { tab: "MULTIPLY 4 × 3", code: [["LDA", 11], ["ADD", 12], ["STA", 11], ["LDA", 13], ["SUB", 14], ["STA", 13], ["BRZ", 8], ["BRA", 0], ["LDA", 11], ["OUT"], ["HLT"], ["DAT", 0], ["DAT", 4], ["DAT", 3], ["DAT", 1]] },
+    };
+  }
+  _init(p) { return { mem: this._P()[p].code.map(c => [...c]), PC: 0, MAR: 0, MDR: "—", CIR: "—", ACC: 0, phase: "fetch", out: [], halted: false, changed: [], cycles: 0 }; }
+  _reset(p) { this.setState({ prog: p, cpu: this._init(p) }); }
+  _txt(c) { return c ? (c[0] === "DAT" ? `DAT ${c[1]}` : c.length > 1 ? `${c[0]} ${c[1]}` : c[0]) : ""; }
+  _step() {
+    const s = this.state, c = { ...s.cpu, mem: s.cpu.mem.map(x => [...x]) }; if (c.halted) return;
+    if (c.phase === "fetch") { c.MAR = c.PC; const ins = c.mem[c.MAR] || ["HLT"]; c.MDR = this._txt(ins); c.CIR = c.MDR; c.PC = c.PC + 1; c.phase = "decode"; c.changed = ["MAR", "MDR", "CIR", "PC"]; c.note = `MAR ← PC (${c.MAR}); MDR ← memory[${c.MAR}] = "${c.MDR}"; CIR ← MDR; PC incremented to ${c.PC}.`; c.cur = ins; }
+    else if (c.phase === "decode") { const [op, a] = c.cur; c.phase = "execute"; c.changed = []; c.note = `Control unit decodes: opcode ${op}${a !== undefined ? `, operand ${a}` : ""}. ${op === "LDA" || op === "ADD" || op === "SUB" ? `It needs the data at address ${a}.` : op === "STA" ? `It will write the ACC to address ${a}.` : op.startsWith("BR") ? "It is a branch, so it may overwrite the PC." : ""}`; }
+    else {
+      const [op, a] = c.cur; c.changed = []; c.cycles++;
+      if (op === "LDA") { c.MAR = a; c.MDR = c.mem[a][1]; c.ACC = c.MDR; c.changed = ["MAR", "MDR", "ACC"]; c.note = `MAR ← ${a}; MDR ← ${c.MDR}; ACC ← MDR.`; }
+      else if (op === "ADD" || op === "SUB") { c.MAR = a; c.MDR = c.mem[a][1]; c.ACC = op === "ADD" ? c.ACC + c.MDR : c.ACC - c.MDR; c.changed = ["MAR", "MDR", "ACC"]; c.note = `MAR ← ${a}; MDR ← ${c.MDR}; the ALU computes the new ACC = ${c.ACC}.`; }
+      else if (op === "STA") { c.MAR = a; c.MDR = c.ACC; c.mem[a] = ["DAT", c.ACC]; c.changed = ["MAR", "MDR"]; c.note = `MAR ← ${a}; MDR ← ACC (${c.ACC}); memory[${a}] overwritten.`; }
+      else if (op === "OUT") { c.out = [...c.out, c.ACC]; c.note = `Output ${c.ACC}.`; }
+      else if (op === "BRZ") { if (c.ACC === 0) { c.PC = a; c.changed = ["PC"]; c.note = `ACC is 0, so PC ← ${a} and the branch is taken.`; } else c.note = `ACC is ${c.ACC} (not 0): no branch, carry on at PC = ${c.PC}.`; }
+      else if (op === "BRA") { c.PC = a; c.changed = ["PC"]; c.note = `PC ← ${a}: jump back. This is the loop.`; }
+      else { c.halted = true; c.note = "HLT: the program stops."; }
+      c.phase = "fetch";
+    }
+    this.setState({ cpu: c }, () => { const t = this.state; if (t.cpu.halted) { this.setState({ did: { ...t.did, [t.prog]: true } }, () => { if (Object.keys(this.state.did).length >= 3 && window.Progress) window.Progress.markCompleted("architecture-assembly", { via: "two-programs" }); }); } });
+  }
+  renderVals() {
+    const s = this.state, c = s.cpu; if (!c) return { progTabs: [], regs: [], mem: [], checks: [] };
+    const ch = k => c.changed.includes(k) ? "#b9d3a8" : "#faf6ef";
+    const regs = [["PC (program counter)", c.PC, "PC"], ["MAR (memory address)", c.MAR, "MAR"], ["MDR (memory data)", c.MDR, "MDR"], ["CIR (current instruction)", c.CIR, "CIR"], ["ACC (accumulator)", c.ACC, "ACC"], ["CLOCK CYCLES DONE", c.cycles, "x"]].map(([n, v, k]) => ({ name: n, val: String(v), bg: ch(k) }));
+    const NOTES = { add: ["load first number", "add second", "store the sum", "output it", "stop", "", "data: 23", "data: 19", "result goes here"], count: ["load counter", "output it", "subtract 1", "store counter", "if zero → end", "else loop back", "stop", "counter", "constant 1"], max: ["load running total", "add 4", "store total", "load counter", "subtract 1", "store counter", "if zero → done", "else loop", "load total", "output it", "stop", "total", "4", "counter", "constant 1"] };
+    const mem = c.mem.map((m, i) => ({ addr: String(i).padStart(2, "0"), asm: this._txt(m), note: NOTES[s.prog][i] || "", border: i === c.PC && !c.halted ? "#e8590c" : i === c.MAR && c.phase !== "fetch" ? "#2a6fb0" : "#d8d0c4", bg: i === c.PC && !c.halted ? "#fdf0e7" : i === c.MAR ? "#eaf1f8" : "#fff" }));
+    const stageN = { fetch: "FETCH (next)", decode: "DECODE (next)", execute: "EXECUTE (next)" };
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      progTabs: Object.keys(this._P()).map(k => ({ label: this._P()[k].tab, bg: s.prog === k ? "#b0472e" : "#faf6ef", fg: s.prog === k ? "#faf6ef" : "#2b2620", onPick: () => this._reset(k) })),
+      stepLabel: c.halted ? "HALTED" : `STEP: ${c.phase.toUpperCase()} ▸`,
+      onStep: () => this._step(), onCycle: () => { this._step(); setTimeout(() => this._step(), 0); setTimeout(() => this._step(), 0); }, onReset: () => this._reset(s.prog),
+      regs, mem, stage: c.halted ? "HALTED" : stageN[c.phase], stageNote: c.note || "Press STEP. Each press runs one stage of the cycle.", out: c.out.length ? c.out.join(", ") : "(nothing yet)",
+      checks: [chk(s.did.add, "run ADD TWO NUMBERS"), chk(s.did.count, "run the COUNTDOWN LOOP"), chk(s.did.max, "run MULTIPLY (loop)")],
+    };
+  }
+}
+</script>
+</body>
+</html>

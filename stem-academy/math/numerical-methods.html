@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Numerical Methods">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / NUMERICAL METHODS</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #b0472e;">// SOLVING THE UNSOLVABLE — LEVEL L5 (A2 / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Numerical methods</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">No formula can solve x³ − 2x − 5 = 0 as neatly as the quadratic formula solves a quadratic, and no algebra at all solves cos x = x. Instead we <b>guess, improve, repeat</b>. Each method below turns a rough guess into a root accurate to as many decimal places as you like, as long as you understand when it can fail.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">EQUATION f(x) = 0 FOR BOTH METHODS</span>
+    <sc-for list="{{ funcBtns }}" as="b" hint-placeholder-count="3">
+      <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.label }}</div>
+    </sc-for>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 14px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// GRAPH 01 — NEWTON–RAPHSON: SLIDE DOWN THE TANGENT</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42;">Click the graph to choose a starting guess x₀. Each STEP draws the tangent at the current guess and jumps to where it hits the x-axis: xₙ₊₁ = xₙ − f(xₙ) ⁄ f′(xₙ).</div>
+      <svg viewBox="0 0 640 300" onClick="{{ onPickX0 }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; cursor: crosshair;">
+        <defs><clipPath id="nrclip"><rect x="60" y="20" width="560" height="240"></rect></clipPath></defs>
+        <sc-for list="{{ xTicks }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="260" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ yTicks }}" as="g" hint-placeholder-count="5">
+          <text x="54" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="{{ zeroY }}" x2="620" y2="{{ zeroY }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="{{ zeroX }}" y1="20" x2="{{ zeroX }}" y2="260" stroke="#2b2620" stroke-width="2"></line>
+        <g clip-path="url(#nrclip)">
+          <polyline points="{{ curve }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+          <sc-for list="{{ nrSegs }}" as="s" hint-placeholder-count="0">
+            <line x1="{{ s.x }}" y1="{{ zeroY }}" x2="{{ s.x }}" y2="{{ s.fy }}" stroke="#a89d8e" stroke-width="2" stroke-dasharray="4 3"></line>
+            <line x1="{{ s.tx1 }}" y1="{{ s.ty1 }}" x2="{{ s.tx2 }}" y2="{{ s.ty2 }}" stroke="#e8590c" stroke-width="{{ s.w }}"></line>
+            <circle cx="{{ s.x }}" cy="{{ zeroY }}" r="5" fill="#e8590c" stroke="#2b2620" stroke-width="1.5"></circle>
+          </sc-for>
+        </g>
+        <sc-for list="{{ nrLabels }}" as="l" hint-placeholder-count="0">
+          <text x="{{ l.x }}" y="{{ l.y }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">{{ l.t }}</text>
+        </sc-for>
+        <text x="340" y="294" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">x (no units)</text>
+        <text x="16" y="140" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 140)">y = f(x)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>y = f(x)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>tangent at xₙ (thickest = latest)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #a89d8e;"></span>up from xₙ to the curve</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 11px; height: 11px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>guesses x₀, x₁, x₂…</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div onClick="{{ onStep }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">STEP →</div>
+        <div onClick="{{ onRun }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 10px 16px; border: 2px solid #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">RUN 6 STEPS</div>
+        <div onClick="{{ onBad }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; background: #faf6ef; color: #b0472e; padding: 10px 14px; border: 1.5px dashed #b0472e; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">TRY A BAD START</div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: {{ nrCol }};">{{ nrStatus }}</span>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// TABLE 01 — NEWTON–RAPHSON ITERATIONS</div>
+      <div style="display: grid; grid-template-columns: 0.5fr 1.2fr 1.2fr 1.2fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; overflow-x: auto;">
+        <div style="padding: 7px 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">n</div>
+        <div style="padding: 7px 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">xₙ</div>
+        <div style="padding: 7px 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">f(xₙ)</div>
+        <div style="padding: 7px 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">f′(xₙ)</div>
+        <sc-for list="{{ nrRows }}" as="r" hint-placeholder-count="2">
+          <div style="padding: 6px 8px; border-top: 1px solid #d8d0c4;">{{ r.n }}</div>
+          <div style="padding: 6px 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">{{ r.x }}</div>
+          <div style="padding: 6px 8px; border-top: 1px solid #d8d0c4;">{{ r.f }}</div>
+          <div style="padding: 6px 8px; border-top: 1px solid #d8d0c4;">{{ r.d }}</div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ nrNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// GRAPH 02 — INTERVAL BISECTION: TRAP THE ROOT AND HALVE THE CAGE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42;">Set a and b so that f(a) and f(b) have opposite signs. A continuous curve must cross zero between them. Each HALVE tests the midpoint and keeps the half where the sign still changes.</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2a6fb0;">LEFT END a = {{ aStr }}</span><input type="range" min="{{ dLo }}" max="{{ dHi }}" step="0.1" value="{{ a0 }}" onInput="{{ onA }}" style="accent-color: #2a6fb0; width: 220px; height: 44px; margin: 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #2a6fb0;">RIGHT END b = {{ bStr }}</span><input type="range" min="{{ dLo }}" max="{{ dHi }}" step="0.1" value="{{ b0 }}" onInput="{{ onB }}" style="accent-color: #2a6fb0; width: 220px; height: 44px; margin: 0;"></div>
+        <div onClick="{{ onHalve }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #2a6fb0; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">HALVE →</div>
+        <div onClick="{{ onHalve10 }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 10px 16px; border: 2px solid #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">HALVE ×10</div>
+      </div>
+      <svg viewBox="0 0 640 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <defs><clipPath id="biclip"><rect x="60" y="20" width="560" height="240"></rect></clipPath></defs>
+        <sc-for list="{{ xTicks }}" as="g" hint-placeholder-count="6">
+          <line x1="{{ g.x }}" y1="20" x2="{{ g.x }}" y2="260" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ yTicks }}" as="g" hint-placeholder-count="5">
+          <text x="54" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <rect x="{{ cage.x }}" y="20" width="{{ cage.w }}" height="240" fill="#2a6fb0" fill-opacity="0.14"></rect>
+        <line x1="60" y1="{{ zeroY }}" x2="620" y2="{{ zeroY }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="{{ zeroX }}" y1="20" x2="{{ zeroX }}" y2="260" stroke="#2b2620" stroke-width="2"></line>
+        <g clip-path="url(#biclip)"><polyline points="{{ curve }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline></g>
+        <line x1="{{ cage.x }}" y1="20" x2="{{ cage.x }}" y2="260" stroke="#2a6fb0" stroke-width="2.5"></line>
+        <line x1="{{ cage.x2 }}" y1="20" x2="{{ cage.x2 }}" y2="260" stroke="#2a6fb0" stroke-width="2.5"></line>
+        <sc-for list="{{ mids }}" as="m" hint-placeholder-count="0">
+          <circle cx="{{ m.x }}" cy="{{ zeroY }}" r="4" fill="{{ m.col }}" stroke="#2b2620" stroke-width="1"></circle>
+        </sc-for>
+        <text x="340" y="294" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">x (no units)</text>
+        <text x="16" y="140" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 140)">y = f(x)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 12px; background: rgba(42,111,176,0.14); border-left: 2.5px solid #2a6fb0; border-right: 2.5px solid #2a6fb0;"></span>current bracket [a, b]</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 11px; height: 11px; border-radius: 50%; background: #2a6fb0; border: 1px solid #2b2620;"></span>midpoints tested (latest = orange)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2a6fb0;">BRACKET</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">{{ bracketStr }}</span></div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">WIDTH (HALVES EACH STEP)</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">{{ widthStr }}</span></div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">STEPS TAKEN</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">{{ biSteps }}</span></div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: {{ biCol }}; text-wrap: pretty;">{{ biNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// GRAPH 03 — RACE TO THE ROOT: ERROR AFTER EACH STEP</div>
+      <svg viewBox="0 0 640 260" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ eTicks }}" as="g" hint-placeholder-count="5">
+          <line x1="80" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="74" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ nTicks }}" as="g" hint-placeholder-count="6">
+          <text x="{{ g.x }}" y="230" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="80" y1="215" x2="620" y2="215" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="80" y1="20" x2="80" y2="215" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="80" y1="{{ tolY }}" x2="620" y2="{{ tolY }}" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="6 4"></line>
+        <polyline points="{{ eBi }}" fill="none" stroke="#2a6fb0" stroke-width="3"></polyline>
+        <polyline points="{{ eNr }}" fill="none" stroke="#e8590c" stroke-width="3"></polyline>
+        <sc-for list="{{ eBiDots }}" as="d" hint-placeholder-count="0"><circle cx="{{ d.x }}" cy="{{ d.y }}" r="4" fill="#2a6fb0"></circle></sc-for>
+        <sc-for list="{{ eNrDots }}" as="d" hint-placeholder-count="0"><circle cx="{{ d.x }}" cy="{{ d.y }}" r="4.5" fill="#e8590c" stroke="#2b2620" stroke-width="1"></circle></sc-for>
+        <text x="350" y="252" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">step number, n</text>
+        <text x="16" y="118" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 118)">|error| (log scale)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>Newton–Raphson guesses</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>bisection midpoints</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2f7d3a;"></span>0.0005: good enough for 3 d.p.</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Bisection's error roughly halves each step, a steady slope on a log scale. Newton–Raphson's error is roughly <b>squared</b> each step once it is close: the number of correct decimal places about doubles, so its line plunges. The trade-off: bisection never fails once you have a sign change; Newton–Raphson can.</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">// TABLE 02 — WHEN EACH METHOD FAILS</div>
+      <div style="display: grid; grid-template-columns: 1fr 1.6fr; border: 1.5px solid #2b2620; font-family: 'Space Grotesk', sans-serif; font-size: 13px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">METHOD</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">FAILS WHEN…</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Sign change</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">two roots sit close together (no sign change), the curve touches the axis, or it jumps across it at an asymptote such as 1/x.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Bisection</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">there is no sign change to start with. Otherwise it always works, just slowly.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Newton–Raphson</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">f′(xₙ) ≈ 0 (a near-flat tangent sends the next guess far away), or the start is near a different root.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Fixed-point x = g(x)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">|g′(x)| &gt; 1 near the root: the cobweb or staircase spirals outwards.</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #b0472e;">PROVING YOUR ANSWER IS RIGHT</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">To show a root is <b>2.095 to 3 d.p.</b>, evaluate f at the bounds 2.0945 and 2.0955. If the signs differ, the root lies between them, and everything in that interval rounds to 2.095. Examiners expect this sign-change check, not just a list of iterations.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">The same idea approximates integrals: the <b>trapezium rule</b> replaces the rectangles of <a href="calculus.html">Integration GRAPH 01</a> with trapezia, ½h[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ].</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> A-level Maths (AQA, Edexcel, OCR) Year 2: sign-change location, fixed-point iteration with cobweb/staircase diagrams, Newton–Raphson and the trapezium rule. SQA Higher Maths does not include Newton–Raphson; <b>Advanced Higher</b> covers iterative methods in its Mathematics and Applications of Mathematics courses. Bisection is often named only in Further Maths.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="numerical-methods" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Newton%27s_method" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Newton's method ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Bisection_method" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Bisection method ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Fixed-point_iteration" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Fixed-point iteration ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="normal-hypothesis.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Normal distribution &amp; hypothesis testing →</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / NUMERICAL METHODS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { fi: 0, x0: 3, k: 0, a0: 2, b0: 3, bs: 0, nrOK: false, biOK: false, failed: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("numerical-methods"); }
+  _check() {
+    const s = this.state;
+    if (s.nrOK && s.biOK && s.failed && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("numerical-methods", { via: "nr-bisection-failure" }); }
+  }
+  _set(p) { this.setState(p, () => this._check()); }
+  _F() {
+    return [
+      { label: "x³ − 2x − 5", f: x => x * x * x - 2 * x - 5, d: x => 3 * x * x - 2, lo: -2.5, hi: 3.5, ylo: -25, yhi: 25, yt: [-20, -10, 0, 10, 20], x0: 3, a: 2, b: 3, bad: 0.85, roots: [2.0945514815423265] },
+      { label: "eˣ − 3x", f: x => Math.exp(x) - 3 * x, d: x => Math.exp(x) - 3, lo: -0.5, hi: 2.5, ylo: -2, yhi: 6, yt: [-2, 0, 2, 4, 6], x0: 0, a: 0, b: 1, bad: 1.05, roots: [0.6190612867359452, 1.5121345516578424] },
+      { label: "cos x − x", f: x => Math.cos(x) - x, d: x => -Math.sin(x) - 1, lo: -2, hi: 3, ylo: -4, yhi: 3, yt: [-4, -2, 0, 2], x0: 1, a: 0, b: 1, bad: -1.5, roots: [0.7390851332151607] },
+    ];
+  }
+  _nr(F, x0, k) {
+    const its = [x0]; let fail = null;
+    for (let i = 0; i < k; i++) {
+      const x = its[its.length - 1], d = F.d(x);
+      if (Math.abs(d) < 1e-9) { fail = "flat"; break; }
+      const nx = x - F.f(x) / d;
+      if (!isFinite(nx)) { fail = "flat"; break; }
+      its.push(nx);
+      if (Math.abs(nx) > 60) { fail = "away"; break; }
+    }
+    return { its, fail };
+  }
+  _bi(F, a, b, k) {
+    let lo = Math.min(a, b), hi = Math.max(a, b); const mids = [];
+    if (F.f(lo) * F.f(hi) > 0) return { lo, hi, mids, ok: false };
+    for (let i = 0; i < k; i++) { const m = (lo + hi) / 2; mids.push(m); if (F.f(lo) * F.f(m) <= 0) hi = m; else lo = m; }
+    return { lo, hi, mids, ok: true };
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const st = this.state, FS = this._F(), F = FS[st.fi];
+    const fm = (x, d = 5) => (Math.abs(x) < 1e-12 ? 0 : +x.toFixed(d)).toString().replace("-", "−");
+    const X = x => 60 + (x - F.lo) / (F.hi - F.lo) * 560, Y = y => 260 - (y - F.ylo) / (F.yhi - F.ylo) * 240;
+    const clampY = y => Math.max(-2000, Math.min(2000, Y(y)));
+    const curve = Array.from({ length: 161 }, (_, i) => { const x = F.lo + (F.hi - F.lo) * i / 160; return X(x).toFixed(1) + "," + clampY(F.f(x)).toFixed(1); }).join(" ");
+    const xt = []; for (let v = Math.ceil(F.lo); v <= F.hi; v++) xt.push(v);
+    const errOf = x => Math.min(...F.roots.map(r => Math.abs(x - r)));
+
+    // Newton–Raphson
+    const nr = this._nr(F, st.x0, st.k), its = nr.its;
+    const nrSegs = [], nrLabels = [];
+    for (let i = 0; i < its.length - 1; i++) {
+      const x = its[i], fx = F.f(x), nx = its[i + 1];
+      nrSegs.push({ x: X(x).toFixed(1), fy: clampY(fx).toFixed(1), tx1: X(x).toFixed(1), ty1: clampY(fx).toFixed(1), tx2: X(nx).toFixed(1), ty2: Y(0).toFixed(1), w: i === its.length - 2 ? 3.5 : 2 });
+    }
+    const lastX = its[its.length - 1];
+    nrSegs.push({ x: X(lastX).toFixed(1), fy: clampY(F.f(lastX)).toFixed(1), tx1: 0, ty1: 0, tx2: 0, ty2: 0, w: 0 });
+    its.slice(0, 4).forEach((x, i) => { const px = X(x); if (px > 66 && px < 614) nrLabels.push({ x: px.toFixed(1), y: (Y(0) + (i % 2 ? 26 : -12)).toFixed(1), t: T("x" + "₀₁₂₃"[i]) }); });
+    const conv = its.length >= 2 && Math.abs(its[its.length - 1] - its[its.length - 2]) < 0.0005 && !nr.fail;
+    const offscreen = lastX < F.lo || lastX > F.hi;
+    let nrStatus, nrCol = "#554c42", nrNote;
+    if (nr.fail === "flat") { nrStatus = "✗ TANGENT IS FLAT: f′(xₙ) = 0, CAN'T DIVIDE"; nrCol = "#b0472e"; }
+    else if (nr.fail === "away" || (offscreen && st.k > 0)) { nrStatus = "✗ SHOT OFF THE GRAPH"; nrCol = "#b0472e"; }
+    else if (conv) { nrStatus = `✓ CONVERGED: x ≈ ${lastX.toFixed(3)} (3 d.p.) after ${its.length - 1} steps`; nrCol = "#2f7d3a"; }
+    else nrStatus = st.k === 0 ? `start x₀ = ${fm(st.x0, 2)}. Press STEP.` : `step ${st.k}: x = ${fm(lastX, 6)}`;
+    const d0 = Math.abs(F.d(st.x0));
+    if (nrCol === "#b0472e") nrNote = "The start was near a turning point, where the tangent is almost flat. A nearly-horizontal tangent meets the x-axis a long way off, so the next guess lands far from any root. Newton–Raphson needs a starting point where f′ is not close to zero.";
+    else if (d0 < Math.abs(F.d(F.roots[0])) * 0.25 && st.k === 0) nrNote = "Careful: the curve is quite flat here. Watch where the first tangent sends you.";
+    else if (conv) nrNote = F.roots.length > 1 ? `Converged. This curve has two roots (≈ ${F.roots.map(r => r.toFixed(3)).join(" and ")}). Which one you reach depends on where you start: try x₀ either side of the dip.` : "Converged. Notice how few steps it took once it was close: each step roughly doubles the number of correct decimal places.";
+    else nrNote = "Each tangent is the best straight-line guess at the curve. Near a root, the curve is almost straight, so the guesses improve very quickly.";
+    const nrRows = its.map((x, i) => ({ n: T(i), x: T(fm(x, 6)), f: T(fm(F.f(x), 6)), d: T(fm(F.d(x), 4)) }));
+
+    // Bisection
+    const bi = this._bi(F, st.a0, st.b0, st.bs);
+    const width = bi.hi - bi.lo, biConv = bi.ok && width < 0.001;
+    const midVal = (bi.lo + bi.hi) / 2;
+    let biNote, biCol = "#554c42";
+    if (!bi.ok) { biNote = `No sign change: f(a) = ${fm(F.f(Math.min(st.a0, st.b0)), 3)} and f(b) = ${fm(F.f(Math.max(st.a0, st.b0)), 3)} have the same sign. Move a or b until one is positive and one is negative.`; biCol = "#b0472e"; }
+    else if (biConv) { biNote = `✓ The bracket is narrower than 0.001, so the root is ${midVal.toFixed(3)} to 3 d.p. That took ${st.bs} halvings: each one bought only one more binary digit.`; biCol = "#2f7d3a"; }
+    else biNote = `Sign change confirmed: f(a) and f(b) have opposite signs, so a root is trapped. After n halvings the width is (b − a) ⁄ 2ⁿ.`;
+    const mids = bi.mids.map((m, i) => ({ x: X(m).toFixed(1), col: i === bi.mids.length - 1 ? "#e8590c" : "#2a6fb0" }));
+
+    // Error race
+    const EY = e => { const l = Math.log10(Math.max(1e-12, e)); return 20 + (1 - l) / 13 * 195; };
+    const EX = n => 80 + n / 20 * 540;
+    const nrE = nr.fail ? [] : its.slice(0, 21).map((x, i) => [EX(i), EY(errOf(x))]).filter(p => p[0] <= 620);
+    const biE = bi.ok ? bi.mids.slice(0, 20).map((m, i) => [EX(i + 1), EY(errOf(m))]) : [];
+    const pts = arr => arr.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const after = (k) => { const r = this._nr(F, this.state.x0, k); const l = r.its; const c = l.length >= 2 && Math.abs(l[l.length - 1] - l[l.length - 2]) < 0.0005 && !r.fail; const off = r.fail || l[l.length - 1] < F.lo || l[l.length - 1] > F.hi; return { k, nrOK: this.state.nrOK || c, failed: this.state.failed || !!off }; };
+    const bAfter = (bs) => { const r = this._bi(F, this.state.a0, this.state.b0, bs); return { bs, biOK: this.state.biOK || (r.ok && r.hi - r.lo < 0.001) }; };
+    return {
+      funcBtns: FS.map((f, i) => ({ label: "f(x) = " + f.label, bg: st.fi === i ? "#b0472e" : "#faf6ef", fg: st.fi === i ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ fi: i, x0: f.x0, k: 0, a0: f.a, b0: f.b, bs: 0 }) })),
+      xTicks: xt.map(v => ({ x: X(v).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      yTicks: F.yt.map(v => ({ ty: (Y(v) + 3.5).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      zeroY: Y(0).toFixed(1), zeroX: X(0).toFixed(1), curve,
+      onPickX0: e => { const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 640; if (px < 60 || px > 620) return; this.setState({ x0: +(F.lo + (px - 60) / 560 * (F.hi - F.lo)).toFixed(2), k: 0 }); },
+      nrSegs, nrLabels, nrStatus, nrCol, nrNote, nrRows,
+      onStep: () => { if (nr.fail || conv || this.state.k >= 12) return; this._set(after(this.state.k + 1)); },
+      onRun: () => this._set(after(Math.min(12, this.state.k + 6))),
+      onBad: () => this.setState({ x0: F.bad, k: 0 }),
+      dLo: F.lo, dHi: F.hi, a0: st.a0, b0: st.b0, aStr: fm(st.a0, 1), bStr: fm(st.b0, 1),
+      onA: e => this.setState({ a0: +e.target.value, bs: 0 }), onB: e => this.setState({ b0: +e.target.value, bs: 0 }),
+      onHalve: () => { if (bi.ok && !biConv) this._set(bAfter(this.state.bs + 1)); },
+      onHalve10: () => { if (bi.ok) this._set(bAfter(Math.min(30, this.state.bs + 10))); },
+      cage: { x: X(bi.lo).toFixed(1), x2: X(bi.hi).toFixed(1), w: Math.max(0, X(bi.hi) - X(bi.lo)).toFixed(2) },
+      mids, bracketStr: bi.ok ? `[${bi.lo.toFixed(5)}, ${bi.hi.toFixed(5)}]` : "no root trapped", widthStr: fm(width, 6), biSteps: st.bs, biNote, biCol,
+      eTicks: [0, -3, -6, -9, -12].map(l => ({ y: EY(Math.pow(10, l)).toFixed(1), ty: (EY(Math.pow(10, l)) + 3.5).toFixed(1), label: T(l === 0 ? "1" : "10^" + String(l).replace("-", "−")) })),
+      nTicks: [0, 4, 8, 12, 16, 20].map(n => ({ x: EX(n).toFixed(1), label: T(n) })),
+      tolY: EY(0.0005).toFixed(1), eNr: pts(nrE), eBi: pts(biE),
+      eNrDots: nrE.map(p => ({ x: p[0].toFixed(1), y: p[1].toFixed(1) })), eBiDots: biE.map(p => ({ x: p[0].toFixed(1), y: p[1].toFixed(1) })),
+      checks: [chk(st.nrOK, "Newton–Raphson to 3 d.p."), chk(st.biOK, "bisection to 3 d.p."), chk(st.failed, "make Newton–Raphson fail")],
+    };
+  }
+}
+</script>
+</body>
+</html>

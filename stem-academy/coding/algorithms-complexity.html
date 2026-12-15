@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Algorithms &amp; complexity">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;">CODING</a> / ALGORITHMS &amp; COMPLEXITY</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// ALGORITHMS STRAND — LEVEL L5 (A-LEVEL CS / SQA ADVANCED HIGHER COMPUTING)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Algorithms &amp; complexity: finding the shortest path</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Sat-navs, game characters and network routers all solve the same problem: the cheapest route across a graph. <b>Breadth-first search</b> counts steps. <b>Dijkstra's algorithm</b> counts cost. <b>A*</b> adds an educated guess about where the goal is, so it wastes less effort looking in the wrong direction.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — PATHFINDING ON A GRID GRAPH (CLICK CELLS TO EDIT THE MAP)</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PAINT</span>
+        <sc-for list="{{ tools }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; gap: 8px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;"><span style="width: 14px; height: 14px; background: {{ t.sw }}; border: 1.5px solid #2b2620;"></span>{{ t.label }}</div>
+        </sc-for>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; margin-left: 10px;">ALGORITHM</span>
+        <sc-for list="{{ algs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+        <div onClick="{{ onRun }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0 18px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; cursor: pointer; box-shadow: 3px 3px 0 #2b2620;">▶ SEARCH</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; background: #2b2620; border: 2px solid #2b2620; max-width: 640px;">
+        <sc-for list="{{ cells }}" as="c" hint-placeholder-count="96">
+          <div onClick="{{ c.on }}" style="aspect-ratio: 1; min-height: 44px; background: {{ c.bg }}; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: {{ c.fg }}; cursor: pointer;">{{ c.t }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>S start</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #b0472e; border: 1.5px solid #2b2620;"></span>G goal</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #2b2620; border: 1.5px solid #2b2620;"></span>wall</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #a5845a; border: 1.5px solid #2b2620;"></span>mud (cost 5 to enter)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #dcd0f0; border: 1.5px solid #2b2620;"></span>explored (number = visiting order)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #e8590c; border: 1.5px solid #2b2620;"></span>path found</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+          <div style="border: 2px solid {{ r.b }}; background: {{ r.bg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">{{ r.name }}</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6;">{{ r.txt }}</span></div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ note }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — THREE SEARCHES COMPARED (V vertices, E edges)</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">ALGORITHM</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">OPTIMAL WHEN</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">TIME</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">BFS (queue)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">all edges cost the same</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(V + E)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">Dijkstra (priority queue)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">any non-negative costs</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">O((V + E) log V)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">A* (priority = g + h)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">heuristic h never overestimates</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">same worst case; far fewer nodes in practice</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">PSEUDOCODE — DIJKSTRA</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.7; color: #2b2620; white-space: pre;">dist[start] ← 0; all others ← ∞
+add start to priority queue Q
+WHILE Q not empty
+  u ← node in Q with smallest dist
+  IF u = goal THEN stop
+  FOR each neighbour v of u
+    IF dist[u] + cost(v) &lt; dist[v]
+      dist[v] ← dist[u] + cost(v)
+      prev[v] ← u; add v to Q</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Dijkstra and A* are named in AQA (7517) and OCR (H446) A-level Computer Science, and you must be able to trace them by hand. Big-O for searching and sorting is also A-level. SQA <b>Advanced Higher</b> covers binary search, sorts and complexity, but not graph pathfinding.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="algorithms-complexity" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Dijkstra's algorithm ↗</a>
+        <a href="https://en.wikipedia.org/wiki/A*_search_algorithm" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — A* search algorithm ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Breadth-first_search" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Breadth-first search ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="theory-of-computation.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Theory of computation →</a>
+    <a href="ai-machine-learning.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">AI &amp; machine learning</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / ALGORITHMS &amp; COMPLEXITY</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = (() => { const W = 12, H = 8, g = Array(W * H).fill(0); [[5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [8, 3], [8, 4], [8, 5], [8, 6], [8, 7]].forEach(([x, y]) => g[y * W + x] = 1); [[6, 6], [7, 6], [6, 7], [7, 7], [6, 5], [7, 5]].forEach(([x, y]) => g[y * W + x] = 2); return { g, tool: 1, alg: "dijk", res: {}, anim: null, step: 0, ran: {} }; })();
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("algorithms-complexity");
+    this._t = setInterval(() => { const s = this.state; if (s.anim && s.step < s.anim.order.length + 8) this.setState({ step: s.step + 2 }); }, 40);
+  }
+  componentWillUnmount() { clearInterval(this._t); }
+  _search(alg) {
+    const W = 12, H = 8, g = this.state.g, S = 3 * W + 1, G = 3 * W + 10;
+    const cost = i => g[i] === 2 ? 5 : 1, hx = i => Math.abs(i % W - G % W) + Math.abs(Math.floor(i / W) - Math.floor(G / W));
+    const dist = Array(W * H).fill(Infinity), prev = Array(W * H).fill(-1), done = Array(W * H).fill(false); dist[S] = 0;
+    const order = []; let open = [S], tie = 0; const seq = { [S]: 0 };
+    while (open.length) {
+      let bi = 0;
+      for (let k = 1; k < open.length; k++) { const a = open[k], b = open[bi]; const ka = alg === "bfs" ? seq[a] : dist[a] + (alg === "astar" ? hx(a) : 0), kb = alg === "bfs" ? seq[b] : dist[b] + (alg === "astar" ? hx(b) : 0); if (ka < kb || (ka === kb && seq[a] < seq[b])) bi = k; }
+      const u = open.splice(bi, 1)[0]; if (done[u]) continue; done[u] = true; order.push(u); if (u === G) break;
+      const ux = u % W, uy = Math.floor(u / W);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x = ux + dx, y = uy + dy; if (x < 0 || y < 0 || x >= W || y >= H) return; const v = y * W + x; if (g[v] === 1 || done[v]) return; const nd = dist[u] + (alg === "bfs" ? 1 : cost(v)); if (alg === "bfs") { if (dist[v] === Infinity) { dist[v] = nd; prev[v] = u; seq[v] = ++tie; open.push(v); } } else if (nd < dist[v]) { dist[v] = nd; prev[v] = u; seq[v] = ++tie; open.push(v); } });
+    }
+    const path = []; if (done[G]) { let c = G; while (c !== -1) { path.unshift(c); c = prev[c]; } }
+    const realCost = path.slice(1).reduce((a, i) => a + cost(i), 0);
+    return { order, path, explored: order.length, cost: path.length ? realCost : null };
+  }
+  _run() { const s = this.state, r = this._search(s.alg); this.setState({ anim: r, step: 0, res: { ...s.res, [s.alg]: r }, ran: { ...s.ran, [s.alg]: true } }, () => this._chk()); }
+  _chk() { const s = this.state, R = s.res; if (R.bfs && R.dijk && R.astar && R.astar.explored < R.dijk.explored && R.bfs.cost > R.dijk.cost && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("algorithms-complexity", { via: "pathfinding" }); } }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, W = 12, S = 3 * W + 1, G = 3 * W + 10, A = s.anim;
+    const shown = A ? A.order.slice(0, s.step) : [], idx = {}; shown.forEach((c, k) => idx[c] = k + 1);
+    const pathOn = A && s.step >= A.order.length ? new Set(A.path) : new Set();
+    const cells = s.g.map((v, i) => { let bg = v === 1 ? "#2b2620" : v === 2 ? "#a5845a" : "#faf6ef", fg = "#2b2620", t = ""; if (idx[i] && v !== 1) { bg = v === 2 ? "#b79bd8" : "#dcd0f0"; t = idx[i]; } if (pathOn.has(i)) { bg = "#e8590c"; fg = "#faf6ef"; } if (i === S) { bg = "#2f7d3a"; fg = "#faf6ef"; t = "S"; } if (i === G) { bg = "#b0472e"; fg = "#faf6ef"; t = "G"; } return { bg, fg, t: L(t), on: () => { if (i === S || i === G) return; const g = [...s.g]; g[i] = g[i] === s.tool ? 0 : s.tool; this.setState({ g, anim: null, res: {} }); } }; });
+    const names = { bfs: "BREADTH-FIRST SEARCH", dijk: "DIJKSTRA", astar: "A* (MANHATTAN h)" };
+    const results = ["bfs", "dijk", "astar"].map(k => { const r = s.res[k]; return { name: names[k], txt: L(r ? (r.cost === null ? `explored ${r.explored} · no path` : `explored ${r.explored} nodes · path cost ${r.cost}`) : "not run on this map yet"), b: s.alg === k ? "#e8590c" : "#2b2620", bg: s.alg === k ? "#fdf0e7" : "#faf6ef" }; });
+    const R = s.res; let note = "Pick an algorithm and press SEARCH. Numbers show the order cells are taken off the queue. Then re-run with the other two on the same map and compare.";
+    if (R.bfs && R.dijk && R.bfs.cost > R.dijk.cost) note = `BFS found the path with the fewest steps, but it ploughed through mud (cost ${R.bfs.cost}). Dijkstra weighs every edge and found a cheaper route (cost ${R.dijk.cost}).`;
+    else if (R.bfs && R.dijk && R.bfs.cost === R.dijk.cost) note = `BFS and Dijkstra tie (cost ${R.bfs.cost}) because no mud lies on the short route. HINT: paint MUD across BFS's orange path, then re-run both — Dijkstra will detour round it, BFS won't.`;
+    if (R.dijk && R.astar) note += ` A* explored ${R.astar.explored} cells vs Dijkstra's ${R.dijk.explored}. Its heuristic (Manhattan distance to G) steers the search towards the goal, and the path is still optimal because h never overestimates.`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      tools: [[1, "WALL", "#2b2620"], [2, "MUD", "#a5845a"]].map(([k, l, sw]) => ({ label: l, sw, bg: s.tool === k ? "#2b2620" : "#faf6ef", fg: s.tool === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ tool: k }) })),
+      algs: [["bfs", "BFS"], ["dijk", "DIJKSTRA"], ["astar", "A*"]].map(([k, l]) => ({ label: l, bg: s.alg === k ? "#e8590c" : "#faf6ef", fg: s.alg === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ alg: k, anim: s.res[k] || null, step: s.res[k] ? 999 : 0 }) })),
+      onRun: () => this._run(), cells, results, note,
+      checks: [chk(R.bfs && R.dijk && R.astar, "run all three on one map"), chk(R.bfs && R.dijk && R.bfs.cost > R.dijk.cost, "BFS costlier than Dijkstra (mud)"), chk(R.astar && R.dijk && R.astar.explored < R.dijk.explored, "A* explores fewer nodes")],
+    };
+  }
+}
+</script>
+</body>
+</html>

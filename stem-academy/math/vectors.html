@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Vectors">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / VECTORS</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d8a;">// SIZE + DIRECTION — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Vectors</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A number such as 5 only tells you <i>how much</i>. A <b>vector</b> tells you how much <i>and which way</i>: "3 right and 2 up". Vectors describe displacements, velocities and forces. You add them by placing them <b>tip to tail</b>, and the arrow from the very start to the very end is the <b>resultant</b>.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d8a;">// FIG. 01 — THE VECTOR PLAYGROUND: TIP TO TAIL</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <sc-for list="{{ modeTabs }}" as="t" hint-placeholder-count="2">
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #7048a8;">SCALAR MULTIPLE k (APPLIED TO a)</span><input type="range" min="-2" max="3" step="0.5" value="{{ k }}" onInput="{{ onK }}" style="accent-color: #7048a8; width: 220px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; color: #7048a8;">k = {{ kStr }}</span></div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42;">Drag the purple handle to change <b>a</b> and the blue handle to change <b>b</b>. Both snap to whole grid squares.</div>
+      <svg viewBox="0 0 640 400" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerLeave="{{ onUp }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; touch-action: none; user-select: none;">
+        <sc-for list="{{ gridV }}" as="g" hint-placeholder-count="19">
+          <line x1="{{ g }}" y1="8" x2="{{ g }}" y2="392" stroke="#ebe4d8" stroke-width="1"></line>
+        </sc-for>
+        <sc-for list="{{ gridH }}" as="g" hint-placeholder-count="13">
+          <line x1="8" y1="{{ g }}" x2="632" y2="{{ g }}" stroke="#ebe4d8" stroke-width="1"></line>
+        </sc-for>
+        <line x1="8" y1="200" x2="632" y2="200" stroke="#c9c0b2" stroke-width="1.5"></line>
+        <line x1="320" y1="8" x2="320" y2="392" stroke="#c9c0b2" stroke-width="1.5"></line>
+        <text x="326" y="216" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">O</text>
+        <text x="628" y="194" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">x (1 square = 1 unit)</text>
+        <text x="326" y="20" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">y</text>
+        <line x1="{{ R.x1 }}" y1="{{ R.y1 }}" x2="{{ R.x2 }}" y2="{{ R.y2 }}" stroke="#e8590c" stroke-width="4"></line>
+        <polygon points="{{ R.head }}" fill="#e8590c"></polygon>
+        <line x1="{{ A.x1 }}" y1="{{ A.y1 }}" x2="{{ A.x2 }}" y2="{{ A.y2 }}" stroke="#7048a8" stroke-width="3"></line>
+        <polygon points="{{ A.head }}" fill="#7048a8"></polygon>
+        <line x1="{{ Bv.x1 }}" y1="{{ Bv.y1 }}" x2="{{ Bv.x2 }}" y2="{{ Bv.y2 }}" stroke="#2a6fb0" stroke-width="3" stroke-dasharray="{{ bDash }}"></line>
+        <polygon points="{{ Bv.head }}" fill="#2a6fb0"></polygon>
+        <text x="{{ A.lx }}" y="{{ A.ly }}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="15" fill="#7048a8">{{ aTag }}</text>
+        <text x="{{ Bv.lx }}" y="{{ Bv.ly }}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="15" fill="#2a6fb0">{{ bTag }}</text>
+        <text x="{{ R.lx }}" y="{{ R.ly }}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="15" fill="#e8590c">r</text>
+        <circle cx="{{ ha.x }}" cy="{{ ha.y }}" r="20" fill="#7048a8" fill-opacity="0.14"></circle>
+        <circle cx="{{ ha.x }}" cy="{{ ha.y }}" r="8" fill="#fff" stroke="#7048a8" stroke-width="3"></circle>
+        <circle cx="{{ hb.x }}" cy="{{ hb.y }}" r="20" fill="#2a6fb0" fill-opacity="0.14"></circle>
+        <circle cx="{{ hb.x }}" cy="{{ hb.y }}" r="8" fill="#fff" stroke="#2a6fb0" stroke-width="3"></circle>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #7048a8;"></span>{{ aLegend }}</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px {{ bLegStyle }} #2a6fb0;"></span>{{ bLegend }}</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 4px solid #e8590c;"></span>resultant r</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid #7048a8;"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid #2a6fb0;"></span>drag handles</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+          <div style="border: 2px solid #2b2620; background: {{ c.bg }}; padding: 14px; display: flex; gap: 14px; align-items: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ c.col }};">{{ c.title }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ c.sub }}</span>
+            </div>
+            <div style="display: flex; align-items: stretch; gap: 4px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">
+              <span style="border: 2.5px solid #2b2620; border-right: none; width: 6px;"></span>
+              <span style="display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 2px 0;"><span>{{ c.x }}</span><span>{{ c.y }}</span></span>
+              <span style="border: 2.5px solid #2b2620; border-left: none; width: 6px;"></span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty; white-space: pre-line;">{{ playNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d8a;">// FIG. 02 — TREASURE HUNT BY COLUMN VECTOR</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #554c42; text-wrap: pretty;">Set a column vector and press MOVE. Each move draws an arrow from where you are. Collect the treasures in order, using as few moves as you can. Each component can be at most 6 squares, so far treasures need more than one move.</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 22px;">x</span>
+          <div onClick="{{ xDn }}" style="width: 44px; height: 44px; border: 1.5px solid #2b2620; display: grid; place-items: center; cursor: pointer; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; background: #faf6ef; box-sizing: border-box;">−</div>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px; width: 36px; text-align: center;">{{ mxStr }}</span>
+          <div onClick="{{ xUp }}" style="width: 44px; height: 44px; border: 1.5px solid #2b2620; display: grid; place-items: center; cursor: pointer; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; background: #faf6ef; box-sizing: border-box;">+</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 22px;">y</span>
+          <div onClick="{{ yDn }}" style="width: 44px; height: 44px; border: 1.5px solid #2b2620; display: grid; place-items: center; cursor: pointer; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; background: #faf6ef; box-sizing: border-box;">−</div>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px; width: 36px; text-align: center;">{{ myStr }}</span>
+          <div onClick="{{ yUp }}" style="width: 44px; height: 44px; border: 1.5px solid #2b2620; display: grid; place-items: center; cursor: pointer; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; background: #faf6ef; box-sizing: border-box;">+</div>
+        </div>
+        <div onClick="{{ onMoveGo }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 12px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">MOVE →</div>
+        <div onClick="{{ onHint }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">HINT</div>
+        <div onClick="{{ onReset }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">RESET</div>
+      </div>
+      <svg viewBox="0 0 640 360" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ hGridV }}" as="g" hint-placeholder-count="19">
+          <line x1="{{ g }}" y1="4" x2="{{ g }}" y2="356" stroke="#ebe4d8" stroke-width="1"></line>
+        </sc-for>
+        <sc-for list="{{ hGridH }}" as="g" hint-placeholder-count="11">
+          <line x1="8" y1="{{ g }}" x2="632" y2="{{ g }}" stroke="#ebe4d8" stroke-width="1"></line>
+        </sc-for>
+        <sc-for list="{{ treasures }}" as="t" hint-placeholder-count="3">
+          <rect x="{{ t.x0 }}" y="{{ t.y0 }}" width="24" height="24" fill="{{ t.fill }}" stroke="#2b2620" stroke-width="2" transform="{{ t.rot }}"></rect>
+          <text x="{{ t.x }}" y="{{ t.ty }}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="12" fill="{{ t.fg }}">{{ t.n }}</text>
+        </sc-for>
+        <sc-for list="{{ path }}" as="p" hint-placeholder-count="0">
+          <line x1="{{ p.x1 }}" y1="{{ p.y1 }}" x2="{{ p.x2 }}" y2="{{ p.y2 }}" stroke="#2b2620" stroke-width="3"></line>
+          <polygon points="{{ p.head }}" fill="#2b2620"></polygon>
+        </sc-for>
+        <sc-if value="{{ preview.show }}">
+          <line x1="{{ preview.x1 }}" y1="{{ preview.y1 }}" x2="{{ preview.x2 }}" y2="{{ preview.y2 }}" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 5"></line>
+          <polygon points="{{ preview.head }}" fill="#e8590c"></polygon>
+        </sc-if>
+        <rect x="306" y="166" width="28" height="28" fill="none" stroke="#2b2620" stroke-width="2" stroke-dasharray="4 3"></rect>
+        <text x="320" y="210" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">start</text>
+        <circle cx="{{ me.x }}" cy="{{ me.y }}" r="10" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>you</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px dashed #e8590c;"></span>the move you have set (preview)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>moves made</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #f2c14e; border: 1.5px solid #2b2620;"></span>treasure to find</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>collected</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: {{ huntBg }}; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">{{ huntTitle }}</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #2b2620; white-space: pre-line;">{{ huntNote }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d8a;">// TABLE 01 — VECTOR TOOLKIT</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">IDEA</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">RULE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">add / subtract</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">add the components: (a₁ + b₁, a₂ + b₂)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">scalar multiple</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">ka = (ka₁, ka₂), parallel to a</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">magnitude</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">|a| = √(a₁² + a₂²), Pythagoras</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">direction</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">tan θ = a₂ ÷ a₁ (angle from the x-axis)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">A to B</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">AB = b − a (end minus start)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">unit vector</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">â = a ÷ |a|, length 1</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">Bold letters (a) or underlined letters (a̲, the handwritten form) mean a vector. The same vector can also be written ai + bj, where i and j are unit vectors along x and y.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d8a;">WHY "END MINUS START" WORKS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">To get from A to B, go back from A to the origin (−a), then out from the origin to B (+b). So <b>AB = −a + b = b − a</b>. The HINT button in FIG. 02 uses exactly this: next treasure minus where you are now.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Two vectors are <b>parallel</b> when one is a scalar multiple of the other. Set k = 2 or k = −1 in FIG. 01 to see that ka keeps the same line and only stretches or flips. Geometric proofs ("show that P, Q and R lie on a straight line") rely on this.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> GCSE Higher (AQA, Edexcel, OCR) covers column vectors and geometric vector proofs. National 5 adds magnitude and 3D components. SQA Higher teaches 3D vectors, section formula and the <b>scalar product</b> a·b = |a||b|cos θ as core content. In England, A-level Year 1 covers 2D vectors (magnitude, direction, position vectors), Year 2 extends to 3D, and the scalar product sits in <b>Further Maths</b>. Mechanics uses vectors for forces and velocity.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="vectors" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Euclidean_vector" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Euclidean vector ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Dot_product" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Dot product (scalar product) ↗</a>
+        <a href="https://www.bbc.co.uk/bitesize" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">BBC Bitesize — search "vectors" for GCSE / N5 / Higher revision ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="mechanics-kinematics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Mechanics: kinematics (L4) →</a>
+    <a href="distributions.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; background: #faf6ef; text-decoration: none;">Also at L4: Sampling &amp; distributions</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / VECTORS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { a: [4, 2], b: [1, 3], k: 1, sub: false, drag: null, pos: [0, 0], mv: [3, 2], path: [], got: 0, moves: 0, hint: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("vectors"); }
+  _TR() { return [[4, 3], [-3, 4], [-7, -3]]; }
+  _arrow(x1, y1, x2, y2, head = 14) {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const bx = x2 - ux * head, by = y2 - uy * head;
+    return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: (L > head ? bx : x1).toFixed(1), y2: (L > head ? by : y1).toFixed(1),
+      head: L < 2 ? "" : `${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - uy * 7).toFixed(1)},${(by + ux * 7).toFixed(1)} ${(bx + uy * 7).toFixed(1)},${(by - ux * 7).toFixed(1)}`,
+      lx: ((x1 + x2) / 2 - uy * 16).toFixed(1), ly: ((y1 + y2) / 2 + ux * 16 + 5).toFixed(1) };
+  }
+  _pt(e) { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * 640 - 320) / 32, (200 - (e.clientY - r.top) / r.height * 400) / 32]; }
+  renderVals() {
+    const s = this.state, U = 32, OX = 320, OY = 200;
+    const P = (x, y) => [OX + x * U, OY - y * U];
+    const [a1, a2] = s.a, [b1, b2] = s.b, k = s.k;
+    const ka = [k * a1, k * a2], sb = s.sub ? [-b1, -b2] : [b1, b2];
+    const r = [ka[0] + sb[0], ka[1] + sb[1]];
+    const [kx, ky] = P(ka[0], ka[1]), [rx, ry] = P(r[0], r[1]);
+    const A = this._arrow(OX, OY, kx, ky), Bv = this._arrow(kx, ky, rx, ry), R = this._arrow(OX, OY, rx, ry, 16);
+    const fm = v => String(+v.toFixed(2)).replace("-", "−");
+    const mag = v => Math.hypot(v[0], v[1]);
+    const ang = v => { const d = Math.atan2(v[1], v[0]) * 180 / Math.PI; return (Math.round(d * 10) / 10).toFixed(1).replace("-", "−") + "°"; };
+    const aTag = k === 1 ? "a" : `${fm(k)}a`, bTag = s.sub ? "−b" : "b";
+    let playNote = `r = ${aTag} ${s.sub ? "− b" : "+ b"}.  Add the top numbers to get the x-component and the bottom numbers to get the y-component.`;
+    if (k < 0) playNote += `\nk is negative, so ka points the opposite way to a. It is still parallel to a.`;
+    else if (k === 0) playNote += `\nk = 0 gives the zero vector, so r is just ${bTag}.`;
+    if (s.sub) playNote += `\nSubtracting b is the same as adding −b: the same length, pointing the opposite way (dashed).`;
+    if (Math.abs(r[0]) < 1e-9 && Math.abs(r[1]) < 1e-9) playNote += `\nThe resultant is the zero vector. These vectors cancel out, like balanced forces.`;
+
+    const gridV = Array.from({ length: 19 }, (_, i) => 32 + i * 32 - 16 + 16).map(v => v - 0), gridH = Array.from({ length: 13 }, (_, i) => 8 + i * 32);
+
+    // Hunt
+    const TR = this._TR(), HO = [320, 180];
+    const HP = (x, y) => [HO[0] + x * U, HO[1] - y * U];
+    const [mx, my] = HP(s.pos[0], s.pos[1]);
+    const [nx, ny] = HP(s.pos[0] + s.mv[0], s.pos[1] + s.mv[1]);
+    const done = s.got >= TR.length;
+    const nextT = done ? null : TR[s.got];
+    const pv = this._arrow(mx, my, nx, ny);
+    let huntNote, huntTitle;
+    if (done) { huntTitle = "ALL 3 TREASURES FOUND"; huntNote = `Done in ${s.moves} moves. The best possible is ${this._best()} moves. Add up all your move vectors and you get (−7, −3), the position vector of the final treasure. However you travel, the total displacement is the same.`; }
+    else {
+      huntTitle = `TREASURE ${s.got + 1} OF 3 · MOVES SO FAR: ${s.moves}`;
+      const need = [nextT[0] - s.pos[0], nextT[1] - s.pos[1]];
+      huntNote = `You are at (${fm(s.pos[0])}, ${fm(s.pos[1])}). Treasure ${s.got + 1} is at (${fm(nextT[0])}, ${fm(nextT[1])}).`;
+      if (s.hint) huntNote += `\nHINT: end − start = (${fm(nextT[0])} − ${fm(s.pos[0])}, ${fm(nextT[1])} − ${fm(s.pos[1])}) = (${fm(need[0])}, ${fm(need[1])})${Math.max(Math.abs(need[0]), Math.abs(need[1])) > 6 ? ", which is more than 6 in one component, so split it into two moves." : "."}`;
+    }
+    const clampC = v => Math.max(-6, Math.min(6, v));
+    const step = (i, d) => { const mv = [...s.mv]; mv[i] = clampC(mv[i] + d); this.setState({ mv }); };
+
+    return {
+      modeTabs: [[false, "a + b"], [true, "a − b"]].map(([v, l]) => ({ label: l, bg: s.sub === v ? "#2f7d8a" : "#faf6ef", fg: s.sub === v ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ sub: v }) })),
+      k, kStr: fm(k), onK: e => this.setState({ k: +e.target.value }),
+      onDown: e => {
+        const [x, y] = this._pt(e);
+        const da = Math.hypot(x - a1, y - a2), db = Math.hypot(x - r[0], y - r[1]);
+        const which = da < 1.2 && da <= db ? "a" : db < 1.2 ? "b" : null;
+        if (which) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.setState({ drag: which }); }
+      },
+      onMove: e => {
+        if (!this.state.drag) return;
+        const [x, y] = this._pt(e), cx = v => Math.max(-9, Math.min(9, Math.round(v))), cy = v => Math.max(-6, Math.min(6, Math.round(v)));
+        if (this.state.drag === "a") { const na = [cx(x), cy(y)]; if (na[0] !== a1 || na[1] !== a2) this.setState({ a: na }); }
+        else { const t = [cx(x), cy(y)], nb = s.sub ? [ka[0] - t[0], ka[1] - t[1]] : [t[0] - ka[0], t[1] - ka[1]]; if (nb[0] !== b1 || nb[1] !== b2) this.setState({ b: nb }); }
+      },
+      onUp: () => { if (this.state.drag) this.setState({ drag: null }); },
+      gridV: Array.from({ length: 19 }, (_, i) => 32 + i * 32), gridH: Array.from({ length: 13 }, (_, i) => 8 + i * 32),
+      A, Bv, R, aTag: [aTag], bTag: [bTag], bDash: s.sub ? "7 5" : "0",
+      ha: { x: P(a1, a2)[0].toFixed(1), y: P(a1, a2)[1].toFixed(1) }, hb: { x: rx.toFixed(1), y: ry.toFixed(1) },
+      aLegend: k === 1 ? "a (purple)" : `ka = ${fm(k)} × a (handle shows a itself)`, bLegend: s.sub ? "−b (dashed: b reversed)" : "b, placed at the tip of a", bLegStyle: s.sub ? "dashed" : "solid",
+      cards: [
+        { title: "a", sub: `|a| = ${mag(s.a).toFixed(2)}`, x: fm(a1), y: fm(a2), bg: "#f4eff9", col: "#7048a8" },
+        { title: "b", sub: `|b| = ${mag(s.b).toFixed(2)}`, x: fm(b1), y: fm(b2), bg: "#eaf1f8", col: "#2a6fb0" },
+        { title: `r = ${aTag} ${s.sub ? "− b" : "+ b"}`, sub: `|r| = ${mag(r).toFixed(2)} at ${ang(r)}`, x: fm(r[0]), y: fm(r[1]), bg: "#fdf0e7", col: "#b0472e" },
+      ],
+      playNote,
+      mxStr: fm(s.mv[0]), myStr: fm(s.mv[1]),
+      xDn: () => step(0, -1), xUp: () => step(0, 1), yDn: () => step(1, -1), yUp: () => step(1, 1),
+      onMoveGo: () => {
+        if (done || (s.mv[0] === 0 && s.mv[1] === 0)) return;
+        const np = [Math.max(-9, Math.min(9, s.pos[0] + s.mv[0])), Math.max(-5, Math.min(5, s.pos[1] + s.mv[1]))];
+        let got = s.got; if (TR[got] && np[0] === TR[got][0] && np[1] === TR[got][1]) got++;
+        this.setState({ pos: np, path: [...s.path, [s.pos, np]], got, moves: s.moves + 1, hint: false }, () => { if (got >= 3 && window.Progress) window.Progress.markCompleted("vectors", { via: "treasure-hunt" }); });
+      },
+      onHint: () => this.setState({ hint: true }),
+      onReset: () => this.setState({ pos: [0, 0], path: [], got: 0, moves: 0, hint: false }),
+      hGridV: Array.from({ length: 19 }, (_, i) => 32 + i * 32), hGridH: Array.from({ length: 11 }, (_, i) => 20 + i * 32),
+      treasures: TR.map(([x, y], i) => { const [tx, ty] = HP(x, y); const got = i < s.got, cur = i === s.got; return { x: tx.toFixed(1), ty: (ty + 4).toFixed(1), x0: (tx - 12).toFixed(1), y0: (ty - 12).toFixed(1), rot: `rotate(45 ${tx.toFixed(1)} ${ty.toFixed(1)})`, fill: got ? "#2f7d3a" : cur ? "#f2c14e" : "#f7e3b0", fg: got ? "#faf6ef" : "#2b2620", n: [String(i + 1)] }; }),
+      path: s.path.map(([p0, p1]) => { const [x1, y1] = HP(p0[0], p0[1]), [x2, y2] = HP(p1[0], p1[1]); return this._arrow(x1, y1, x2, y2, 12); }),
+      preview: { show: !done && (s.mv[0] !== 0 || s.mv[1] !== 0), ...pv },
+      me: { x: mx.toFixed(1), y: my.toFixed(1) },
+      huntBg: done ? "#eef6ef" : "#faf6ef", huntTitle, huntNote,
+    };
+  }
+  _best() { let p = [0, 0], n = 0; for (const t of this._TR()) { n += Math.max(1, Math.ceil(Math.max(Math.abs(t[0] - p[0]), Math.abs(t[1] - p[1])) / 6)); p = t; } return n; }
+}
+</script>
+</body>
+</html>

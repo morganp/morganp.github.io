@@ -32,7 +32,7 @@
   <div style="max-width: 1240px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
     <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// THE ENGINEERING MAP: AGE 10 TO A-LEVEL</div>
     <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 50px; line-height: 1.02; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Design it, build it, test it</h1>
-    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 760px;">Engineering is problem-solving with mechanisms, materials, circuits and structures. Start by spotting how everyday machines work, then climb through the design process to mechanical systems, electronics and control. Every topic here is on the bench — this is the build plan.</div>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 760px;">Engineering is problem-solving with mechanisms, materials, circuits and structures. Start by spotting how everyday machines work, then climb through the design process to mechanical systems, electronics and control. Topics from L1 to L3 are live now — click any orange node (or card below) to start. L4–L5 are still on the bench.</div>
     <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; align-items: center;">
       <span style="font-weight: 600; color: #2b2620;">STRANDS:</span>
       <span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 5px; height: 14px; background: #b0472e; display: inline-block;"></span>MECHANICAL</span>
@@ -66,18 +66,18 @@
   </div>
 
   <div style="max-width: 1240px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 8px 40px 64px; display: flex; flex-direction: column; gap: 14px;">
-    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// COMING SOON — WHAT EACH TOPIC WILL LET YOU DO</div>
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// LIVE NOW — CLICK ANY TOPIC TO START</div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
       <sc-for list="{{ plannedList }}" as="pl" hint-placeholder-count="8">
-        <div style="border: 2px solid #2b2620; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+        <a href="{{ pl.href }}" style="border: 2px solid #2b2620; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #2b2620;" style-hover="box-shadow: 3px 3px 0 rgba(43,38,32,0.25);">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="width: 5px; height: 16px; background: {{ pl.color }}; display: inline-block; flex-shrink: 0;"></span>
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 7px; border: 1px solid #2b2620; background: #faf6ef; color: #2b2620;">{{ pl.level }}</span>
             <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; flex: 1;">{{ pl.title }}</span>
           </div>
           <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42;">{{ pl.desc }}</div>
-          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #a89d8e; margin-top: auto;">ON THE BENCH</div>
-        </div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #e8590c; margin-top: auto;">OPEN →</div>
+        </a>
       </sc-for>
     </div>
   </div>
@@ -94,6 +94,7 @@ class Component extends DCLogic {
     const bandY = { 1: 0, 2: 130, 3: 300, 4: 470, 5: 590 };
     const rowBase = { 1: 46, 2: 176, 3: 346, 4: 516, 5: 636 };
     const STRAND = { mech: "#b0472e", elec: "#2a6fb0", mat: "#7048a8", design: "#2f7d3a", control: "#c99a2e" };
+    const LIVE = { mecheng5:"mechanical-engineering.html", eee5:"electrical-electronic.html", ctrl5:"control-systems.html", mateng5:"materials-engineering.html", fluids5:"thermofluids.html", statics4:"statics-dynamics.html", micro4:"microcontrollers.html", matsci4:"materials-science.html", thermo4:"thermo-fluids.html", camcad4:"cad-cam.html", what1:"design-process.html", process2:"design-process.html", design3:"design-process.html", mech1:"mechanisms-gears.html", motion2:"mechanisms-gears.html", mechsys3:"mechanisms-gears.html", struct1:"structures-forces.html", forces2:"structures-forces.html", forces3:"structures-forces.html", circ1:"electronic-systems.html", elec2:"electronic-systems.html", elecsys3:"electronic-systems.html", matl1:"engineering-materials.html", mfg2:"engineering-materials.html", matl3:"engineering-materials.html", mfg3:"engineering-materials.html", control3:"systems-control.html", cad2:"engineering-drawing.html", draw3:"engineering-drawing.html" };
 
     const topics = [
       { id: "what1", l: 1, s: "design", label: "What is engineering?" },
@@ -154,7 +155,7 @@ class Component extends DCLogic {
         let x = ML + (usable - line.w) / 2; const y = rowBase[l] + li * SUBROW_H;
         line.items.forEach(({ t, w }) => {
           const cx = x + w / 2; pos[t.id] = { x: cx, y };
-          nodes.push({ label: t.label, href: "#", x: Math.round(cx), y: Math.round(y), bg: "#fff", fg: "#2b2620", strand: STRAND[t.s], cursor: "default" });
+          const _pg = LIVE[t.id]; nodes.push({ label: t.label, href: _pg || "#", x: Math.round(cx), y: Math.round(y), bg: _pg ? "#e8590c" : "#fff", fg: _pg ? "#faf6ef" : "#2b2620", strand: STRAND[t.s], cursor: _pg ? "pointer" : "default" });
           x += w + GAP;
         });
       });
@@ -172,14 +173,23 @@ class Component extends DCLogic {
     ];
 
     const plannedList = [
-      { level: "L1", s: "mech", title: "Machines & Mechanisms", desc: "Drag a lever, spin a gear train, pull a pulley — spot the simple machines hidden in everyday objects." },
-      { level: "L2", s: "design", title: "The Design Process", desc: "Take a real brief from problem to prototype: research, design, make, test, improve — the engineer's loop." },
-      { level: "L3", s: "mech", title: "Mechanical Systems", desc: "Build a gear train and compute the gear ratio; trade speed for turning force, just like a real gearbox." },
-      { level: "L3", s: "elec", title: "Electronic Systems & Logic", desc: "Wire sensors to logic gates and outputs — make a circuit that decides, the input-process-output way." },
-      { level: "L3", s: "mech", title: "Structures, Loads & Moments", desc: "Load a bridge truss and watch each member go into tension or compression until something buckles." },
-      { level: "L3", s: "mat", title: "Engineering Materials", desc: "Match materials to jobs by their properties — strength, stiffness, conductivity — then pick a treatment." },
-      { level: "L3", s: "control", title: "Systems & Control", desc: "Wire up input → process → output with feedback; make a thermostat hold a temperature on its own." },
-      { level: "L4", s: "elec", title: "Electronics & Microcontrollers", desc: "Program a microcontroller to read sensors and drive motors — the heart of every smart product." },
+      { href: "design-process.html", level: "L1-L3", s: "design", title: "The Design Process", desc: "Walk a real brief around the design cycle — research, design, make, test, improve — and watch each version get better." },
+      { href: "mechanisms-gears.html", level: "L1-L3", s: "mech", title: "Machines, Gears & Mechanisms", desc: "Spot the six simple machines, then build a live gear train and read off its gear ratio, speed and turning force." },
+      { href: "structures-forces.html", level: "L1-L3", s: "mech", title: "Structures, Loads & Moments", desc: "Load a bridge truss and watch every member go into tension or compression — until one overloads and it fails." },
+      { href: "engineering-materials.html", level: "L1-L3", s: "mat", title: "Engineering Materials", desc: "Match materials to real jobs by their properties, score the fit, and meet the main manufacturing processes." },
+      { href: "electronic-systems.html", level: "L1-L3", s: "elec", title: "Electronic Systems & Logic", desc: "Wire sensors to logic and outputs — build a night-light, a fire alarm and a safe door the input-process-output way." },
+      { href: "systems-control.html", level: "L3", s: "control", title: "Systems & Control", desc: "Run a thermostat with and without feedback and see why closed-loop control holds a temperature on its own." },
+      { href: "engineering-drawing.html", level: "L2-L3", s: "design", title: "Engineering Drawing", desc: "Read a 3D object as three flat views — front, side and plan — then test yourself in orthographic quiz mode." },
+      { href: "statics-dynamics.html", level: "L4", s: "mech", title: "Statics & Dynamics", desc: "Load a beam and watch the reactions, shear force and bending moment diagrams update live." },
+      { href: "materials-science.html", level: "L4", s: "mat", title: "Materials Science", desc: "Pull five materials to destruction on a tensile tester and read their stress–strain fingerprints." },
+      { href: "thermo-fluids.html", level: "L4", s: "mech", title: "Thermodynamics & Fluids", desc: "Push a heat engine against the Carnot limit, then squeeze water through a venturi." },
+      { href: "microcontrollers.html", level: "L4", s: "elec", title: "Electronics & Microcontrollers", desc: "Sensor → ADC → program → output: build a night-light, then fake analogue with PWM." },
+      { href: "cad-cam.html", level: "L4", s: "control", title: "CAD/CAM & Manufacturing Systems", desc: "Step through G-code on a CNC router and find the break-even batch for injection moulding." },
+      { href: "mechanical-engineering.html", level: "L5", s: "mech", title: "Mechanical Engineering: Motor & Gearbox", desc: "Design a two-stage gear train and find where the motor's torque–speed line meets the load." },
+      { href: "electrical-electronic.html", level: "L5", s: "elec", title: "Electrical & Electronic: Op-Amps", desc: "Inverting, non-inverting and comparator circuits on a live oscilloscope — with clipping." },
+      { href: "control-systems.html", level: "L5", s: "control", title: "Control Systems: PID Tuning", desc: "Tune Kp, Ki and Kd on a robot-arm step response and reject a load disturbance." },
+      { href: "materials-engineering.html", level: "L5", s: "mat", title: "Materials Engineering: Composites", desc: "Rule-of-mixtures fibre composites placed live on an Ashby stiffness–density chart." },
+      { href: "thermofluids.html", level: "L5", s: "mech", title: "Thermofluids: Pipe Flow", desc: "Reynolds number, laminar vs turbulent dye streaks, friction factor and pump power." },
     ].map(pl => ({ ...pl, color: STRAND[pl.s] }));
 
     return { nodes, edges, bands, plannedList };

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Data Structures">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;">CODING</a> / DATA STRUCTURES</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// ALGORITHMS &amp; DATA STRAND — LEVEL L4 (A-LEVEL CS / SQA HIGHER COMPUTING)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Data structures: trees &amp; hash tables</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">An array keeps items in a row, so finding one can mean checking them all. Smarter structures arrange data so lookups are fast. A <b>binary search tree</b> halves the search at every step. A <b>hash table</b> works out where an item lives from the item itself, so it can usually jump straight there.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — BUILD &amp; SEARCH A BINARY SEARCH TREE</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">INSERT</span>
+        <sc-for list="{{ insBtns }}" as="b" hint-placeholder-count="10">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-width: 44px; padding: 10px 8px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ b.v }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SEARCH FOR</span>
+        <sc-for list="{{ findBtns }}" as="b" hint-placeholder-count="5">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-width: 44px; padding: 10px 8px; border: 1.5px solid #e8590c; background: #fdf0e7; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ b.v }}</div>
+        </sc-for>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; margin-left: 10px;">TRAVERSE</span>
+        <sc-for list="{{ travBtns }}" as="b" hint-placeholder-count="3">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 10px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.label }}</div>
+        </sc-for>
+        <div onClick="{{ onSorted }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 10px; border: 1.5px solid #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">INSERT 10,20,30,40,50 IN ORDER</div>
+        <div onClick="{{ onClear }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 10px; border: 1.5px solid #2b2620; background: #2b2620; color: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">CLEAR</div>
+      </div>
+      <svg viewBox="0 0 640 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ edges }}" as="e" hint-placeholder-count="6">
+          <line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="{{ e.col }}" stroke-width="{{ e.w }}"></line>
+        </sc-for>
+        <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="7">
+          <circle cx="{{ n.x }}" cy="{{ n.y }}" r="20" fill="{{ n.fill }}" stroke="#2b2620" stroke-width="2"></circle>
+          <text x="{{ n.x }}" y="{{ n.ty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" font-weight="600" fill="{{ n.fg }}">{{ n.v }}</text>
+        </sc-for>
+        <text x="12" y="290" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ depthLbl }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span>left child &lt; parent &lt; right child</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>visited during the search</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2f7d3a; border: 1.5px solid #2b2620;"></span>found / just inserted</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 4px solid #e8590c;"></span>search path</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">{{ outTitle }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6; white-space: pre-line;">{{ outText }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 02 — A HASH TABLE WITH 7 BUCKETS (CHAINING)</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ADD A KEY</span>
+        <sc-for list="{{ wordBtns }}" as="b" hint-placeholder-count="10">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 10px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.w }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <sc-for list="{{ buckets }}" as="bk" hint-placeholder-count="7">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="width: 44px; height: 36px; border: 2px solid #2b2620; background: {{ bk.bg }}; display: grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 13px;">{{ bk.i }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #6b6156;">→</span>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap; align-items: center;">
+              <sc-for list="{{ bk.items }}" as="it" hint-placeholder-count="0">
+                <span style="padding: 6px 10px; border: 2px solid #2b2620; background: {{ it.bg }}; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;">{{ it.w }}</span>
+              </sc-for>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #a89d8e;">{{ bk.empty }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #b9d3a8; border: 1.5px solid #2b2620;"></span>bucket the last key hashed to</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #fdf0e7; border: 1.5px solid #2b2620;"></span>a collision (shares a bucket)</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">HASH FUNCTION: (sum of character codes) MOD 7</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6; white-space: pre-line;">{{ hashWork }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — CHOOSING A STRUCTURE (TYPICAL CASE)</div>
+      <div style="display: grid; grid-template-columns: auto auto auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">STRUCTURE</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">SEARCH</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">INSERT</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">GOOD FOR</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">unsorted array</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(n)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(1)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">small lists, index access</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">binary search tree</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(log n)*</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(log n)*</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">ordered data; in-order traversal gives a sorted list</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">hash table</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(1) avg</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(1) avg</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">dictionaries, caches, database indexes</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">stack / queue</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(n)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">O(1)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">undo (LIFO), print jobs (FIFO)</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">* Only if the tree stays balanced. Insert sorted data and it degrades into a linked list, O(n). Try the "in order" button above.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">TRAVERSALS IN ONE LINE EACH</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">pre-order: node, left, right (copy a tree)<br>in-order: left, node, right (sorted output)<br>post-order: left, right, node (delete a tree, RPN)</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">A good hash function spreads keys evenly and is quick to compute. Collisions are unavoidable when keys outnumber buckets. <b>Chaining</b> (shown) stores a list in each bucket; <b>open addressing</b> probes for the next free slot. When the table gets too full (high load factor), resize and rehash.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA and OCR A-level Computer Science require stacks, queues, linked lists, trees (binary search trees, traversals), graphs and hash tables. SQA <b>Higher Computing Science</b> covers arrays, records and parallel arrays; linked structures appear at Advanced Higher. GCSE covers arrays and records only.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="data-structures" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Binary_search_tree" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Binary search tree ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Hash_table" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Hash table ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Tree_traversal" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Tree traversal ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="recursion-bigo.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Recursion &amp; Big-O (L4) →</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / DATA STRUCTURES</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { keys: [50, 30, 70, 20, 40, 60, 80], last: null, path: [], found: null, out: null, hkeys: ["cat", "dog"], hlast: "dog", did: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("data-structures"); }
+  _build(keys) { let root = null; const ins = (n, v) => { if (!n) return { v, l: null, r: null }; if (v < n.v) n.l = ins(n.l, v); else if (v > n.v) n.r = ins(n.r, v); return n; }; keys.forEach(k => root = ins(root, k)); return root; }
+  _h(w) { let s = 0; for (const c of w) s += c.charCodeAt(0); return [s, s % 7]; }
+  _mark(d) { this.setState({ did: { ...this.state.did, ...d } }, () => { const x = this.state.did; if (x.search && x.trav && x.skew && x.coll && window.Progress) window.Progress.markCompleted("data-structures", { via: "bst-and-hash" }); }); }
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, root = this._build(s.keys);
+    const nodes = [], edges = []; let maxD = 0; const dep = n => n ? 1 + Math.max(dep(n.l), dep(n.r)) : 0; const rowH = Math.min(58, 236 / Math.max(1, dep(root) - 1));
+    const lay = (n, d, x0, x1, px, py) => { if (!n) return; const x = (x0 + x1) / 2, y = 30 + d * rowH; maxD = Math.max(maxD, d); if (px !== null) { const onPath = s.path.includes(n.v) && s.path.includes(this._parentOf(root, n.v)); edges.push({ x1: px, y1: py, x2: x.toFixed(1), y2: y, col: onPath ? "#e8590c" : "#2b2620", w: onPath ? 4 : 2 }); } const vis = s.path.includes(n.v), hit = n.v === s.found || n.v === s.last; nodes.push({ x: x.toFixed(1), y, ty: y + 4.5, v: T(n.v), fill: hit ? "#2f7d3a" : vis ? "#e8590c" : "#fff", fg: hit || vis ? "#faf6ef" : "#2b2620" }); lay(n.l, d + 1, x0, x, x.toFixed(1), y); lay(n.r, d + 1, x, x1, x.toFixed(1), y); };
+    lay(root, 0, 0, 640, null, null);
+    const search = v => { const path = []; let n = root, found = null; while (n) { path.push(n.v); if (v === n.v) { found = v; break; } n = v < n.v ? n.l : n.r; } this.setState({ path, found, last: null, out: { t: `SEARCH FOR ${v}`, x: `${path.map(p => p === v ? `${p} ✓` : `${p}: ${v} ${v < p ? "<" : ">"} ${p}, go ${v < p ? "left" : "right"}`).join("\n")}${found === null ? `\nreached an empty branch: ${v} is not in the tree` : ""}\n${path.length} comparison${path.length > 1 ? "s" : ""} for ${s.keys.length} items (a linear scan could need ${s.keys.length})` } }); this._mark({ search: true }); };
+    const trav = kind => { const out = []; const go = n => { if (!n) return; if (kind === "pre") out.push(n.v); go(n.l); if (kind === "in") out.push(n.v); go(n.r); if (kind === "post") out.push(n.v); }; go(root); this.setState({ path: [], found: null, out: { t: { pre: "PRE-ORDER", in: "IN-ORDER", post: "POST-ORDER" }[kind] + " TRAVERSAL", x: out.join(" → ") + (kind === "in" ? "\n(in-order always gives the keys in sorted order)" : "") } }); this._mark({ trav: true }); };
+    const ins = v => { if (s.keys.includes(v) || s.keys.length >= 15) return; this.setState({ keys: [...s.keys, v], last: v, path: [], found: null, out: { t: `INSERTED ${v}`, x: `Compare with nodes from the root down until there is an empty branch; ${v} goes there.` } }); };
+    const W = ["cat", "dog", "owl", "emu", "cow", "ant", "bee", "elk", "yak", "god"];
+    const buckets = Array.from({ length: 7 }, (_, i) => ({ i, items: [] }));
+    s.hkeys.forEach(w => buckets[this._h(w)[1]].items.push(w));
+    const lastB = s.hlast ? this._h(s.hlast)[1] : -1;
+    const [sum, b] = s.hlast ? this._h(s.hlast) : [0, 0];
+    const coll = s.hlast && buckets[b].items.length > 1;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      insBtns: [10, 25, 35, 45, 55, 65, 75, 85, 90, 15].map(v => ({ v, bg: s.keys.includes(v) ? "#d8d0c4" : "#faf6ef", fg: s.keys.includes(v) ? "#6b6156" : "#2b2620", onPick: () => ins(v) })),
+      findBtns: [40, 60, 20, 45, 99].map(v => ({ v, onPick: () => search(v) })),
+      travBtns: [["pre", "PRE-ORDER"], ["in", "IN-ORDER"], ["post", "POST-ORDER"]].map(([k, l]) => ({ label: l, onPick: () => trav(k) })),
+      onSorted: () => { this.setState({ keys: [10, 20, 30, 40, 50], last: null, path: [], found: null, out: { t: "DEGENERATE TREE", x: "Inserting in sorted order means every key goes right. The 'tree' is really a linked list, and a search takes up to n steps instead of log₂ n. Self-balancing trees (AVL, red–black) fix this." } }); this._mark({ skew: true }); },
+      onClear: () => this.setState({ keys: [50], last: null, path: [], found: null, out: null }),
+      nodes, edges, depthLbl: T(`${s.keys.length} keys · height ${maxD + 1} · a perfectly balanced tree would need ${Math.ceil(Math.log2(s.keys.length + 1))}`),
+      outTitle: s.out ? s.out.t : "TRY IT", outText: s.out ? s.out.x : "Search for a value and watch the path: each comparison discards half of the remaining tree.",
+      wordBtns: W.map(w => ({ w, bg: s.hkeys.includes(w) ? "#d8d0c4" : "#faf6ef", fg: s.hkeys.includes(w) ? "#6b6156" : "#2b2620", onPick: () => { if (s.hkeys.includes(w)) return; const nk = [...s.hkeys, w], bb = this._h(w)[1]; this.setState({ hkeys: nk, hlast: w }); if (nk.filter(k => this._h(k)[1] === bb).length > 1) this._mark({ coll: true }); } })),
+      buckets: buckets.map(bk => ({ i: bk.i, bg: bk.i === lastB ? "#b9d3a8" : "#faf6ef", empty: bk.items.length ? "" : "empty", items: bk.items.map(w => ({ w, bg: bk.items.length > 1 ? "#fdf0e7" : "#fff" })) })),
+      hashWork: s.hlast ? `"${s.hlast}": ${[...s.hlast].map(c => `${c}=${c.charCodeAt(0)}`).join(" + ")} = ${sum}\n${sum} MOD 7 = ${b}  →  bucket ${b}${coll ? "  (COLLISION: chained onto the list)" : ""}` : "",
+      checks: [chk(s.did.search, "search the tree"), chk(s.did.trav, "run a traversal"), chk(s.did.skew, "make a degenerate tree"), chk(s.did.coll, "cause a hash collision")],
+    };
+  }
+  _parentOf(root, v) { let n = root, p = null; while (n && n.v !== v) { p = n; n = v < n.v ? n.l : n.r; } return p ? p.v : null; }
+}
+</script>
+</body>
+</html>

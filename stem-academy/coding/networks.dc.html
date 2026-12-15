@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1c4e7d; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Networks">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">CODING</a> / NETWORKS</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2a6fb0;">// NETWORKS STRAND — LEVEL L2 → L3</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Networks &amp; protocols</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px;">The internet doesn't send your message in one piece. It chops it into numbered <strong>packets</strong> that each find their own way across a mesh of routers, then reassembles them in order at the far end. Send a message below — then knock out a router and watch the packets reroute around the damage.</div>
+  </div>
+
+  <!-- FIG 01 — packet routing sim -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2a6fb0;">// FIG. 01 — PACKET SWITCHING: SEND A MESSAGE ACROSS A MESH (L2 → L3)</div>
+        <div style="display: flex; gap: 8px;">
+          <button onClick="{{ onSend }}" style="min-height: 44px; border: 2px solid #2b2620; background: #2a6fb0; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">▶ SEND MESSAGE</button>
+          <button onClick="{{ onReset }}" style="min-height: 44px; border: 2px solid #2b2620; background: #faf6ef; color: #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">↺ ALL ROUTERS UP</button>
+        </div>
+      </div>
+
+      <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 10px; overflow-x: auto;">
+        <div style="position: relative; width: 580px; height: 320px; margin: 0 auto;">
+          <svg viewBox="0 0 580 320" width="580" height="320" style="position: absolute; inset: 0;">
+            <sc-for list="{{ links }}" as="e" hint-placeholder-count="8">
+              <line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="{{ e.stroke }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.dash }}"></line>
+            </sc-for>
+            <sc-for list="{{ packets }}" as="p" hint-placeholder-count="0">
+              <circle cx="{{ p.x }}" cy="{{ p.y }}" r="9" fill="{{ p.color }}" stroke="#0f1218" stroke-width="2"></circle>
+            </sc-for>
+          </svg>
+          <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="6">
+            <button onClick="{{ n.onClick }}" style="min-height: 44px; box-sizing: border-box; position: absolute; left: {{ n.left }}px; top: {{ n.top }}px; width: {{ n.size }}px; height: {{ n.size }}px; transform: translate(-50%,-50%); border-radius: {{ n.radius }}; border: 2.5px solid {{ n.border }}; background: {{ n.bg }}; color: {{ n.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: {{ n.cursor }}; display: grid; place-items: center; line-height: 1.1; padding: 2px;">{{ n.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">SENT ORDER <strong style="color:#2b2620;">1 · 2 · 3 · 4</strong></div>
+        <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">ARRIVED AS <strong style="color:#e8590c;">{{ arrivalStr }}</strong></div>
+        <div style="flex: 1; min-width: 220px; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; color: #554c42; font-weight: 500;">{{ statusMsg }}</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156; line-height: 1.6;">Click a <strong>router (R1–R4)</strong> to switch it off and force a reroute. LEGEND: coloured dots = the 4 packets · <span style="color:#2a6fb0;">blue lines</span> = working links · faded dashed = links to a downed router · the <strong>💻 PC</strong> sends, the <strong>🖥 SERVER</strong> receives. Messages delivered: {{ delivered }}</div>
+    </div>
+  </div>
+
+  <!-- FIG 02 — anatomy of a packet -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2a6fb0;">// FIG. 02 — WHAT'S INSIDE ONE PACKET (L3)</div>
+      <div style="display: flex; border: 2px solid #2b2620; overflow: hidden;">
+        <div style="flex: 0 0 auto; background: #dfeaf5; padding: 16px 18px; border-right: 2px dashed #2b2620;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #2a6fb0; font-weight: 600;">HEADER</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #2b2620; line-height: 1.7; margin-top: 4px;">Source IP · Destination IP<br>Sequence number (which piece)<br>Total pieces · error check</div>
+        </div>
+        <div style="flex: 1; background: #eef4ea; padding: 16px 18px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #2f7d3a; font-weight: 600;">PAYLOAD</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #2b2620; line-height: 1.7; margin-top: 4px;">A slice of the actual message — a chunk of the email, image or web page you're sending.</div>
+        </div>
+        <div style="flex: 0 0 auto; background: #f5ece0; padding: 16px 18px; border-left: 2px dashed #2b2620;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #b0472e; font-weight: 600;">TRAILER</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; color: #2b2620; line-height: 1.7; margin-top: 4px;">Checksum so the receiver can spot a corrupted packet and ask for it again.</div>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42;">The <strong>sequence number</strong> is the clever bit: because packets can take different routes and arrive out of order (you saw it above), the receiver uses these numbers to slot them back into the right order — and re-requests any that go missing. This is the job of <strong>TCP</strong>, working on top of <strong>IP</strong>, which handles the addressing and routing.</div>
+    </div>
+  </div>
+
+  <!-- theory: layers + LAN/WAN -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2a6fb0;">// TABLE 01 — THE TCP/IP LAYERS (a message is wrapped, sent, then unwrapped)</div>
+      <div style="display: flex; flex-direction: column; border: 1.5px solid #2b2620; background: #fff;">
+        <div style="display: grid; grid-template-columns: 1fr 1.1fr 1.8fr; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+          <span style="padding: 8px 12px;">LAYER</span><span style="padding: 8px 12px;">EXAMPLE PROTOCOL</span><span style="padding: 8px 12px;">JOB</span>
+        </div>
+        <sc-for list="{{ layers }}" as="l" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 1fr 1.1fr 1.8fr; border-top: 1px solid #e0d8c9; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px;">
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #2a6fb0;">{{ l.name }}</span>
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; color: #b0472e;">{{ l.proto }}</span>
+            <span style="padding: 8px 12px; color: #554c42;">{{ l.job }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42;">A <strong>LAN</strong> (local area network) covers one site — your school or home — usually your own kit. A <strong>WAN</strong> (wide area network) links sites across the country or world; the internet is the biggest WAN. Devices find each other by <strong>IP address</strong> (their logical address) and <strong>MAC address</strong> (the network card's permanent hardware ID). A <strong>protocol</strong> is just an agreed set of rules so different machines can understand each other — HTTP for web pages, HTTPS to encrypt them.</div>
+    </div>
+  </div>
+
+  <!-- references -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="networks" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://www.bbc.co.uk/bitesize/topics/zjcp34j" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Networks ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Packet_switching" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Packet switching ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Internet_protocol_suite" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — TCP/IP protocol suite ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <!-- next -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="cyber-security.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Next: Cyber Security &amp; Ethics (L3) →</a>
+    <a href="logic-gates.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Then: Boolean Logic &amp; Gates →</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;" style-hover="color: #2b2620;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / NETWORKS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1080,&quot;height&quot;:820}}">
+class Component extends DCLogic {
+  state = { down: {}, packets: [], arrival: [], status: "Press SEND MESSAGE — the message splits into 4 packets that route across the mesh to the server.", delivered: 0, sending: false };
+
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("networks"); }
+  componentWillUnmount() { if (this._t) clearInterval(this._t); }
+
+  _pos() {
+    return { PC: [56, 160], R1: [200, 78], R2: [200, 242], R3: [370, 78], R4: [370, 242], SRV: [524, 160] };
+  }
+  _edges() {
+    return [["PC", "R1"], ["PC", "R2"], ["R1", "R2"], ["R1", "R3"], ["R2", "R4"], ["R3", "R4"], ["R3", "SRV"], ["R4", "SRV"]];
+  }
+  _adj(down) {
+    const a = {};
+    Object.keys(this._pos()).forEach(n => { if (!down[n]) a[n] = []; });
+    this._edges().forEach(([u, v]) => { if (!down[u] && !down[v]) { a[u].push(v); a[v].push(u); } });
+    return a;
+  }
+  _shortestPaths(down) {
+    const a = this._adj(down); if (!a.PC || !a.SRV) return [];
+    const dist = { PC: 0 }, q = ["PC"];
+    while (q.length) { const u = q.shift(); a[u].forEach(v => { if (dist[v] === undefined) { dist[v] = dist[u] + 1; q.push(v); } }); }
+    if (dist.SRV === undefined) return [];
+    const paths = [];
+    const dfs = (u, path) => { if (u === "SRV") { paths.push(path.slice()); return; } a[u].forEach(v => { if (dist[v] === dist[u] + 1) { path.push(v); dfs(v, path); path.pop(); } }); };
+    dfs("PC", ["PC"]);
+    return paths;
+  }
+
+  onSend() {
+    if (this.state.sending) return;
+    const paths = this._shortestPaths(this.state.down);
+    if (!paths.length) { this.setState({ status: "No route! You've cut every path between the PC and the server. Bring a router back up.", packets: [], arrival: [] }); return; }
+    const colors = ["#e8590c", "#2a6fb0", "#2f7d3a", "#c99a2e"];
+    const pos = this._pos();
+    this._cfg = [];
+    for (let i = 0; i < 4; i++) {
+      const route = paths[i % paths.length];
+      this._cfg.push({ seq: i + 1, route, color: colors[i], delay: i * 260, hopMs: 620 + (i % 2) * 260, done: false });
+    }
+    this._start = performance.now();
+    this._arrivalOrder = [];
+    this.setState({ sending: true, arrival: [], status: "Sending… each packet picks a shortest route to the server." }, () => {
+      if (this._t) clearInterval(this._t);
+      this._t = setInterval(() => this._tick(), 40);
+    });
+  }
+  _tick() {
+    const pos = this._pos();
+    const now = performance.now();
+    const packets = [];
+    let allDone = true;
+    this._cfg.forEach(c => {
+      const hops = c.route.length - 1;
+      let prog = (now - this._start - c.delay) / c.hopMs;
+      if (prog < 0) prog = 0;
+      const done = prog >= hops;
+      if (!done) allDone = false;
+      const clamped = Math.min(prog, hops);
+      const seg = Math.min(Math.floor(clamped), hops - 1);
+      const frac = clamped - seg;
+      const [x1, y1] = pos[c.route[seg]], [x2, y2] = pos[c.route[seg + 1]];
+      packets.push({ x: (x1 + (x2 - x1) * frac).toFixed(1), y: (y1 + (y2 - y1) * frac).toFixed(1), color: c.color });
+      if (done && !c.done) { c.done = true; this._arrivalOrder.push(c.seq); }
+    });
+    this.setState({ packets });
+    if (allDone) {
+      clearInterval(this._t);
+      const delivered = this.state.delivered + 1;
+      const reordered = this._arrivalOrder.slice().join(" · ") !== "1 · 2 · 3 · 4";
+      const msg = "Delivered! Packets arrived as " + this._arrivalOrder.join(", ") + " — TCP used the sequence numbers to reassemble them into the right order (1, 2, 3, 4). ";
+      if (delivered >= 2 && window.Progress) window.Progress.markCompleted("networks", { via: "packets" });
+      this.setState({ sending: false, delivered, arrival: this._arrivalOrder.slice(), status: msg + (delivered < 2 ? "Now switch off a router and send again to see it reroute." : "") });
+    }
+  }
+  toggle(n) {
+    if (n === "PC" || n === "SRV" || this.state.sending) return;
+    const down = { ...this.state.down, [n]: !this.state.down[n] };
+    this.setState({ down, packets: [], arrival: [], status: down[n] ? n + " is offline. Send a message — packets will route around it." : n + " is back online." });
+  }
+
+  renderVals() {
+    const pos = this._pos(), down = this.state.down;
+    const links = this._edges().map(([u, v]) => {
+      const dead = down[u] || down[v];
+      return { x1: pos[u][0], y1: pos[u][1], x2: pos[v][0], y2: pos[v][1], stroke: dead ? "#39424f" : "#2a6fb0", w: dead ? 2 : 3, dash: dead ? "6 6" : "0" };
+    });
+    const labels = { PC: "💻 PC", R1: "R1", R2: "R2", R3: "R3", R4: "R4", SRV: "🖥 SRV" };
+    const nodes = Object.keys(pos).map(n => {
+      const isEnd = n === "PC" || n === "SRV";
+      const off = down[n];
+      return {
+        left: pos[n][0], top: pos[n][1], size: isEnd ? 58 : 50, radius: isEnd ? "10px" : "50%",
+        border: off ? "#c0392b" : isEnd ? "#e8590c" : "#2a6fb0",
+        bg: off ? "#3a1f1c" : isEnd ? "#e8590c" : "#12304a",
+        fg: "#faf6ef", cursor: isEnd ? "default" : "pointer",
+        label: off ? "✕ " + n : labels[n], onClick: () => this.toggle(n),
+      };
+    });
+    const layers = [
+      { name: "Application", proto: "HTTP · HTTPS", job: "The app the user sees — a browser, email client. Speaks in requests." },
+      { name: "Transport", proto: "TCP", job: "Splits data into packets, numbers them, checks all arrive, reorders them." },
+      { name: "Internet", proto: "IP", job: "Adds source/destination addresses; routers use these to forward packets." },
+      { name: "Link", proto: "Ethernet · Wi-Fi", job: "Moves bits over the actual wire or radio between neighbouring devices." },
+    ];
+    return {
+      onSend: () => this.onSend(),
+      onReset: () => this.setState({ down: {}, packets: [], arrival: [], status: "All routers back online." }),
+      links, nodes, packets: this.state.packets,
+      arrivalStr: this.state.arrival.length ? this.state.arrival.join(" · ") : "—",
+      statusMsg: this.state.status, delivered: this.state.delivered, layers,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -37,6 +37,15 @@
     root_strings: [5],
   }
 }`,
+    'ex-chord-row': `// Three chords in one wide SVG (fretdrom 0.4.0+)
+{
+  tuning: "E2 A2 D3 G3 B3 E4",
+  chords: [
+    { name: "A Minor", frets: "x02210", fingers: "--231-" },
+    { name: "C Major", frets: "x32010", fingers: "-32-1-" },
+    { name: "G Major", frets: "320003", fingers: "21---3" },
+  ]
+}`,
     'ex-f-barre': `// F Major barre
 {
   chord: {

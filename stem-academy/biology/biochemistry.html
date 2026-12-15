@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Biochemistry">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="biology.html" style="color: #6b6156; text-decoration: none;">BIOLOGY</a> / LEVEL L5</span>
+      <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← BIOLOGY MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// ENZYME KINETICS — LEVEL L5 (A-LEVEL / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Biochemistry: How Fast Do Enzymes Work?</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Add more substrate and an enzyme works faster, but only up to a point. Once every active site is busy, the rate levels off at <b>V<sub>max</sub></b>. How quickly it gets there is measured by <b>K<sub>m</sub></b>: the substrate concentration that gives half the maximum rate. Inhibitors change these two numbers in tell-tale ways.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 01 — MICHAELIS–MENTEN CURVE: RATE AGAINST SUBSTRATE CONCENTRATION</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ADD AN INHIBITOR</span>
+        <sc-for list="{{ inhTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 16px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">PROBE SUBSTRATE CONC. [S] (mmol/dm³)</span><input type="range" min="0" max="20" step="0.1" value="{{ S }}" onInput="{{ onS }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">[S] = {{ Sstr }} mmol/dm³</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">INHIBITOR CONC. [I] (mmol/dm³)</span><input type="range" min="0" max="10" step="0.5" value="{{ I }}" onInput="{{ onI }}" style="accent-color: #7048a8; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">[I] = {{ I }} mmol/dm³</span></div>
+      </div>
+      <svg viewBox="0 0 560 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ yT }}" as="g" hint-placeholder-count="5">
+          <line x1="60" y1="{{ g.y }}" x2="540" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="54" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xT }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="250" x2="{{ g.x }}" y2="256" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="268" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="250" x2="540" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="{{ vmY }}" x2="540" y2="{{ vmY }}" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="6 4"></line>
+        <text x="536" y="{{ vmTy }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2f7d3a">{{ vmLabel }}</text>
+        <line x1="60" y1="{{ hY }}" x2="{{ kmX }}" y2="{{ hY }}" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="3 4"></line>
+        <line x1="{{ kmX }}" y1="{{ hY }}" x2="{{ kmX }}" y2="250" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="3 4"></line>
+        <text x="{{ kmX }}" y="244" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2f7d3a">{{ kmLabel }}</text>
+        <polyline points="{{ base }}" fill="none" stroke="#6b6156" stroke-width="2" stroke-dasharray="5 4"></polyline>
+        <polyline points="{{ curve }}" fill="none" stroke="#e8590c" stroke-width="3"></polyline>
+        <circle cx="{{ px }}" cy="{{ py }}" r="8" fill="#e8590c" stroke="#2b2620" stroke-width="1.5"></circle>
+        <text x="300" y="294" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">substrate concentration, [S] (mmol/dm³)</text>
+        <text x="16" y="135" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 135)">initial rate, v (μmol/min)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>enzyme with current inhibitor</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #6b6156;"></span>uninhibited enzyme (V_max 100, K_m 2.0)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2f7d3a;"></span>V_max, ½V_max and K_m guides</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: stretch;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7;">v = V_max[S] ÷ (K_m + [S])<br>= {{ vmax }} × {{ Sstr }} ÷ ({{ km }} + {{ Sstr }})<br>= <b>{{ v }} μmol/min</b> ({{ pct }}% of V_max)</div>
+        <svg viewBox="0 0 260 120" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+          <text x="8" y="14" font-family="IBM Plex Mono" font-size="9" font-weight="600" fill="#e8590c">FIG. 01 — 10 ENZYME MOLECULES RIGHT NOW</text>
+          <sc-for list="{{ sites }}" as="e" hint-placeholder-count="10">
+            <path d="{{ e.d }}" fill="#2a6fb0" stroke="#2b2620" stroke-width="1.5"></path>
+            <circle cx="{{ e.cx }}" cy="{{ e.cy }}" r="7" fill="{{ e.fill }}" stroke="{{ e.st }}" stroke-width="1.5"></circle>
+          </sc-for>
+          <text x="8" y="114" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">{{ occ }}</text>
+        </svg>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>enzyme</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>substrate bound in the active site</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #7048a8; border: 1.5px solid #2b2620;"></span>inhibitor bound</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #faf6ef; border: 1.5px dashed #6b6156;"></span>empty active site</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ note }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — TELLING INHIBITORS APART</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;"></div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">COMPETITIVE</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">NON-COMPETITIVE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">binds to</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">the active site (similar shape to substrate)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">an allosteric site, changing the active site's shape</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">V_max</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">unchanged</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">lowered</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">K_m</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">raised</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">unchanged</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">more substrate?</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">overcomes it</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">can't overcome it</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">example</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">malonate on succinate dehydrogenase</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">cyanide on cytochrome c oxidase*</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 12px; color: #6b6156;">*Cyanide's mechanism is more complex than a textbook non-competitive inhibitor, but it is the usual exam example.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">v = V_max[S] ÷ (K_m + [S])<br>low K_m = high affinity for substrate<br>competitive: K_m,app = K_m(1 + [I]/K_i)<br>non-competitive: V_max,app = V_max ÷ (1 + [I]/K_i)</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> All A-level boards (AQA, OCR, Edexcel) cover the rate-vs-[S] curve and the two inhibitor types qualitatively, plus end-product inhibition (OCR). The Michaelis–Menten equation and K<sub>m</sub> are SQA <b>Advanced Higher</b> Biology and first-year university biochemistry. K<sub>i</sub> = 2 mmol/dm³ is used here.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="biochemistry" bank="../lib/checks/biology.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Michaelis%E2%80%93Menten_kinetics" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Michaelis–Menten kinetics ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Enzyme_inhibitor" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Enzyme inhibitor ↗</a>
+        <a href="https://www.bbc.co.uk/bitesize/subjects/z2s6pv4" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">BBC Bitesize — Higher Biology ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="respiration-photosynthesis.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Respiration &amp; photosynthesis →</a>
+    <a href="../chemistry/kinetics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Chemical kinetics</a>
+    <a href="biology.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Biology map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>BIOLOGY / BIOCHEMISTRY</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { inh: "none", S: 4, I: 4, km: false, seen: { none: true } };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("biochemistry"); }
+  _p(s) { const f = 1 + s.I / 2; return s.inh === "comp" ? [100, 2 * f] : s.inh === "non" ? [100 / f, 2] : [100, 2]; }
+  _upd(p) { this.setState(p, () => { const s = this.state, [, Km] = this._p(s); const q = { seen: { ...s.seen, [s.inh]: true } }; if (s.inh === "none" && Math.abs(s.S - Km) <= 0.15) q.km = true; this.setState(q, () => { const t = this.state; if (t.km && t.seen.comp && t.seen.non && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("biochemistry", { via: "michaelis-menten" }); } }); }); }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, [Vm, Km] = this._p(s);
+    const X = c => 60 + c / 20 * 480, Y = v => 250 - v / 110 * 220;
+    const mm = (V, K) => Array.from({ length: 101 }, (_, i) => { const c = i / 5; return X(c).toFixed(1) + "," + Y(V * c / (K + c)).toFixed(1); }).join(" ");
+    const v = Vm * s.S / (Km + s.S);
+    const occS = Math.round(v / 100 * 10);
+    const fI = s.inh === "comp" ? (s.I / 2) / (1 + s.S / 2 + s.I / 2) : s.inh === "non" ? (s.I / 2) / (1 + s.I / 2) : 0;
+    const nInh = Math.min(10 - occS, Math.max(0, Math.round(10 * fI)));
+    const sites = Array.from({ length: 10 }, (_, i) => { const x = 14 + (i % 5) * 50, y = 26 + Math.floor(i / 5) * 42; const st = i < occS ? "S" : i < occS + nInh ? "I" : "E"; return { d: `M ${x} ${y} h 36 v 30 h -36 Z M ${x + 11} ${y} a 7 7 0 0 0 14 0`, cx: x + 18, cy: y, fill: st === "S" ? "#e8590c" : st === "I" ? "#7048a8" : "#faf6ef", st: st === "E" ? "#6b6156" : "#2b2620" }; });
+    let note;
+    if (s.inh === "comp") note = `Competitive: the inhibitor fights the substrate for the active site. K_m has risen to ${Km.toFixed(1)} mmol/dm³, but push [S] to 20 and the rate still climbs toward the same V_max of 100. Flood it with substrate and you win.`;
+    else if (s.inh === "non") note = `Non-competitive: the inhibitor binds elsewhere and disables a fraction of the enzyme molecules. V_max drops to ${Vm.toFixed(0)}, and no amount of substrate can bring it back. K_m is unchanged at 2.0.`;
+    else note = "No inhibitor. At low [S] the rate rises almost linearly: active sites are mostly empty. At high [S] the enzyme is saturated. Challenge: slide [S] to exactly K_m and confirm the rate is 50% of V_max.";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      inhTabs: [["none", "NONE"], ["comp", "COMPETITIVE"], ["non", "NON-COMPETITIVE"]].map(([k, l]) => ({ label: l, bg: s.inh === k ? "#e8590c" : "#faf6ef", fg: s.inh === k ? "#faf6ef" : "#2b2620", onPick: () => this._upd({ inh: k }) })),
+      S: s.S, Sstr: s.S.toFixed(1), I: s.I, onS: e => this._upd({ S: +e.target.value }), onI: e => this._upd({ I: +e.target.value }),
+      yT: [0, 25, 50, 75, 100].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: L(v) })),
+      xT: [0, 5, 10, 15, 20].map(c => ({ x: X(c).toFixed(1), label: L(c) })),
+      vmY: Y(Vm).toFixed(1), vmTy: (Y(Vm) - 6).toFixed(1), vmLabel: L(`V_max = ${Vm.toFixed(0)}`),
+      hY: Y(Vm / 2).toFixed(1), kmX: X(Math.min(20, Km)).toFixed(1), kmLabel: L(`K_m = ${Km.toFixed(1)}`),
+      base: mm(100, 2), curve: mm(Vm, Km), px: X(s.S).toFixed(1), py: Y(v).toFixed(1),
+      vmax: Vm.toFixed(0), km: Km.toFixed(1), v: v.toFixed(1), pct: (v / Vm * 100).toFixed(0),
+      sites, occ: L(`${occS} busy with substrate · ${nInh} blocked · ${10 - occS - nInh} idle`), note,
+      checks: [chk(s.km, "set [S] = K_m (no inhibitor)"), chk(s.seen.comp, "try competitive"), chk(s.seen.non, "try non-competitive")],
+    };
+  }
+}
+</script>
+</body>
+</html>

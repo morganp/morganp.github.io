@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Theory of computation">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;">CODING</a> / THEORY OF COMPUTATION</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #8a6a1a;">// THEORY STRAND — LEVEL L5 (A-LEVEL COMPUTER SCIENCE)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Theory of computation: finite state machines</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">What can a computer do <i>in principle</i>? The simplest model is a <b>finite state machine</b>. It has no memory except which state it's in. It reads one symbol at a time, follows an arrow, and at the end either <b>accepts</b> or <b>rejects</b> the input. Simple as it is, it powers regex engines, lexers and vending machines.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// FIG. 01 — DETERMINISTIC FSM SIMULATOR (ALPHABET {0, 1})</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MACHINE</span>
+        <sc-for list="{{ mTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">TYPE AN INPUT</span>
+        <div onClick="{{ on0 }}" style="width: 52px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 18px; cursor: pointer;">0</div>
+        <div onClick="{{ on1 }}" style="width: 52px; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 2px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 18px; cursor: pointer;">1</div>
+        <div onClick="{{ onBack }}" style="padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; cursor: pointer;">⌫</div>
+        <div onClick="{{ onClear }}" style="padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; cursor: pointer;">CLEAR</div>
+        <div onClick="{{ onStep }}" style="padding: 0 16px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; cursor: pointer; box-shadow: 3px 3px 0 #2b2620;">▶ STEP</div>
+        <div onClick="{{ onAll }}" style="padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px; cursor: pointer;">⏭ RUN ALL</div>
+      </div>
+      <div style="display: flex; gap: 3px; flex-wrap: wrap; align-items: center; min-height: 44px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; margin-right: 6px;">TAPE</span>
+        <sc-for list="{{ tape }}" as="c" hint-placeholder-count="4">
+          <span style="width: 34px; height: 40px; display: flex; align-items: center; justify-content: center; border: 2px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 700;">{{ c.ch }}</span>
+        </sc-for>
+      </div>
+      <svg viewBox="0 0 560 280" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="{{ stX1 }}" y1="{{ stY }}" x2="{{ stX2 }}" y2="{{ stY }}" stroke="#2b2620" stroke-width="3"></line>
+        <polygon points="{{ stHead }}" fill="#2b2620"></polygon>
+        <text x="{{ stX1 }}" y="{{ stTy }}" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">start</text>
+        <sc-for list="{{ edges }}" as="e" hint-placeholder-count="6">
+          <path d="{{ e.d }}" fill="none" stroke="{{ e.col }}" stroke-width="{{ e.w }}"></path>
+          <polygon points="{{ e.head }}" fill="{{ e.col }}"></polygon>
+          <rect x="{{ e.bx }}" y="{{ e.by }}" width="{{ e.bw }}" height="18" fill="#fbfaf6"></rect>
+          <text x="{{ e.lx }}" y="{{ e.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="{{ e.col }}">{{ e.label }}</text>
+        </sc-for>
+        <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="3">
+          <circle cx="{{ n.x }}" cy="{{ n.y }}" r="28" fill="{{ n.fill }}" stroke="#2b2620" stroke-width="2.5"></circle>
+          <sc-if value="{{ n.acc }}" hint-placeholder-val="{{ false }}">
+            <circle cx="{{ n.x }}" cy="{{ n.y }}" r="22" fill="none" stroke="#2b2620" stroke-width="2"></circle>
+          </sc-if>
+          <text x="{{ n.x }}" y="{{ n.ty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" font-weight="700" fill="{{ n.fg }}">{{ n.name }}</text>
+        </sc-for>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2b2620; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #2b2620;"></span>double ring = accepting state</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; border-radius: 50%; background: #e8590c; border: 2px solid #2b2620;"></span>current state</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>transition just taken</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 14px; background: #fde6c8; border: 2px solid #2b2620;"></span>tape symbol being read</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7; white-space: pre-line;">{{ trace }}</div>
+        <div style="border: 2px solid {{ vB }}; background: {{ vBg }}; padding: 12px; display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ vB }};">{{ mDesc }}</span><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; color: {{ vB }};">{{ verdict }}</span></div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE (strings of length ≥ 3):</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">// TABLE 01 — A HIERARCHY OF MACHINES</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">MACHINE</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">MEMORY</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">CAN RECOGNISE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">finite state machine</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">current state only</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">regular languages (regex)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">pushdown automaton</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">+ a stack</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">balanced brackets, most code syntax</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">Turing machine</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">+ infinite read/write tape</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">anything computable at all</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">An FSM <b>cannot</b> check "equal numbers of 0s then 1s" (0ⁿ1ⁿ), because it would need to count without limit. And no machine at all can solve the <b>halting problem</b>: deciding, for every program, whether it eventually stops (Turing, 1936).</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a6a1a;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">FSM = (states, alphabet, δ, start, accept set)<br>δ: state × symbol → state (transition function)<br>regex for "ends in 01": (0|1)*01<br>Mealy machine: outputs on transitions</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> FSMs, state-transition tables, regular expressions, Turing machines and the halting problem are AQA A-level 4.4 "Theory of computation". OCR H446 covers FSMs and regular expressions in less depth. SQA Advanced Higher Computing does not include formal automata.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="theory-of-computation" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Finite-state_machine" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Finite-state machine ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Turing_machine" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Turing machine ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Halting_problem" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Halting problem ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="ai-machine-learning.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">AI &amp; machine learning →</a>
+    <a href="logic-gates.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 18px; border: 2px dashed #c9c0b2; text-decoration: none;">Review: Logic gates</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / THEORY OF COMPUTATION</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { m: 0, inp: "", pos: 0, tested: {} };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("theory-of-computation"); }
+  _M() { return [
+    { label: "EVEN NUMBER OF 1s", desc: "ACCEPTS strings with an even count of 1s", st: [["EVEN", 140, 150, true], ["ODD", 420, 150, false]], start: 0, d: [[0, 1], [1, 0]] },
+    { label: "BINARY ÷ 3", desc: "ACCEPTS binary numbers divisible by 3", st: [["r0", 110, 150, true], ["r1", 280, 150, false], ["r2", 450, 150, false]], start: 0, d: [[0, 1], [2, 0], [1, 2]] },
+    { label: "ENDS IN 01", desc: "ACCEPTS strings ending in 01", st: [["A", 110, 170, false], ["B", 280, 170, false], ["C", 450, 170, true]], start: 0, d: [[1, 0], [1, 2], [1, 0]] },
+  ]; }
+  _run(M, str, n) { let q = M.start; const path = [q]; for (let i = 0; i < n; i++) { q = M.d[q][+str[i]]; path.push(q); } return path; }
+  _set(p) { this.setState(p, () => { const s = this.state; if (s.pos >= s.inp.length && s.inp.length >= 3) { const M = this._M()[s.m], path = this._run(M, s.inp, s.inp.length), acc = M.st[path[path.length - 1]][3]; const key = s.m + (acc ? "a" : "r"); if (!s.tested[key]) this.setState({ tested: { ...s.tested, [key]: true } }, () => { if (Object.keys(this.state.tested).length >= 6 && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("theory-of-computation", { via: "fsm-simulator" }); } }); } }); }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, M = this._M()[s.m], path = this._run(M, s.inp, s.pos), cur = path[path.length - 1];
+    const last = s.pos > 0 ? [path[path.length - 2], +s.inp[s.pos - 1], cur] : null;
+    const grouped = {};
+    M.d.forEach((row, from) => row.forEach((to, sym) => { const k = from + ">" + to; (grouped[k] = grouped[k] || { from, to, syms: [] }).syms.push(sym); }));
+    const R = 28, edges = Object.values(grouped).map(({ from, to, syms }) => {
+      const [, x1, y1] = M.st[from], [, x2, y2] = M.st[to];
+      const active = last && last[0] === from && last[2] === to && syms.includes(last[1]);
+      const col = active ? "#e8590c" : "#2b2620", w = active ? 3.5 : 2.5, hl = active ? 14 : 11;
+      let d, head, lx, ly;
+      if (from === to) { d = `M ${x1 - 16} ${y1 - 22} C ${x1 - 40} ${y1 - 85}, ${x1 + 40} ${y1 - 85}, ${x1 + 14} ${y1 - 24}`; const ex = x1 + 14, ey = y1 - 24, ang = Math.atan2(ey - (y1 - 60), ex - (x1 + 26)); head = `${ex},${ey} ${(ex - hl * Math.cos(ang - 0.4)).toFixed(1)},${(ey - hl * Math.sin(ang - 0.4)).toFixed(1)} ${(ex - hl * Math.cos(ang + 0.4)).toFixed(1)},${(ey - hl * Math.sin(ang + 0.4)).toFixed(1)}`; lx = x1; ly = y1 - 72; }
+      else { const rev = grouped[to + ">" + from], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, Ln = Math.hypot(dx, dy), nx = -dy / Ln, ny = dx / Ln, off = rev ? 40 : (Math.abs(to - from) > 1 ? 90 : 0); const cx = mx + nx * off, cy = my + ny * off; const ux = (x2 - cx), uy = (y2 - cy), ul = Math.hypot(ux, uy), ex = x2 - ux / ul * R, ey = y2 - uy / ul * R; const sx0 = x1 + (cx - x1) / Math.hypot(cx - x1, cy - y1) * R, sy0 = y1 + (cy - y1) / Math.hypot(cx - x1, cy - y1) * R; d = `M ${sx0.toFixed(1)} ${sy0.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`; const ang = Math.atan2(ey - cy, ex - cx); head = `${ex.toFixed(1)},${ey.toFixed(1)} ${(ex - hl * Math.cos(ang - 0.4)).toFixed(1)},${(ey - hl * Math.sin(ang - 0.4)).toFixed(1)} ${(ex - hl * Math.cos(ang + 0.4)).toFixed(1)},${(ey - hl * Math.sin(ang + 0.4)).toFixed(1)}`; lx = (mx + cx) / 2 + (off ? 0 : nx * 14); ly = (my + cy) / 2 + 4 + (off ? 0 : ny * 14); }
+      const label = syms.join(","); return { d, head, col, w, lx: lx.toFixed(1), ly: ly.toFixed(1), label: L(label), bx: (lx - label.length * 4.5 - 3).toFixed(1), by: (ly - 13).toFixed(1), bw: (label.length * 9 + 6).toFixed(1) };
+    });
+    const nodes = M.st.map(([n, x, y, acc], i) => ({ x, y, ty: y + 5, name: L(n), acc, fill: i === cur ? "#e8590c" : "#fff", fg: i === cur ? "#faf6ef" : "#2b2620" }));
+    const [, sx, sy] = M.st[M.start];
+    const tape = s.inp.length ? s.inp.split("").map((ch, i) => ({ ch, bg: i === s.pos ? "#fde6c8" : i < s.pos ? "#e9e3d6" : "#fff", fg: i < s.pos ? "#8a8070" : "#2b2620" })) : [{ ch: "ε", bg: "#fff", fg: "#a89d8e" }];
+    const steps = path.map((q, i) => i === 0 ? `start in ${M.st[q][0]}` : `read ${s.inp[i - 1]} → ${M.st[q][0]}`);
+    const trace = steps.slice(-6).join("\n") + (s.inp.length > 6 && path.length > 6 ? "\n…" : "");
+    const done = s.pos >= s.inp.length, acc = M.st[cur][3];
+    const verdict = !done ? `reading… (${s.pos}/${s.inp.length})` : acc ? `ACCEPT "${s.inp || "ε"}"` : `REJECT "${s.inp || "ε"}"`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const t = s.tested;
+    return {
+      mTabs: this._M().map((mm, i) => ({ label: mm.label, bg: s.m === i ? "#e8590c" : "#faf6ef", fg: s.m === i ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ m: i, pos: 0 }) })),
+      on0: () => this._set({ inp: (s.inp + "0").slice(0, 12), pos: 0 }), on1: () => this._set({ inp: (s.inp + "1").slice(0, 12), pos: 0 }),
+      onBack: () => this._set({ inp: s.inp.slice(0, -1), pos: 0 }), onClear: () => this._set({ inp: "", pos: 0 }),
+      onStep: () => this._set({ pos: Math.min(s.inp.length, s.pos + 1) }), onAll: () => this._set({ pos: s.inp.length }),
+      tape, edges, nodes, stX1: sx - 80, stX2: sx - R - 12, stY: sy, stTy: sy - 8, stHead: `${sx - R},${sy} ${sx - R - 12},${sy - 6} ${sx - R - 12},${sy + 6}`,
+      trace, verdict, mDesc: M.desc, vB: !done ? "#6b6156" : acc ? "#2f7d3a" : "#b0472e", vBg: !done ? "#faf6ef" : acc ? "#eef6ef" : "#fdf0e7",
+      checks: this._M().map((mm, i) => chk(t[i + "a"] && t[i + "r"], `${mm.label.toLowerCase()}: one accept + one reject`)),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Systems & Control">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">ENGINEERING</a> / SYSTEMS &amp; CONTROL</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #c99a2e;">// SYSTEMS &amp; CONTROL STRAND — LEVEL L3</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Systems &amp; control</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px;">A control system holds something steady without you watching it — a thermostat keeping a room warm, cruise control holding a speed. The secret is <strong>feedback</strong>: measure the output, compare it to the target, and correct. Run a heater with and without feedback and see why closed-loop control wins.</div>
+  </div>
+
+  <!-- FIG 01 — thermostat sim (flagship) -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #c99a2e;">// FIG. 01 — THERMOSTAT: OPEN vs CLOSED LOOP (L3)</div>
+        <div style="display: flex; gap: 8px;">
+          <button onClick="{{ onToggleRun }}" style="min-height: 44px; border: 2px solid #2b2620; background: {{ runBg }}; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">{{ runLabel }}</button>
+          <button onClick="{{ onDisturb }}" style="min-height: 44px; border: 2px solid #2b2620; background: #faf6ef; color: #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">❄ OPEN A WINDOW</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onClick="{{ onClosed }}" style="min-height: 44px; flex: 1; min-width: 160px; border: 2px solid #2b2620; background: {{ closedBg }}; color: {{ closedFg }}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; padding: 9px;">CLOSED LOOP (with feedback)</button>
+        <button onClick="{{ onOpen }}" style="min-height: 44px; flex: 1; min-width: 160px; border: 2px solid #2b2620; background: {{ openBg }}; color: {{ openFg }}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; padding: 9px;">OPEN LOOP (no feedback — heater just stays on)</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 18px; align-items: stretch;">
+        <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 12px;">
+          <svg viewBox="0 0 400 190" style="width: 100%; height: auto;">
+            <line x1="44" y1="14" x2="44" y2="164" stroke="#4a5568" stroke-width="1.5"></line>
+            <line x1="44" y1="164" x2="392" y2="164" stroke="#4a5568" stroke-width="1.5"></line>
+            <line x1="44" y1="{{ targetY }}" x2="392" y2="{{ targetY }}" stroke="#c99a2e" stroke-width="2" stroke-dasharray="5 5"></line>
+            <polyline points="{{ curve }}" fill="none" stroke="#e8590c" stroke-width="2.5"></polyline>
+            <text x="8" y="26" font-family="IBM Plex Mono" font-size="9" fill="#8a93a3">30</text>
+            <text x="8" y="120" font-family="IBM Plex Mono" font-size="9" fill="#8a93a3">15°C</text>
+            <text x="200" y="182" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#8a93a3">time →</text>
+          </svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="border: 1.5px solid #2b2620; background: {{ tempBg }}; padding: 12px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #6b6156;">ROOM TEMPERATURE</div>
+            <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px; color: {{ tempColor }};">{{ curTemp }}°C</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: {{ heaterColor }}; font-weight: 600;">HEATER {{ heaterState }}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">TARGET (set point) — {{ target }}°C</span>
+            <input type="range" min="17" max="27" step="1" value="{{ target }}" onInput="{{ onTarget }}" style="accent-color: #c99a2e; height: 28px;">
+          </div>
+          <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 10px 12px; font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; line-height: 1.45; color: #554c42;">{{ statusMsg }}</div>
+        </div>
+      </div>
+
+      <!-- block diagram -->
+      <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 14px;">
+        <svg viewBox="0 0 640 150" style="width: 100%; height: auto;">
+          <line x1="86" y1="46" x2="150" y2="46" stroke="#4a5568" stroke-width="3"></line>
+          <polygon points="150,46 141,41 141,51" fill="#4a5568"></polygon>
+          <line x1="270" y1="46" x2="330" y2="46" stroke="#4a5568" stroke-width="3"></line>
+          <polygon points="330,46 321,41 321,51" fill="#4a5568"></polygon>
+          <line x1="450" y1="46" x2="510" y2="46" stroke="#4a5568" stroke-width="3"></line>
+          <polygon points="510,46 501,41 501,51" fill="#4a5568"></polygon>
+          <path d="M 555 66 L 555 120 L 190 120 L 190 62" fill="none" stroke="{{ fbColor }}" stroke-width="3" stroke-dasharray="{{ fbDash }}"></path>
+          <polygon points="190,62 185,72 195,72" fill="{{ fbColor }}"></polygon>
+          <rect x="20" y="28" width="66" height="36" rx="3" fill="#1a2029" stroke="#c99a2e" stroke-width="2"></rect>
+          <rect x="150" y="28" width="120" height="36" rx="3" fill="#1a2029" stroke="#faf6ef" stroke-width="2"></rect>
+          <rect x="330" y="28" width="120" height="36" rx="3" fill="{{ heaterBlockFill }}" stroke="#faf6ef" stroke-width="2"></rect>
+          <rect x="510" y="28" width="110" height="36" rx="3" fill="#1a2029" stroke="#faf6ef" stroke-width="2"></rect>
+          <text x="53" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#c99a2e">SET POINT</text>
+          <text x="210" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#faf6ef">CONTROLLER</text>
+          <text x="390" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#faf6ef">HEATER</text>
+          <text x="565" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#faf6ef">ROOM</text>
+          <text x="372" y="112" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="{{ fbColor }}">{{ fbLabel }}</text>
+        </svg>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">LEGEND: <span style="color:#e8590c;">orange line</span> = room temperature · <span style="color:#c99a2e;">gold dashed</span> = target. The feedback wire (sensor → controller) is only active in closed loop. LOOPS COMPARED: {{ modesCount }} / 2</div>
+    </div>
+  </div>
+
+  <!-- theory -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #c99a2e;">OPEN LOOP vs CLOSED LOOP (L3)</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #554c42;">An <strong>open-loop</strong> system just does what it's told — the heater stays on regardless, so the room overheats and never settles. A <strong>closed-loop</strong> system adds a <strong>sensor</strong> that measures the output and sends it back (feedback). The <strong>controller</strong> compares the measured temperature to the set point (the <strong>error</strong>) and switches the heater on or off to drive that error to zero. This is <strong>negative feedback</strong> — the same idea that keeps your body at 37 °C, holds a car at a set speed, and stops a robot arm overshooting. Open the window and watch closed-loop control notice the drop and fight back; open-loop can't.</div>
+    </div>
+  </div>
+
+  <!-- references -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="systems-control" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #c99a2e;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://www.bbc.co.uk/bitesize/topics/zg8msrd" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Systems &amp; control ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Control_system" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Control system ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Feedback" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Feedback &amp; control loops ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <!-- next -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="engineering-drawing.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Next: Engineering Drawing (L3) →</a>
+    <a href="../coding/computer-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Level up: how computers control (Coding) →</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;" style-hover="color: #2b2620;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / SYSTEMS &amp; CONTROL</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["fbLabel"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
+  state = { running: true, closed: true, target: 22, temp: 16, heaterOn: true, hist: [], modes: {} };
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("systems-control");
+    this._timer = setInterval(() => this._tick(), 130);
+  }
+  componentWillUnmount() { if (this._timer) clearInterval(this._timer); }
+
+  _tick() {
+    if (!this.state.running) return;
+    let { temp, heaterOn, closed, target, hist, disturb } = this.state;
+    const outside = 12;
+    const loss = (temp - outside) * 0.035 + (this._windowUntil > Date.now() ? 0.9 : 0);
+    // control logic
+    if (closed) {
+      if (temp >= target + 0.4) heaterOn = false;
+      else if (temp <= target - 0.4) heaterOn = true;
+    } else {
+      heaterOn = true; // open loop: heater always on
+    }
+    const heat = heaterOn ? 0.62 : 0;
+    temp = Math.max(11, Math.min(31, temp + heat - loss));
+    const nh = hist.concat([temp]).slice(-90);
+    // track that we've watched this mode settle/behave
+    const modes = { ...this.state.modes };
+    if (nh.length > 40) {
+      modes[closed ? "closed" : "open"] = true;
+      if (Object.keys(modes).length >= 2 && window.Progress) window.Progress.markCompleted("systems-control", { via: "loop-compare" });
+    }
+    this.setState({ temp, heaterOn, hist: nh, modes });
+  }
+
+  _rvBase() {
+    const { temp, target, heaterOn, closed, hist } = this.state;
+    const tY = (t) => (164 - (t - 15) / (30 - 15) * 150);
+    const targetY = tY(target).toFixed(1);
+    const n = Math.max(hist.length, 1);
+    const step = 348 / 89;
+    const curve = hist.map((t, i) => (44 + i * step).toFixed(1) + " " + tY(t).toFixed(1)).join(" ");
+
+    const near = Math.abs(temp - target) < 0.8;
+    const tempColor = temp > 28 ? "#c0392b" : near ? "#2f7d3a" : "#e8590c";
+    const tempBg = temp > 28 ? "#f6e4e0" : near ? "#eef4ea" : "#fff";
+    let statusMsg;
+    if (!closed) statusMsg = "OPEN LOOP: no sensor, so the heater never switches off — the room overshoots the target and keeps climbing. Uncontrolled.";
+    else if (near) statusMsg = "CLOSED LOOP: the controller is holding the room at the set point, switching the heater on and off around it. Steady.";
+    else statusMsg = "CLOSED LOOP: the room is off-target, so the controller has the heater working to bring the error back to zero.";
+
+    return {
+      onToggleRun: () => this.setState({ running: !this.state.running }),
+      runLabel: this.state.running ? "❚❚ PAUSE" : "▶ RUN", runBg: this.state.running ? "#2b2620" : "#e8590c",
+      onDisturb: () => { this._windowUntil = Date.now() + 2600; },
+      onClosed: () => this.setState({ closed: true, hist: [], temp: 16 }),
+      onOpen: () => this.setState({ closed: false, hist: [], temp: 16 }),
+      closedBg: closed ? "#c99a2e" : "#faf6ef", closedFg: closed ? "#2b2620" : "#2b2620",
+      openBg: !closed ? "#c99a2e" : "#faf6ef", openFg: "#2b2620",
+      targetY, curve, target, onTarget: (e) => this.setState({ target: +e.target.value }),
+      curTemp: temp.toFixed(1), tempColor, tempBg,
+      heaterState: heaterOn ? "● ON" : "○ OFF", heaterColor: heaterOn ? "#e8590c" : "#8a93a3",
+      statusMsg,
+      heaterBlockFill: heaterOn ? "#7a3a12" : "#1a2029",
+      fbColor: closed ? "#c99a2e" : "#2a3038", fbDash: closed ? "0" : "6 6",
+      fbLabel: closed ? "SENSOR feeds temperature back" : "no feedback (open loop)",
+      modesCount: Object.keys(this.state.modes).length,
+    };
+  }
+}
+</script>
+</body>
+</html>

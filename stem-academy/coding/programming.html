@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; }
+    a:hover { color: #1c4e7d; }
+    textarea { outline: none; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Programming">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">CODING</a> / PROGRAMMING</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d3a;">// PROGRAMMING STRAND — LEVEL L1 → L3</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Programming</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px;">A program is a list of instructions a computer follows exactly, in order. Every language — from snap-together blocks to Python — is built from three ideas: <strong>sequence</strong> (do things in order), <strong>selection</strong> (choose with <span style="font-family:'IBM Plex Mono',monospace;">if</span>), and <strong>iteration</strong> (repeat with a loop). Write real code in the lab below and watch it run one line at a time.</div>
+  </div>
+
+  <!-- FIG 01 — live code lab -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a;">// FIG. 01 — THE CODE LAB: WRITE IT, RUN IT, TRACE IT</div>
+        <div style="display: flex; gap: 8px;">
+          <button onClick="{{ onRun }}" style="min-height: 44px; border: 2px solid #2b2620; background: #2f7d3a; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">▶ RUN</button>
+          <button onClick="{{ onStep }}" style="min-height: 44px; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">{{ stepLabel }}</button>
+          <button onClick="{{ onReset }}" style="min-height: 44px; border: 2px solid #2b2620; background: #faf6ef; color: #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">↺ CLEAR OUTPUT</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; align-self: center; font-weight: 600;">LOAD EXAMPLE:</span>
+        <sc-for list="{{ presets }}" as="p" hint-placeholder-count="5">
+          <button onClick="{{ p.onClick }}" style="min-height: 44px; border: 1.5px solid #2b2620; background: {{ p.bg }}; color: {{ p.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 8px 12px;">{{ p.label }}</button>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <!-- editor + listing -->
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">YOUR PROGRAM — edit me</div>
+          <textarea onInput="{{ onCode }}" value="{{ codeVal }}" spellcheck="false" style="width: 100%; box-sizing: border-box; height: 230px; resize: vertical; background: #0f1218; color: #e6e1d6; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.5; padding: 12px;"></textarea>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">EXECUTING — current line highlighted</div>
+          <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 10px 0; max-height: 200px; overflow: auto;">
+            <sc-for list="{{ listing }}" as="ln" hint-placeholder-count="6">
+              <div style="display: flex; gap: 10px; padding: 1px 12px; background: {{ ln.bg }};">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4a5568; width: 22px; text-align: right; flex-shrink: 0; user-select: none;">{{ ln.n }}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.5; color: {{ ln.fg }}; white-space: pre;">{{ ln.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- output + trace -->
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">OUTPUT (what print shows)</div>
+          <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 12px; height: 152px; overflow: auto; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.55;">
+            <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+              <div style="color: #ff6b5a;">✗ {{ errorMsg }}</div>
+            </sc-if>
+            <sc-for list="{{ consoleLines }}" as="c" hint-placeholder-count="0">
+              <div style="color: #7ee39a;">{{ c }}</div>
+            </sc-for>
+            <sc-if value="{{ consoleEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="color: #4a5568;">— press RUN to see output —</div>
+            </sc-if>
+          </div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">VARIABLES (trace table) — {{ stepInfo }}</div>
+          <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 0; height: 180px; overflow: auto;">
+            <div style="display: grid; grid-template-columns: 1.1fr 1fr 0.8fr; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; position: sticky; top: 0;">
+              <span style="padding: 6px 10px;">NAME</span><span style="padding: 6px 10px;">VALUE</span><span style="padding: 6px 10px;">TYPE</span>
+            </div>
+            <sc-for list="{{ varsRows }}" as="v" hint-placeholder-count="0">
+              <div style="display: grid; grid-template-columns: 1.1fr 1fr 0.8fr; border-bottom: 1px solid #e0d8c9; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+                <span style="padding: 6px 10px; color: #2b2620; font-weight: 600;">{{ v.name }}</span>
+                <span style="padding: 6px 10px; color: #2f7d3a;">{{ v.val }}</span>
+                <span style="padding: 6px 10px; color: #7048a8;">{{ v.type }}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ varsEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #a89d8e;">No variables set yet.</div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156; line-height: 1.5;">LEGEND: <span style="color:#2f7d3a;">green</span> = output / values · <span style="color:#7048a8;">purple</span> = data type · orange row = the line running now. RUN executes to the end; STEP advances one line so you can watch variables change. Programs run: <strong>{{ runsCount }}</strong></div>
+    </div>
+  </div>
+
+  <!-- theory: three constructs -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a; margin-bottom: 12px;">// FIG. 02 — THE THREE BUILDING BLOCKS OF EVERY PROGRAM</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+      <div style="border: 2px solid #2b2620; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">1 · Sequence</div>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42;">Instructions run top to bottom, in order. Swap two lines and you can get a different answer — order matters.</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #0f1218; color: #7ee39a; padding: 10px; line-height: 1.6;">a = 3<br>b = 4<br>print(a + b)</div>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">2 · Selection</div>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42;">The program chooses a path with <span style="font-family:'IBM Plex Mono',monospace;">if … else</span>, based on whether a condition is true.</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #0f1218; color: #7ee39a; padding: 10px; line-height: 1.6;">if age &gt;= 18 then<br>&nbsp;&nbsp;print("adult")<br>else<br>&nbsp;&nbsp;print("child")<br>end</div>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">3 · Iteration</div>
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.5; color: #554c42;">A loop repeats lines so you don't write them out ten times. <span style="font-family:'IBM Plex Mono',monospace;">for</span> counts; <span style="font-family:'IBM Plex Mono',monospace;">while</span> repeats until a condition changes.</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; background: #0f1218; color: #7ee39a; padding: 10px; line-height: 1.6;">for i = 1 to 3<br>&nbsp;&nbsp;print(i)<br>end</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- theory: data types table -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a;">// TABLE 01 — DATA TYPES (what a variable can hold) — L3</div>
+      <div style="display: flex; flex-direction: column; border: 1.5px solid #2b2620; background: #fff;">
+        <div style="display: grid; grid-template-columns: 1fr 1.4fr 1fr; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+          <span style="padding: 8px 12px;">TYPE</span><span style="padding: 8px 12px;">HOLDS</span><span style="padding: 8px 12px;">EXAMPLE</span>
+        </div>
+        <sc-for list="{{ typeRows }}" as="t" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 1fr 1.4fr 1fr; border-top: 1px solid #e0d8c9; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px;">
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #7048a8;">{{ t.name }}</span>
+            <span style="padding: 8px 12px; color: #554c42;">{{ t.holds }}</span>
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; color: #2f7d3a;">{{ t.eg }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42;">Picking the right type matters: store a phone number as a <strong>string</strong> (it can start with 0 and you never add two phone numbers), but store a price as a <strong>real</strong> so you can do arithmetic. Named blocks of code — <strong>subroutines</strong> (<span style="font-family:'IBM Plex Mono',monospace;">procedure</span> for a job, <span style="font-family:'IBM Plex Mono',monospace;">function</span> when it returns a value) — let you write a task once and reuse it. Try the <em>Subroutines</em> example above.</div>
+    </div>
+  </div>
+
+  <!-- references -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="programming" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://www.bbc.co.uk/bitesize/topics/z3kxk7h" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Programming fundamentals ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Control_flow" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Control flow (sequence, selection, iteration) ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Data_type" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Data type ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA). The lab uses exam-style pseudocode; Python/other languages spell the keywords differently but the ideas are identical.</div>
+    </div>
+  </div>
+
+  <!-- next -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="algorithms.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Next: Algorithms &amp; Data (L1–L3) →</a>
+    <a href="computer-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Then: How Computers Work →</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;" style-hover="color: #2b2620;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / PROGRAMMING</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1080,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { code: "", trace: null, stepIndex: -1, error: null, runsCount: 0 };
+
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("programming");
+    this.setState({ code: this._egSeq() });
+  }
+
+  _egSeq() { return '# Sequence: runs top to bottom\nname = "Ada"\nage = 10\nprint("Hi " + name)\nprint("Next year you are " + (age + 1))'; }
+  _egLoop() { return '# Iteration: repeat with a loop\ntotal = 0\nfor i = 1 to 5\n  total = total + i\n  print("added " + i + ", total is " + total)\nnext i'; }
+  _egSel() { return '# Selection: the program chooses\nscore = 72\nif score >= 70 then\n  print("Pass with merit")\nelse\n  print("Keep practising")\nend if'; }
+  _egStr() { return '# Strings & data types\nword = "computer"\nprint("length: " + LEN(word))\nprint("shout: " + UPPER(word))\nprint("first 4: " + SUBSTRING(word, 1, 4))\npi = 3.14\nprint("pi rounds to " + INT(pi + 0.5))'; }
+  _egSub() { return '# Subroutines: name a block, reuse it\nprocedure greet(who)\n  print("Hello, " + who + "!")\nend procedure\n\ngreet("Ada")\ngreet("Grace")\n\nfunction square(n)\n  return n * n\nend function\n\nprint("square(6) = " + square(6))'; }
+
+  _typeOf(v) {
+    if (typeof v === "boolean") return "boolean";
+    if (typeof v === "number") return Number.isInteger(v) ? "integer" : "real";
+    return "string";
+  }
+  _disp(v) {
+    if (typeof v === "string") return '"' + v + '"';
+    if (typeof v === "boolean") return v ? "true" : "false";
+    return String(v);
+  }
+  _asStr(v) {
+    if (typeof v === "boolean") return v ? "true" : "false";
+    return String(v);
+  }
+
+  // ---- parser: source -> statement list + funcs ----
+  _parse(src) {
+    const raw = src.replace(/\r/g, "").split("\n");
+    const lines = raw.map((t, i) => ({ n: i + 1, s: t.trim() }));
+    const funcs = {};
+    let i = 0;
+    const first = (s) => s.split(/[\s(]/)[0].toLowerCase();
+    const parseBlock = (stops) => {
+      const out = [];
+      while (i < lines.length) {
+        const L = lines[i];
+        const s = L.s;
+        if (s === "" || s.startsWith("#")) { i++; continue; }
+        const kw = first(s);
+        if (stops.includes(kw)) return out;
+        if (kw === "for") {
+          const m = s.match(/^for\s+([A-Za-z_]\w*)\s*=\s*(.+?)\s+to\s+(.+)$/i);
+          if (!m) throw new Error("line " + L.n + ": for needs  for i = 1 to 5");
+          i++;
+          const body = parseBlock(["next", "end"]);
+          i++; // consume next/end
+          out.push({ t: "for", v: m[1], from: m[2], to: m[3], body, line: L.n });
+        } else if (kw === "while") {
+          const cond = s.slice(5).trim();
+          i++;
+          const body = parseBlock(["end", "endwhile"]);
+          i++;
+          out.push({ t: "while", cond, body, line: L.n });
+        } else if (kw === "if") {
+          const m = s.match(/^if\s+(.+?)\s+then$/i);
+          if (!m) throw new Error("line " + L.n + ": if needs  if x > 0 then");
+          i++;
+          const then = parseBlock(["else", "end", "endif"]);
+          let els = [];
+          if (i < lines.length && first(lines[i].s) === "else") { i++; els = parseBlock(["end", "endif"]); }
+          i++;
+          out.push({ t: "if", cond: m[1], then, els, line: L.n });
+        } else if (kw === "procedure" || kw === "function") {
+          const m = s.match(/^(procedure|function)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/i);
+          if (!m) throw new Error("line " + L.n + ": bad " + kw + " header");
+          i++;
+          const body = parseBlock(["end", "endprocedure", "endfunction"]);
+          i++;
+          funcs[m[2]] = { params: m[3].split(",").map(p => p.trim()).filter(Boolean), body };
+        } else if (kw === "return") {
+          out.push({ t: "return", expr: s.slice(6).trim(), line: L.n });
+          i++;
+        } else if (kw === "print" || kw === "output") {
+          let expr = s.replace(/^print\s*\(/i, "").replace(/^output\s+/i, "");
+          if (/^print/i.test(s)) expr = expr.replace(/\)\s*$/, "");
+          out.push({ t: "print", expr, line: L.n });
+          i++;
+        } else if (/^[A-Za-z_]\w*\s*=[^=]/.test(s)) {
+          const eq = s.indexOf("=");
+          out.push({ t: "assign", name: s.slice(0, eq).trim(), expr: s.slice(eq + 1).trim(), line: L.n });
+          i++;
+        } else if (/^[A-Za-z_]\w*\s*\(/.test(s)) {
+          out.push({ t: "call", expr: s, line: L.n });
+          i++;
+        } else {
+          throw new Error("line " + L.n + ": don't understand  " + s);
+        }
+      }
+      return out;
+    };
+    const stmts = parseBlock([]);
+    return { stmts, funcs };
+  }
+
+  // ---- expression evaluator ----
+  _tokens(str) {
+    const re = /\s*("(?:[^"\\]|\\.)*"|\d+\.\d+|\d+|>=|<=|==|!=|<>|[-+*/%(),<>]|[A-Za-z_]\w*)/g;
+    const out = []; let m;
+    while ((m = re.exec(str)) !== null) out.push(m[1]);
+    return out;
+  }
+  _eval(str, env) {
+    const tk = this._tokens(str); let p = 0;
+    const peek = () => tk[p];
+    const low = (x) => (x || "").toLowerCase();
+    const eat = () => tk[p++];
+    const self = this;
+    function primary() {
+      let t = peek();
+      if (t === undefined) throw new Error("unexpected end of expression");
+      if (t === "(") { eat(); const v = orE(); if (peek() !== ")") throw new Error("missing )"); eat(); return v; }
+      if (low(t) === "not") { eat(); return !truth(primary()); }
+      if (t === "-") { eat(); return -Number(primary()); }
+      if (/^"/.test(t)) { eat(); return t.slice(1, -1).replace(/\\n/g, "\n").replace(/\\"/g, '"'); }
+      if (/^\d/.test(t)) { eat(); return Number(t); }
+      if (low(t) === "true") { eat(); return true; }
+      if (low(t) === "false") { eat(); return false; }
+      if (/^[A-Za-z_]/.test(t)) {
+        eat();
+        if (peek() === "(") {
+          eat(); const args = [];
+          if (peek() !== ")") { args.push(orE()); while (peek() === ",") { eat(); args.push(orE()); } }
+          if (peek() !== ")") throw new Error("missing ) after " + t); eat();
+          return self._callFn(t, args, env);
+        }
+        if (t in env.vars) return env.vars[t];
+        throw new Error("'" + t + "' has no value yet");
+      }
+      throw new Error("unexpected '" + t + "'");
+    }
+    function truth(v) { return typeof v === "boolean" ? v : !!v; }
+    function mulE() {
+      let v = primary();
+      while (["*", "/", "%"].includes(peek()) || ["mod", "div"].includes(low(peek()))) {
+        const op = eat().toLowerCase(); const r = primary();
+        if (op === "*") v = v * r; else if (op === "/") v = v / r;
+        else if (op === "%" || op === "mod") v = v % r; else v = Math.trunc(v / r);
+      }
+      return v;
+    }
+    function addE() {
+      let v = mulE();
+      while (peek() === "+" || peek() === "-") {
+        const op = eat(); const r = mulE();
+        if (op === "+") v = (typeof v === "string" || typeof r === "string") ? self._asStr(v) + self._asStr(r) : v + r;
+        else v = v - r;
+      }
+      return v;
+    }
+    function cmpE() {
+      let v = addE();
+      while ([">", "<", ">=", "<=", "==", "!=", "<>"].includes(peek())) {
+        const op = eat(); const r = addE();
+        if (op === ">") v = v > r; else if (op === "<") v = v < r;
+        else if (op === ">=") v = v >= r; else if (op === "<=") v = v <= r;
+        else if (op === "==") v = v === r; else v = v !== r;
+      }
+      return v;
+    }
+    function andE() { let v = cmpE(); while (low(peek()) === "and") { eat(); const r = cmpE(); v = truth(v) && truth(r); } return v; }
+    function orE() { let v = andE(); while (low(peek()) === "or") { eat(); const r = andE(); v = truth(v) || truth(r); } return v; }
+    const val = orE();
+    if (p < tk.length) throw new Error("unexpected '" + tk[p] + "'");
+    return val;
+  }
+  _callFn(name, args, env) {
+    const B = { LEN: 1, UPPER: 1, LOWER: 1, SUBSTRING: 3, INT: 1, STR: 1 };
+    const up = name.toUpperCase();
+    if (up in B) {
+      if (up === "LEN") return String(args[0]).length;
+      if (up === "UPPER") return String(args[0]).toUpperCase();
+      if (up === "LOWER") return String(args[0]).toLowerCase();
+      if (up === "SUBSTRING") return String(args[0]).substr(args[1] - 1, args[2]);
+      if (up === "INT") return Math.trunc(Number(args[0]));
+      if (up === "STR") return this._asStr(args[0]);
+    }
+    const fn = env.funcs[name];
+    if (!fn) throw new Error("no subroutine called '" + name + "'");
+    const local = { vars: {}, funcs: env.funcs, out: env.out, trace: env.trace };
+    fn.params.forEach((pnm, k) => { local.vars[pnm] = args[k]; });
+    try { this._execList(fn.body, local); }
+    catch (e) { if (e && e.__return !== undefined) return e.__return; throw e; }
+    return undefined;
+  }
+
+  _snap(vars) { return Object.keys(vars).map(k => ({ name: k, val: this._disp(vars[k]), type: this._typeOf(vars[k]) })); }
+  _frame(env, line) {
+    env.trace.push({ line, vars: this._snap(env.vars), out: env.out.slice() });
+    if (env.trace.length > 800) throw new Error("that runs for too many steps to trace — try a smaller loop");
+  }
+  _execList(list, env) { for (const st of list) this._execOne(st, env); }
+  _execOne(st, env) {
+    if (st.t === "assign") { env.vars[st.name] = this._eval(st.expr, env); this._frame(env, st.line); }
+    else if (st.t === "print") { env.out.push(this._asStr(this._eval(st.expr, env))); this._frame(env, st.line); }
+    else if (st.t === "call") { this._eval(st.expr, env); this._frame(env, st.line); }
+    else if (st.t === "return") { const e = new Error("return"); e.__return = st.expr === "" ? undefined : this._eval(st.expr, env); throw e; }
+    else if (st.t === "if") {
+      this._frame(env, st.line);
+      if (this._eval(st.cond, env)) this._execList(st.then, env); else this._execList(st.els, env);
+    } else if (st.t === "for") {
+      const from = this._eval(st.from, env), to = this._eval(st.to, env);
+      for (let k = from; k <= to; k++) { env.vars[st.v] = k; this._frame(env, st.line); this._execList(st.body, env); }
+    } else if (st.t === "while") {
+      let guard = 0;
+      while (this._eval(st.cond, env)) { this._frame(env, st.line); this._execList(st.body, env); if (++guard > 400) throw new Error("while loop didn't stop (check the condition)"); }
+    }
+  }
+
+  _build() {
+    try {
+      const { stmts, funcs } = this._parse(this.state.code);
+      const env = { vars: {}, funcs, out: [], trace: [] };
+      this._execList(stmts, env);
+      env.trace.push({ line: -1, vars: this._snap(env.vars), out: env.out.slice(), done: true });
+      return { trace: env.trace, error: null };
+    } catch (e) { return { trace: null, error: e.message }; }
+  }
+
+  onRunClick() {
+    const r = this._build();
+    const runs = this.state.runsCount + (r.error ? 0 : 1);
+    if (!r.error && runs >= 3 && window.Progress) window.Progress.markCompleted("programming", { via: "ran-programs" });
+    this.setState({ trace: r.trace, error: r.error, stepIndex: r.trace ? r.trace.length - 1 : -1, runsCount: runs });
+  }
+  onStepClick() {
+    let { trace, stepIndex } = this.state;
+    if (!trace) {
+      const r = this._build();
+      if (r.error) { this.setState({ error: r.error, trace: null, stepIndex: -1 }); return; }
+      const runs = this.state.runsCount + 1;
+      if (runs >= 3 && window.Progress) window.Progress.markCompleted("programming", { via: "ran-programs" });
+      this.setState({ trace: r.trace, error: null, stepIndex: 0, runsCount: runs });
+      return;
+    }
+    if (stepIndex < trace.length - 1) this.setState({ stepIndex: stepIndex + 1 });
+  }
+
+  renderVals() {
+    const { code, trace, stepIndex, error } = this.state;
+    const frame = trace && stepIndex >= 0 ? trace[stepIndex] : null;
+    const activeLine = frame && !frame.done ? frame.line : -1;
+
+    const listing = code.split("\n").map((text, k) => {
+      const n = k + 1, on = n === activeLine;
+      return { n, text: text === "" ? " " : text, bg: on ? "#e8590c" : "transparent", fg: on ? "#fff" : "#c9c3b6" };
+    });
+
+    const consoleLines = frame ? frame.out : [];
+    const varsRows = frame ? frame.vars : [];
+
+    let stepInfo = "not run";
+    if (frame && frame.done) stepInfo = "finished · " + (trace.length - 1) + " steps";
+    else if (frame) stepInfo = "step " + (stepIndex + 1) + " / " + (trace.length - 1);
+
+    const mk = (label, fn, code) => ({ label, onClick: () => this.setState({ code, trace: null, stepIndex: -1, error: null }), bg: "#faf6ef", fg: "#2b2620" });
+
+    return {
+      codeVal: code,
+      onCode: (e) => this.setState({ code: e.target.value, trace: null, stepIndex: -1, error: null }),
+      onRun: () => this.onRunClick(),
+      onStep: () => this.onStepClick(),
+      stepLabel: trace && !trace[stepIndex]?.done ? "→ STEP" : "→ STEP",
+      onReset: () => this.setState({ trace: null, stepIndex: -1, error: null }),
+      presets: [
+        mk("L1 · SEQUENCE", 0, this._egSeq()),
+        mk("L2 · LOOP", 0, this._egLoop()),
+        mk("L2 · IF/ELSE", 0, this._egSel()),
+        mk("L3 · STRINGS", 0, this._egStr()),
+        mk("L3 · SUBROUTINES", 0, this._egSub()),
+      ],
+      listing, consoleLines,
+      consoleEmpty: !frame && !error,
+      hasError: !!error, errorMsg: error || "",
+      varsRows, varsEmpty: !!frame && varsRows.length === 0,
+      stepInfo, runsCount: this.state.runsCount,
+      typeRows: [
+        { name: "integer", holds: "a whole number", eg: "42" },
+        { name: "real", holds: "a number with a decimal point", eg: "3.14" },
+        { name: "string", holds: "text — letters, symbols", eg: '"hello"' },
+        { name: "boolean", holds: "true or false", eg: "true" },
+        { name: "char", holds: "a single character", eg: "'A'" },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

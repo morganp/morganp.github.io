@@ -227,7 +227,21 @@ function TweaksPanel({ title = 'Tweaks', children }) {
     window.addEventListener('mouseup', up);
   };
 
-  if (!open) return null;
+  // Standalone (no host frame): offer a visible toggle, since no host toolbar exists.
+  const standalone = window.parent === window;
+  if (!open) {
+    if (!standalone) return null;
+    return (
+      <button aria-label={'Open ' + title}
+              onClick={() => setOpen(true)}
+              style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 2147483646,
+                       padding: '8px 14px', borderRadius: 999, cursor: 'pointer',
+                       font: '500 12px "DM Mono", monospace', border: '1px solid #8886',
+                       background: '#fffc', color: '#222', backdropFilter: 'blur(6px)' }}>
+        {title}
+      </button>
+    );
+  }
   return (
     <>
       <style>{__TWEAKS_STYLE}</style>
@@ -335,7 +349,8 @@ function TweakRadio({ label, value, options, onChange }) {
              style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
                       width: `calc((100% - 4px) / ${n})` }} />
         {opts.map((o) => (
-          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}
+                  style={n >= 5 ? { padding: '4px 1px', fontSize: '10.5px', overflowWrap: 'normal' } : undefined}>
             {o.label}
           </button>
         ))}

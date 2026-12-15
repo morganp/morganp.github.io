@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1c4e7d; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Algorithms & Data">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="coding.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">CODING</a> / ALGORITHMS &amp; DATA</span>
+      <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CODING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// ALGORITHMS &amp; DATA STRAND — LEVEL L1 → L3</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Algorithms &amp; data</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px;">An <strong>algorithm</strong> is a precise recipe: a finite list of unambiguous steps that solves a problem. The same job can be done by different algorithms — some far faster than others. Watch three sorting algorithms race, then see why a <strong>binary search</strong> finds a name in a million-long list in about 20 looks.</div>
+  </div>
+
+  <!-- FIG 01 — sorting visualiser -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// FIG. 01 — SORTING VISUALISER (L2 → L3)</div>
+        <div style="display: flex; gap: 8px;">
+          <button onClick="{{ onPlay }}" style="min-height: 44px; border: 2px solid #2b2620; background: {{ playBg }}; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">{{ playLabel }}</button>
+          <button onClick="{{ onStep }}" style="min-height: 44px; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">→ STEP</button>
+          <button onClick="{{ onShuffle }}" style="min-height: 44px; border: 2px solid #2b2620; background: #faf6ef; color: #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 10px 16px;">⇄ SHUFFLE</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <sc-for list="{{ algos }}" as="a" hint-placeholder-count="4">
+          <button onClick="{{ a.onClick }}" style="min-height: 44px; border: 2px solid #2b2620; background: {{ a.bg }}; color: {{ a.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; padding: 9px 14px;">{{ a.label }}</button>
+        </sc-for>
+      </div>
+
+      <div style="background: #0f1218; border: 1.5px solid #2b2620; padding: 18px 14px 10px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 240px;">
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="8">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; max-width: 60px;">
+            <div style="width: 100%; height: {{ b.h }}px; background: {{ b.color }}; border: 1.5px solid #0f1218; border-radius: 2px 2px 0 0;"></div>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: {{ b.labelColor }}; font-weight: 600;">{{ b.val }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">COMPARISONS <strong style="color:#7048a8; font-size: 15px;">{{ comps }}</strong></div>
+        <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">SWAPS/MOVES <strong style="color:#e8590c; font-size: 15px;">{{ swaps }}</strong></div>
+        <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">STEP <strong style="font-size: 15px;">{{ stepNo }}</strong> / {{ stepTot }}</div>
+        <div style="flex: 1; min-width: 200px; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; color: #554c42; font-weight: 500;">{{ note }}</div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">LEGEND: <span style="color:#e8590c;">orange bars</span> = being compared/moved now · <span style="color:#2f7d3a;">green bars</span> = in final sorted position · grey = not yet touched. Algorithms tried: {{ triedCount }} / 3</div>
+    </div>
+  </div>
+
+  <!-- FIG 02 — search race -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// FIG. 02 — SEARCH RACE: LINEAR vs BINARY (L3)</div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">FIND:</span>
+          <sc-for list="{{ targets }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.onClick }}" style="min-height: 44px; min-width: 44px; border: 2px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; padding: 8px 12px;">{{ t.label }}</button>
+          </sc-for>
+          <button onClick="{{ onSearchStep }}" style="min-height: 44px; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 12px;">→ STEP</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2b2620; font-weight: 600;">LINEAR SEARCH — check every item from the left</div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+          <sc-for list="{{ linCells }}" as="c" hint-placeholder-count="15">
+            <div style="width: 40px; height: 44px; display: grid; place-items: center; border: 2px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;">{{ c.v }}</div>
+          </sc-for>
+        </div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">Looks so far: <strong style="color:#e8590c;">{{ linCount }}</strong> — {{ linMsg }}</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2b2620; font-weight: 600;">BINARY SEARCH — jump to the middle, throw away half each time (list must be sorted)</div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+          <sc-for list="{{ binCells }}" as="c" hint-placeholder-count="15">
+            <div style="width: 40px; height: 44px; display: grid; place-items: center; border: 2px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; opacity: {{ c.op }};">{{ c.v }}</div>
+          </sc-for>
+        </div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">Looks so far: <strong style="color:#2f7d3a;">{{ binCount }}</strong> — {{ binMsg }}</div>
+      </div>
+
+      <div style="border: 1.5px solid #2b2620; background: #f6efe2; padding: 12px 14px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42;">{{ raceVerdict }}</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">LEGEND: <span style="color:#e8590c;">orange</span> = the item being checked · faded cells = the half binary search has ruled out · <span style="color:#2f7d3a;">green</span> = found it.</div>
+    </div>
+  </div>
+
+  <!-- theory: complexity + structures -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// TABLE 01 — HOW MUCH WORK? (WORST CASE)</div>
+      <div style="display: flex; flex-direction: column; border: 1.5px solid #2b2620; background: #fff;">
+        <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.6fr; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+          <span style="padding: 8px 12px;">ALGORITHM</span><span style="padding: 8px 12px;">STEPS FOR n</span><span style="padding: 8px 12px;">GOOD FOR</span>
+        </div>
+        <sc-for list="{{ bigO }}" as="r" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1.6fr; border-top: 1px solid #e0d8c9; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px;">
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #7048a8;">{{ r.name }}</span>
+            <span style="padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; color: #e8590c;">{{ r.big }}</span>
+            <span style="padding: 8px 12px; color: #554c42;">{{ r.good }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42;">Data structures decide how your algorithm can work. An <strong>array</strong> (or list) is a numbered row of same-typed items — perfect for searching and sorting. A <strong>record</strong> groups different-typed fields about one thing (a pupil's name, age and form). A <strong>stack</strong> is last-in-first-out (undo); a <strong>queue</strong> is first-in-first-out (a print queue). <strong>Debugging</strong> means hunting the step where reality and your plan diverge — a trace table (see the Programming lab) shows exactly which line broke.</div>
+    </div>
+  </div>
+
+  <!-- references -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="algorithms" bank="../lib/checks/coding.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://www.bbc.co.uk/bitesize/topics/zjdg9j6" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Algorithms ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Sorting_algorithm" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Sorting algorithm ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Binary_search_algorithm" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Binary search ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA) — boards differ on which sorts you must know (AQA: bubble &amp; merge; OCR: bubble, insertion &amp; merge).</div>
+    </div>
+  </div>
+
+  <!-- next -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="logic-gates.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Next: Boolean Logic &amp; Gates (L3) →</a>
+    <a href="computer-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Then: How Computers Work →</a>
+    <a href="coding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;" style-hover="color: #2b2620;">Coding map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>CODING / ALGORITHMS &amp; DATA</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1080,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = {
+    algo: "bubble", base: [5, 2, 8, 1, 6, 3, 7, 4],
+    steps: [], idx: 0, playing: false, tried: {},
+    sarr: [3, 8, 12, 15, 21, 27, 34, 41, 48, 55, 63, 70, 78, 86, 94],
+    target: 63, sstep: 0,
+  };
+
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("algorithms");
+    this.setState({ steps: this._gen("bubble", this.state.base) });
+  }
+  componentWillUnmount() { if (this._t) clearInterval(this._t); }
+
+  _gen(algo, src) {
+    const a = src.slice(), steps = [], n = a.length;
+    let comps = 0, swaps = 0;
+    const push = (comparing, sortedFrom, sortedTo, note) => steps.push({ arr: a.slice(), comparing: comparing || [], sortedFrom, sortedTo, note, comps, swaps });
+    if (algo === "bubble") {
+      for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - 1 - i; j++) {
+          comps++; push([j, j + 1], n - i, n - 1, "Compare " + a[j] + " and " + a[j + 1]);
+          if (a[j] > a[j + 1]) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; swaps++; push([j, j + 1], n - i, n - 1, a[j] + " is smaller — swap them"); }
+        }
+      }
+    } else if (algo === "insertion") {
+      for (let i = 1; i < n; i++) {
+        const key = a[i]; let j = i - 1;
+        push([i], 0, i - 1, "Take " + key + " and slot it into the sorted left part");
+        while (j >= 0 && a[j] > key) { comps++; a[j + 1] = a[j]; swaps++; push([j, j + 1], 0, i, "Shift " + a[j + 1] + " right to make room"); j--; }
+        a[j + 1] = key; push([j + 1], 0, i, "Place " + key);
+      }
+    } else if (algo === "selection") {
+      for (let i = 0; i < n - 1; i++) {
+        let min = i;
+        for (let j = i + 1; j < n; j++) { comps++; push([min, j], 0, i - 1, "Hunting for the smallest — checking " + a[j]); if (a[j] < a[min]) min = j; }
+        if (min !== i) { [a[i], a[min]] = [a[min], a[i]]; swaps++; push([i, min], 0, i, "Smallest is " + a[i] + " — swap it into place"); }
+      }
+    } else if (algo === "merge") {
+      const ms = (lo, hi) => {
+        if (hi - lo < 1) return;
+        const mid = (lo + hi) >> 1; ms(lo, mid); ms(mid + 1, hi);
+        const L = a.slice(lo, mid + 1), R = a.slice(mid + 1, hi + 1);
+        let i = 0, j = 0, k = lo;
+        while (i < L.length && j < R.length) { comps++; if (L[i] <= R[j]) a[k] = L[i++]; else a[k] = R[j++]; push([k], -1, -1, "Merging the piece [" + (lo + 1) + "–" + (hi + 1) + "] into order"); k++; }
+        while (i < L.length) { a[k] = L[i++]; push([k], -1, -1, "Copying the rest of the left piece"); k++; }
+        while (j < R.length) { a[k] = R[j++]; push([k], -1, -1, "Copying the rest of the right piece"); k++; }
+      };
+      ms(0, n - 1);
+    }
+    push([], 0, n - 1, "Sorted! " + comps + " comparisons, " + swaps + " moves.");
+    return steps;
+  }
+
+  _play() {
+    if (this._t) clearInterval(this._t);
+    this._t = setInterval(() => {
+      if (this.state.idx >= this.state.steps.length - 1) { clearInterval(this._t); this.setState({ playing: false }); return; }
+      this.setState({ idx: this.state.idx + 1 });
+    }, 420);
+  }
+  onPlay() {
+    if (this.state.playing) { if (this._t) clearInterval(this._t); this.setState({ playing: false }); return; }
+    let idx = this.state.idx; if (idx >= this.state.steps.length - 1) idx = 0;
+    const tried = { ...this.state.tried, [this.state.algo]: true };
+    if (Object.keys(tried).length >= 3 && window.Progress) window.Progress.markCompleted("algorithms", { via: "sorts" });
+    this.setState({ playing: true, idx, tried }, () => this._play());
+  }
+  onStep() {
+    if (this._t) clearInterval(this._t);
+    const tried = { ...this.state.tried, [this.state.algo]: true };
+    if (Object.keys(tried).length >= 3 && window.Progress) window.Progress.markCompleted("algorithms", { via: "sorts" });
+    this.setState({ playing: false, idx: Math.min(this.state.idx + 1, this.state.steps.length - 1), tried });
+  }
+  onShuffle() {
+    if (this._t) clearInterval(this._t);
+    const base = [1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
+    this.setState({ base, steps: this._gen(this.state.algo, base), idx: 0, playing: false });
+  }
+  setAlgo(algo) {
+    if (this._t) clearInterval(this._t);
+    this.setState({ algo, steps: this._gen(algo, this.state.base), idx: 0, playing: false });
+  }
+
+  _search(target) {
+    const arr = this.state.sarr;
+    const lin = []; for (let i = 0; i < arr.length; i++) { lin.push({ i, found: arr[i] === target }); if (arr[i] === target) break; }
+    const bin = []; let lo = 0, hi = arr.length - 1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; const f = arr[mid] === target; bin.push({ lo, mid, hi, found: f }); if (f) break; if (arr[mid] < target) lo = mid + 1; else hi = mid - 1; }
+    return { lin, bin };
+  }
+
+  renderVals() {
+    const { steps, idx, base, algo, sarr, target, sstep } = this.state;
+    const fr = steps[idx] || { arr: base, comparing: [], sortedFrom: 99, sortedTo: -1, note: "", comps: 0, swaps: 0 };
+    const maxV = Math.max(...base, 8);
+    const bars = fr.arr.map((v, k) => {
+      const comparing = fr.comparing.includes(k);
+      const sorted = fr.sortedFrom >= 0 && k >= fr.sortedFrom && k <= fr.sortedTo;
+      const color = comparing ? "#e8590c" : sorted ? "#2f7d3a" : "#5a6472";
+      return { val: v, h: Math.round(28 + (v / maxV) * 170), color, labelColor: comparing ? "#e8590c" : sorted ? "#7ee39a" : "#8a93a3" };
+    });
+
+    const A = (id, label) => ({ label, onClick: () => this.setAlgo(id), bg: algo === id ? "#7048a8" : "#faf6ef", fg: algo === id ? "#fff" : "#2b2620" });
+
+    // search
+    const { lin, bin } = this._search(target);
+    const linCur = lin[Math.min(sstep, lin.length - 1)];
+    const binCur = bin[Math.min(sstep, bin.length - 1)];
+    const linShown = Math.min(sstep, lin.length - 1);
+    const binShown = Math.min(sstep, bin.length - 1);
+    const linCells = sarr.map((v, k) => {
+      const active = k === linCur.i && linShown >= 0;
+      const done = k < linCur.i || (linCur.found && k === linCur.i);
+      const isFound = linCur.found && k === linCur.i && linShown >= 0;
+      return { v, bg: isFound ? "#2f7d3a" : active ? "#e8590c" : "#fff", fg: (isFound || active) ? "#fff" : "#2b2620" };
+    });
+    const binCells = sarr.map((v, k) => {
+      const inRange = k >= binCur.lo && k <= binCur.hi;
+      const isMid = k === binCur.mid;
+      const isFound = binCur.found && k === binCur.mid;
+      return { v, op: inRange ? 1 : 0.28, bg: isFound ? "#2f7d3a" : isMid ? "#e8590c" : "#fff", fg: (isFound || isMid) ? "#fff" : "#2b2620" };
+    });
+    const linDone = linCur.found && linShown >= lin.length - 1;
+    const binDone = binCur.found && binShown >= bin.length - 1;
+    const notFound = lin.length && !lin[lin.length - 1].found;
+    const linMsg = notFound ? (linShown >= lin.length - 1 ? "checked all " + sarr.length + ", not in the list" : "checking left to right…") : (linDone ? "found at position " + (linCur.i + 1) + "!" : "checking left to right…");
+    const binMsg = notFound ? (binShown >= bin.length - 1 ? "ruled out everything, not in the list" : "halving the search…") : (binDone ? "found at position " + (binCur.mid + 1) + "!" : "checking the middle, discarding a half…");
+    const raceVerdict = "Both search a " + sarr.length + "-item list. Linear can need up to " + sarr.length + " looks; binary needs at most " + bin.length + " because each look throws away half. Double the list and linear doubles its work — binary adds just one more look. That is the power of log₂(n).";
+
+    const T = (v) => ({ label: String(v), onClick: () => this.setState({ target: v, sstep: 0 }), bg: target === v ? "#7048a8" : "#faf6ef", fg: target === v ? "#fff" : "#2b2620" });
+
+    return {
+      onPlay: () => this.onPlay(), onStep: () => this.onStep(), onShuffle: () => this.onShuffle(),
+      playLabel: this.state.playing ? "❚❚ PAUSE" : "▶ PLAY", playBg: this.state.playing ? "#2b2620" : "#7048a8",
+      algos: [A("bubble", "BUBBLE"), A("insertion", "INSERTION"), A("selection", "SELECTION"), A("merge", "MERGE")],
+      bars, comps: fr.comps, swaps: fr.swaps, stepNo: idx, stepTot: steps.length - 1, note: fr.note,
+      triedCount: Object.keys(this.state.tried).length,
+      targets: [T(15), T(63), T(94), T(50)],
+      onSearchStep: () => this.setState({ sstep: this.state.sstep + 1 }),
+      linCells, binCells, linCount: linShown + 1, binCount: binShown + 1, linMsg, binMsg, raceVerdict,
+      bigO: [
+        { name: "Linear search", big: "n", good: "any list, even unsorted" },
+        { name: "Binary search", big: "log n", good: "sorted lists — very fast" },
+        { name: "Bubble sort", big: "n²", good: "tiny lists, easy to code" },
+        { name: "Insertion sort", big: "n²", good: "small or nearly-sorted lists" },
+        { name: "Merge sort", big: "n log n", good: "big lists — scales well" },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

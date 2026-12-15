@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Mechanics: Kinematics">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / MECHANICS: KINEMATICS</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #8a5a00;">// MOTION IN A STRAIGHT LINE — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Mechanics: kinematics</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Kinematics describes motion without asking what causes it. One graph holds almost everything: on a <b>velocity–time graph</b>, the <b>gradient</b> is the acceleration and the <b>area underneath</b> is the displacement. When the acceleration is constant, five quantities (s, u, v, a, t) are linked by the <b>suvat</b> equations.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a5a00;">// GRAPH 01 — BUILD A JOURNEY ON A VELOCITY–TIME GRAPH</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #554c42;">Drag the five black points up or down to set the velocity every 5 seconds. Drag one below zero and the car reverses.</div>
+      <svg viewBox="0 0 640 300" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerLeave="{{ onUp }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; touch-action: none; user-select: none; cursor: ns-resize;">
+        <sc-for list="{{ vTicks }}" as="g" hint-placeholder-count="6">
+          <line x1="70" y1="{{ g.y }}" x2="620" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <line x1="64" y1="{{ g.y }}" x2="70" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="60" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ tTicks }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="30" x2="{{ g.x }}" y2="250" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="266" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ areas }}" as="ar" hint-placeholder-count="4">
+          <polygon points="{{ ar.pts }}" fill="{{ ar.fill }}" fill-opacity="0.32"></polygon>
+        </sc-for>
+        <line x1="70" y1="{{ zeroY }}" x2="620" y2="{{ zeroY }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="70" y1="30" x2="70" y2="250" stroke="#2b2620" stroke-width="2"></line>
+        <polyline points="{{ vLine }}" fill="none" stroke="#2b2620" stroke-width="3"></polyline>
+        <sc-for list="{{ gradLabels }}" as="gl" hint-placeholder-count="4">
+          <text x="{{ gl.x }}" y="{{ gl.y }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#7048a8">{{ gl.label }}</text>
+        </sc-for>
+        <line x1="{{ curX }}" y1="30" x2="{{ curX }}" y2="250" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 4"></line>
+        <sc-for list="{{ knots }}" as="k" hint-placeholder-count="5">
+          <circle cx="{{ k.x }}" cy="{{ k.y }}" r="18" fill="#2b2620" fill-opacity="0.08"></circle>
+          <circle cx="{{ k.x }}" cy="{{ k.y }}" r="8" fill="#2b2620" stroke="#faf6ef" stroke-width="2"></circle>
+        </sc-for>
+        <text x="345" y="290" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time, t (s)</text>
+        <text x="16" y="140" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 140)">velocity, v (m/s)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(232,89,12,0.32); border: 1.5px solid #2b2620;"></span>area above the axis = forward displacement</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: rgba(42,111,176,0.32); border: 1.5px solid #2b2620;"></span>area below the axis = backward displacement</span>
+        <span style="display: flex; align-items: center; gap: 6px; color: #7048a8;"><b>a = …</b> gradient of each segment (m/s²)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #e8590c;"></span>time cursor</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e8590c;">TIME CURSOR t — WATCH THE CAR BELOW</span><input type="range" min="0" max="20" step="0.25" value="{{ cur }}" onInput="{{ onCur }}" style="accent-color: #e8590c; width: 100%; max-width: 560px; height: 44px; margin: 0;"></div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a5a00;">// FIG. 01 — WHERE THE CAR IS AT TIME t</div>
+      <svg viewBox="0 0 640 100" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="30" y="56" width="580" height="20" fill="#d8d0c4"></rect>
+        <line x1="30" y1="66" x2="610" y2="66" stroke="#faf6ef" stroke-width="2" stroke-dasharray="14 10"></line>
+        <line x1="{{ road0 }}" y1="40" x2="{{ road0 }}" y2="84" stroke="#2b2620" stroke-width="2.5"></line>
+        <text x="{{ road0 }}" y="96" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">start, s = 0</text>
+        <rect x="{{ carX0 }}" y="36" width="36" height="20" fill="#e8590c" stroke="#2b2620" stroke-width="2"></rect>
+        <circle cx="{{ carW1 }}" cy="58" r="5" fill="#2b2620"></circle>
+        <circle cx="{{ carW2 }}" cy="58" r="5" fill="#2b2620"></circle>
+        <sc-if value="{{ vArrow.show }}">
+          <line x1="{{ vArrow.x1 }}" y1="24" x2="{{ vArrow.x2 }}" y2="24" stroke="#2b2620" stroke-width="3"></line>
+          <polygon points="{{ vArrow.head }}" fill="#2b2620"></polygon>
+        </sc-if>
+        <text x="610" y="16" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ roadScale }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 10px; background: #e8590c; border: 1.5px solid #2b2620;"></span>the car at time t</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>→ its velocity (arrow length ∝ speed)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">AT t = {{ cur }} s</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">s = {{ sNow }} m</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">v = {{ vNow }} m/s · a = {{ aNow }} m/s²</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">WHOLE JOURNEY: DISPLACEMENT</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ dispStr }} m</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">orange area − blue area</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">WHOLE JOURNEY: DISTANCE</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ distStr }} m</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">orange area + blue area</span>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ vtNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a5a00;">// FIG. 02 — THE SUVAT SOLVER: PICK ANY 3, GET THE OTHER 2</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">I KNOW…</span>
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+          <div onClick="{{ c.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ c.label }}</div>
+        </sc-for>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ pickCol }}; font-weight: 600;">{{ pickMsg }}</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">OR TRY A PROBLEM</span>
+        <sc-for list="{{ presets }}" as="p" hint-placeholder-count="3">
+          <div onClick="{{ p.onPick }}" style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; padding: 10px 12px; border: 1.5px dashed #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ p.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <sc-for list="{{ sliders }}" as="sl" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">{{ sl.name }}</span><input type="range" min="{{ sl.min }}" max="{{ sl.max }}" step="{{ sl.step }}" value="{{ sl.val }}" onInput="{{ sl.onInput }}" style="accent-color: #8a5a00; width: 170px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ sl.show }}</span></div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;">
+        <sc-for list="{{ eqs }}" as="e" hint-placeholder-count="5">
+          <div style="border: 2px solid {{ e.border }}; background: {{ e.bg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; color: {{ e.fg }};">{{ e.eq }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: {{ e.fg }};">{{ e.note }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">WORKING</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7; color: #2b2620; white-space: pre-line;">{{ working }}</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div onClick="{{ onRun }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">▶ RUN THE CAR</div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ runInfo }}</span>
+      </div>
+      <svg viewBox="0 0 640 90" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="30" y="50" width="580" height="18" fill="#d8d0c4"></rect>
+        <line x1="30" y1="59" x2="610" y2="59" stroke="#faf6ef" stroke-width="2" stroke-dasharray="14 10"></line>
+        <line x1="{{ sv0 }}" y1="34" x2="{{ sv0 }}" y2="76" stroke="#2b2620" stroke-width="2.5"></line>
+        <line x1="{{ svEnd }}" y1="34" x2="{{ svEnd }}" y2="76" stroke="#2f7d3a" stroke-width="2.5" stroke-dasharray="4 3"></line>
+        <text x="{{ sv0 }}" y="88" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">0 m</text>
+        <text x="{{ svEnd }}" y="88" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2f7d3a">{{ svEndLabel }}</text>
+        <rect x="{{ svCarX }}" y="30" width="36" height="20" fill="#8a5a00" stroke="#2b2620" stroke-width="2"></rect>
+        <circle cx="{{ svW1 }}" cy="52" r="5" fill="#2b2620"></circle>
+        <circle cx="{{ svW2 }}" cy="52" r="5" fill="#2b2620"></circle>
+        <text x="610" y="16" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ svClock }}</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 10px; background: #8a5a00; border: 1.5px solid #2b2620;"></span>car obeying your s, u, v, a, t</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 14px; border-left: 2.5px dashed #2f7d3a;"></span>predicted final displacement s</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="2">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a5a00;">// TABLE 01 — READING MOTION GRAPHS</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">GRAPH</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">GRADIENT =</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">AREA UNDER =</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">displacement–time</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">velocity (m/s)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">no useful meaning</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">velocity–time</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">acceleration (m/s²)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">displacement (m)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">acceleration–time</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">rate of change of a</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">change in velocity (m/s)</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">"Gradient" is differentiation and "area" is integration: v = ds/dt and a = dv/dt. When the acceleration is <b>not</b> constant you must use calculus rather than suvat. See <a href="functions-calculus.html">Functions &amp; differentiation</a>.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #8a5a00;">WHERE THE SUVAT EQUATIONS COME FROM</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Draw one straight segment on GRAPH 01, starting at velocity u and ending at v after time t. Its <b>gradient</b> is a = (v − u) ÷ t, which rearranges to <b>v = u + at</b>. The <b>area</b> under it is a trapezium, giving <b>s = ½(u + v)t</b>. Substitute one equation into the other to get the remaining three.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;"><b>Signs matter.</b> s, u, v and a are vectors: choose a positive direction and stick to it. For a ball thrown upwards, if up is positive then a = −9.8 m/s².</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Mechanics is one of the two applied strands of A-level Maths (AQA, Edexcel, OCR). Year 1 covers suvat, motion graphs and variable acceleration using calculus; Year 2 adds projectiles in 2D. GCSE Physics uses v² = u² + 2as (given on the equation sheet). In Scotland, suvat appears in Higher <i>Physics</i> (Our Dynamic Universe) and in Advanced Higher Mathematics of Mechanics, not in Higher Mathematics.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="mechanics-kinematics" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Equations_of_motion" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Equations of motion ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Kinematics" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Kinematics ↗</a>
+        <a href="https://www.bbc.co.uk/bitesize" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">BBC Bitesize — search "velocity-time graphs" for GCSE / Higher Physics revision ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT</span>
+    <a href="../physics/momentum.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Apply it: forces change motion (Physics, momentum) →</a>
+    <a href="calculus.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 12px 16px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Level up: Integration &amp; differential equations (L5) →</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / MECHANICS: KINEMATICS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { vs: [0, 12, 12, 4, 0], drag: -1, cur: 10, reversed: false, known: ["u", "a", "t"], val: { s: 40, u: 0, v: 20, a: 2, t: 10 }, combos: {}, tau: null };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("mechanics-kinematics"); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  _check() {
+    const s = this.state;
+    if (s.reversed && Object.keys(s.combos).length >= 3 && window.Progress) window.Progress.markCompleted("mechanics-kinematics", { via: "reverse-and-3-suvat" });
+  }
+  _sAt(vs, t) {
+    let s = 0;
+    for (let i = 0; i < 4; i++) {
+      const t0 = i * 5, t1 = t0 + 5; if (t <= t0) break;
+      const te = Math.min(t, t1), v0 = vs[i], a = (vs[i + 1] - vs[i]) / 5, d = te - t0;
+      s += v0 * d + 0.5 * a * d * d;
+    }
+    return s;
+  }
+  _solve(K, V) {
+    const has = x => K.includes(x), { s, u, v, a, t } = V, out = {}, used = {};
+    const bad = x => !isFinite(x) || isNaN(x);
+    const set = (k, val, eq) => { out[k] = val; used[k] = eq; };
+    const key = [...K].sort().join("");
+    try {
+      if (key === "atu") { set("v", u + a * t, 0); set("s", u * t + 0.5 * a * t * t, 2); }
+      else if (key === "tuv") { set("a", (v - u) / t, 0); set("s", 0.5 * (u + v) * t, 1); }
+      else if (key === "auv") { set("t", (v - u) / a, 0); set("s", (v * v - u * u) / (2 * a), 4); }
+      else if (key === "stu") { set("a", 2 * (s - u * t) / (t * t), 2); set("v", 2 * s / t - u, 1); }
+      else if (key === "asu") { const q = u * u + 2 * a * s; set("v", q < 0 ? NaN : Math.sqrt(q), 4); set("t", (out.v - u) / a, 0); }
+      else if (key === "suv") { set("t", 2 * s / (u + v), 1); set("a", (v * v - u * u) / (2 * s), 4); }
+      else if (key === "atv") { set("u", v - a * t, 0); set("s", v * t - 0.5 * a * t * t, 3); }
+      else if (key === "stv") { set("u", 2 * s / t - v, 1); set("a", 2 * (v * t - s) / (t * t), 3); }
+      else if (key === "asv") { const q = v * v - 2 * a * s; set("u", q < 0 ? NaN : Math.sqrt(q), 4); set("t", (v - out.u) / a, 0); }
+      else if (key === "ast") { set("u", s / t - 0.5 * a * t, 2); set("v", out.u + a * t, 0); }
+    } catch (e) {}
+    const ok = Object.values(out).every(x => !bad(x)) && (out.t === undefined || out.t >= 0);
+    return { out, used, ok };
+  }
+  renderVals() {
+    const T = x => [String(x)];
+    const st = this.state, vs = st.vs;
+    const X = t => 70 + t / 20 * 550, Y = v => 250 - (v + 5) / 25 * 220, zeroY = Y(0);
+    const fm = (x, d = 1) => (Math.abs(x) < 0.05 ? 0 : +x.toFixed(d)).toString().replace("-", "−");
+    const areas = [];
+    let disp = 0, dist = 0;
+    for (let i = 0; i < 4; i++) {
+      const t0 = i * 5, t1 = t0 + 5, v0 = vs[i], v1 = vs[i + 1];
+      const piece = (ta, tb, va, vb) => {
+        const ar = 0.5 * (va + vb) * (tb - ta); disp += ar; dist += Math.abs(ar);
+        if (Math.abs(ar) > 1e-9) areas.push({ pts: `${X(ta).toFixed(1)},${zeroY.toFixed(1)} ${X(ta).toFixed(1)},${Y(va).toFixed(1)} ${X(tb).toFixed(1)},${Y(vb).toFixed(1)} ${X(tb).toFixed(1)},${zeroY.toFixed(1)}`, fill: (va + vb) > 0 ? "#e8590c" : "#2a6fb0" });
+      };
+      if (v0 * v1 < 0) { const tc = t0 + 5 * v0 / (v0 - v1); piece(t0, tc, v0, 0); piece(tc, t1, 0, v1); } else piece(t0, t1, v0, v1);
+    }
+    const gradLabels = [0, 1, 2, 3].map(i => { const a = (vs[i + 1] - vs[i]) / 5, ym = Y((vs[i] + vs[i + 1]) / 2); return { x: X(i * 5 + 2.5).toFixed(1), y: (ym - 12).toFixed(1), label: T(`a = ${fm(a)}`) }; });
+    const cur = st.cur, seg = Math.min(3, Math.floor(cur / 5));
+    const vNow = vs[seg] + (vs[seg + 1] - vs[seg]) / 5 * (cur - seg * 5), aNow = (vs[seg + 1] - vs[seg]) / 5, sNow = this._sAt(vs, cur);
+    const samples = Array.from({ length: 81 }, (_, i) => this._sAt(vs, i / 4));
+    const smin = Math.min(0, ...samples), smax = Math.max(1, ...samples);
+    const RX = s => 60 + (s - smin) / (smax - smin) * 500;
+    const carX = RX(sNow);
+    const alen = Math.min(70, Math.abs(vNow) * 4);
+    const dir = Math.sign(vNow), ax1 = carX + dir * 20, ax2 = ax1 + dir * alen;
+    const vArrow = { show: alen > 14, x1: ax1.toFixed(1), x2: (ax2 - dir * 12).toFixed(1), head: `${ax2.toFixed(1)},24 ${(ax2 - dir * 14).toFixed(1)},17 ${(ax2 - dir * 14).toFixed(1)},31` };
+    let vtNote = `The car travels ${fm(dist)} m in total but ends ${fm(disp)} m from the start.`;
+    if (Math.abs(dist - Math.abs(disp)) < 0.05) vtNote += " These are equal because it never reverses. Drag a point below the axis and watch them separate.";
+    else vtNote += " Distance counts every metre travelled. Displacement subtracts the metres travelled backwards.";
+    if (vs.some((v, i) => i < 4 && vs[i + 1] === v && v !== 0)) vtNote += " A flat segment has gradient 0: constant velocity, no acceleration.";
+
+    // SUVAT
+    const NAMES = { s: "s, displacement (m)", u: "u, initial velocity (m/s)", v: "v, final velocity (m/s)", a: "a, acceleration (m/s²)", t: "t, time (s)" };
+    const RANGE = { s: [-100, 200, 1], u: [-30, 30, 1], v: [-30, 30, 1], a: [-10, 10, 0.1], t: [0.5, 30, 0.5] };
+    const UNIT = { s: "m", u: "m/s", v: "m/s", a: "m/s²", t: "s" };
+    const K = st.known, V = st.val, ready = K.length === 3;
+    const sol = ready ? this._solve(K, V) : { out: {}, used: {}, ok: false };
+    const EQ = [["v = u + at", "t"], ["s = ½(u + v)t", "a"], ["s = ut + ½at²", "v"], ["s = vt − ½at²", "u"], ["v² = u² + 2as", "t"]].map(([eq, miss], i) => [eq, ["s", "u", "v", "a", "t"].filter(x => x !== miss), i]);
+    const usedIdx = Object.values(sol.used);
+    const eqs = EQ.map(([eq, vars, i]) => { const on = ready && sol.ok && usedIdx.includes(i); const miss = ["s", "u", "v", "a", "t"].find(x => !vars.includes(x)); return { eq, note: on ? "USED: " + Object.keys(sol.used).filter(k => sol.used[k] === i).map(k => "finds " + k).join(", ") : `no ${miss}`, border: on ? "#2f7d3a" : "#d8d0c4", bg: on ? "#eef6ef" : "#faf6ef", fg: on ? "#2b2620" : "#a89d8e" }; });
+    let working;
+    const full = { ...V, ...sol.out };
+    if (!ready) working = `Pick exactly 3 knowns (${K.length}/3 chosen).`;
+    else if (!sol.ok) working = "No physical solution with these numbers: the time would be negative, or v² would be negative. That usually means the object can never reach that displacement. Change a value.";
+    else {
+      const lines = [`Known: ${K.map(k => `${k} = ${fm(V[k], 2)} ${UNIT[k]}`).join(", ")}`];
+      Object.keys(sol.out).forEach(k => lines.push(`${k}: use ${EQ[sol.used[k]][0]}  →  ${k} = ${fm(sol.out[k], 2)} ${UNIT[k]}`));
+      if (K.includes("s") && K.includes("a") && (K.includes("u") || K.includes("v"))) lines.push("(Square root: taking the positive value, i.e. assuming motion in the positive direction.)");
+      working = lines.join("\n");
+    }
+    const tau = st.tau, Tt = full.t || 0;
+    const posAt = x => (full.u || 0) * x + 0.5 * (full.a || 0) * x * x;
+    const ss = sol.ok ? Array.from({ length: 41 }, (_, i) => posAt(Tt * i / 40)) : [0];
+    const lo = Math.min(0, ...ss), hi = Math.max(1, ...ss);
+    const SX = x => 60 + (x - lo) / (hi - lo) * 500;
+    const pNow = tau === null ? (sol.ok ? posAt(Tt) : 0) : posAt(tau);
+    const svCar = SX(pNow);
+    const pick = k => {
+      let nk = K.includes(k) ? K.filter(x => x !== k) : [...K, k];
+      if (nk.length > 3) nk = nk.slice(1);
+      this.setState({ known: nk, tau: null });
+    };
+    const reg = (known, val) => this.setState({ known, val: { ...V, ...val }, tau: null });
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const ncombo = Object.keys(st.combos).length;
+    const mark = () => { if (ready && sol.ok) { const key = [...K].sort().join(""); if (!st.combos[key]) this.setState({ combos: { ...st.combos, [key]: true } }, () => this._check()); } };
+
+    return {
+      onDown: e => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 640; const i = Math.round((x - 70) / 137.5); if (i >= 0 && i <= 4 && Math.abs(x - X(i * 5)) < 30) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.setState({ drag: i }); } },
+      onMove: e => {
+        const i = this.state.drag; if (i < 0) return;
+        const r = e.currentTarget.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * 300;
+        const v = Math.max(-5, Math.min(20, Math.round((250 - y) / 220 * 25 - 5)));
+        if (v !== this.state.vs[i]) { const nv = [...this.state.vs]; nv[i] = v; this.setState({ vs: nv, reversed: this.state.reversed || nv.some(x => x < 0) }, () => this._check()); }
+      },
+      onUp: () => { if (this.state.drag >= 0) this.setState({ drag: -1 }); },
+      vTicks: [-5, 0, 5, 10, 15, 20].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: T(String(v).replace("-", "−")) })),
+      tTicks: [0, 5, 10, 15, 20].map(t => ({ x: X(t).toFixed(1), label: T(t) })),
+      areas, zeroY: zeroY.toFixed(1), vLine: vs.map((v, i) => X(i * 5).toFixed(1) + "," + Y(v).toFixed(1)).join(" "),
+      gradLabels, knots: vs.map((v, i) => ({ x: X(i * 5).toFixed(1), y: Y(v).toFixed(1) })),
+      cur, curX: X(cur).toFixed(1), onCur: e => this.setState({ cur: +e.target.value }),
+      road0: RX(0).toFixed(1), carX0: (carX - 18).toFixed(1), carW1: (carX - 10).toFixed(1), carW2: (carX + 10).toFixed(1), vArrow,
+      roadScale: T(`road shown: ${fm(smin, 0)} m to ${fm(smax, 0)} m`),
+      sNow: fm(sNow), vNow: fm(vNow), aNow: fm(aNow), dispStr: fm(disp), distStr: fm(dist), vtNote,
+      chips: ["s", "u", "v", "a", "t"].map(k => ({ label: NAMES[k], bg: K.includes(k) ? "#8a5a00" : "#faf6ef", fg: K.includes(k) ? "#faf6ef" : "#2b2620", onPick: () => pick(k) })),
+      pickMsg: ready ? "✓ 3 chosen" : `${K.length}/3 chosen`, pickCol: ready ? "#2f7d3a" : "#b0472e",
+      presets: [
+        { label: "A car brakes from 20 m/s to rest in 40 m. Find a.", onPick: () => reg(["u", "v", "s"], { u: 20, v: 0, s: 40 }) },
+        { label: "Dropped from rest, falls for 3 s (g = 9.8). How far?", onPick: () => reg(["u", "a", "t"], { u: 0, a: 9.8, t: 3 }) },
+        { label: "Thrown up at 15 m/s, caught moving down at 15 m/s. How long in the air?", onPick: () => reg(["u", "a", "v"], { u: 15, a: -9.8, v: -15 }) },
+      ],
+      sliders: K.map(k => ({ name: NAMES[k].toUpperCase(), min: RANGE[k][0], max: RANGE[k][1], step: RANGE[k][2], val: V[k], show: `${k} = ${fm(V[k], 2)} ${UNIT[k]}`, onInput: e => this.setState({ val: { ...this.state.val, [k]: +e.target.value }, tau: null }) })),
+      eqs, working,
+      onRun: () => {
+        mark();
+        if (!sol.ok || !Tt) return;
+        clearInterval(this.timer); let i = 0;
+        this.timer = setInterval(() => { i++; this.setState({ tau: Tt * Math.min(1, i / 60) }); if (i >= 60) clearInterval(this.timer); }, 40);
+      },
+      runInfo: sol.ok ? `over ${fm(Tt, 2)} s, from u = ${fm(full.u, 2)} m/s to v = ${fm(full.v, 2)} m/s` : "",
+      sv0: SX(0).toFixed(1), svEnd: SX(sol.ok ? posAt(Tt) : 0).toFixed(1), svEndLabel: T(sol.ok ? `s = ${fm(posAt(Tt), 1)} m` : ""),
+      svCarX: (svCar - 18).toFixed(1), svW1: (svCar - 10).toFixed(1), svW2: (svCar + 10).toFixed(1),
+      svClock: T(tau === null ? "press RUN" : `t = ${fm(tau, 2)} s`),
+      checks: [chk(st.reversed, "make the car reverse in GRAPH 01"), chk(ncombo >= 3, `run 3 different sets of knowns (${Math.min(ncombo, 3)}/3)`)],
+    };
+  }
+}
+</script>
+</body>
+</html>

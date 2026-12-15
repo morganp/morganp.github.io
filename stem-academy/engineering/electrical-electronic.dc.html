@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Electrical &amp; electronic engineering">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;">ENGINEERING</a> / ELECTRICAL &amp; ELECTRONIC</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2a6fb0;">// ELECTRICAL STRAND — LEVEL L5 (ADVANCED HIGHER ENGINEERING SCIENCE / A-LEVEL ELECTRONICS / BTEC NATIONAL)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Electrical &amp; electronic engineering: the op-amp</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">An operational amplifier has a huge, unreliable gain of around 100,000. Add <b>negative feedback</b> with two resistors and the circuit's gain is set by their <b>ratio</b> alone. That makes it precise and predictable. Without feedback it becomes a <b>comparator</b> that snaps between its supply rails.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// FIG. 01 — OP-AMP CONFIGURATION (SUPPLY RAILS ±12 V)</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ modes }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 2px; opacity: {{ rOp }};"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">INPUT RESISTOR R_in (kΩ)</span><input type="range" min="1" max="100" step="1" value="{{ Rin }}" onInput="{{ onRin }}" style="accent-color: #2a6fb0; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">R_in = {{ Rin }} kΩ</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px; opacity: {{ rOp }};"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">FEEDBACK RESISTOR R_f (kΩ)</span><input type="range" min="1" max="500" step="1" value="{{ Rf }}" onInput="{{ onRf }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">R_f = {{ Rf }} kΩ</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">INPUT SINE AMPLITUDE (V)</span><input type="range" min="0.1" max="3" step="0.1" value="{{ A }}" onInput="{{ onA }}" style="accent-color: #2f7d3a; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">{{ Astr }} V peak</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px;">
+        <svg viewBox="0 0 320 220" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+          <polygon points="140,60 140,160 230,110" fill="#fff" stroke="#2b2620" stroke-width="2.5"></polygon>
+          <text x="150" y="{{ minusY }}" font-family="IBM Plex Mono" font-size="14" font-weight="600" fill="#2b2620">−</text>
+          <text x="150" y="{{ plusY }}" font-family="IBM Plex Mono" font-size="14" font-weight="600" fill="#2b2620">+</text>
+          <line x1="230" y1="110" x2="300" y2="110" stroke="#2b2620" stroke-width="2.5"></line>
+          <circle cx="300" cy="110" r="4" fill="#e8590c"></circle>
+          <text x="300" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">V_out</text>
+          <sc-for list="{{ wires }}" as="w" hint-placeholder-count="6">
+            <polyline points="{{ w.p }}" fill="none" stroke="#2b2620" stroke-width="2.5"></polyline>
+          </sc-for>
+          <sc-for list="{{ res }}" as="r" hint-placeholder-count="2">
+            <rect x="{{ r.x }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" fill="#fff" stroke="{{ r.col }}" stroke-width="2.5"></rect>
+            <text x="{{ r.tx }}" y="{{ r.ty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="{{ r.col }}">{{ r.t }}</text>
+          </sc-for>
+          <circle cx="20" cy="{{ vinY }}" r="4" fill="#2f7d3a"></circle>
+          <text x="20" y="{{ vinTy }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#2f7d3a">V_in</text>
+          <line x1="{{ gx }}" y1="{{ gy }}" x2="{{ gx }}" y2="{{ gy2 }}" stroke="#2b2620" stroke-width="2.5"></line>
+          <line x1="{{ gxa }}" y1="{{ gy2 }}" x2="{{ gxb }}" y2="{{ gy2 }}" stroke="#2b2620" stroke-width="3"></line>
+          <text x="{{ gx }}" y="{{ gty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">0 V</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="border: 2px solid #2b2620; background: #eaf1f8; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7; white-space: pre-line;">{{ gainWork }}</div>
+          <div style="border: 2px solid {{ clB }}; background: {{ clBg }}; padding: 12px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; color: {{ clB }};">{{ clipMsg }}</div>
+        </div>
+      </div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 01 — INPUT AND OUTPUT VOLTAGE (OSCILLOSCOPE VIEW, 1 kHz INPUT)</div>
+      <svg viewBox="0 0 560 280" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #0a1a12;">
+        <sc-for list="{{ yT }}" as="q" hint-placeholder-count="5">
+          <line x1="60" y1="{{ q.y }}" x2="540" y2="{{ q.y }}" stroke="#1e3a2a" stroke-width="1"></line>
+          <text x="54" y="{{ q.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#bfe8cc">{{ q.label }}</text>
+        </sc-for>
+        <sc-for list="{{ xT }}" as="q" hint-placeholder-count="5">
+          <line x1="{{ q.x }}" y1="20" x2="{{ q.x }}" y2="240" stroke="#1e3a2a" stroke-width="1"></line>
+          <text x="{{ q.x }}" y="256" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#bfe8cc">{{ q.label }}</text>
+        </sc-for>
+        <line x1="60" y1="{{ railHi }}" x2="540" y2="{{ railHi }}" stroke="#b0472e" stroke-width="2" stroke-dasharray="6 4"></line>
+        <line x1="60" y1="{{ railLo }}" x2="540" y2="{{ railLo }}" stroke="#b0472e" stroke-width="2" stroke-dasharray="6 4"></line>
+        <polyline points="{{ vinPts }}" fill="none" stroke="#7fe0a0" stroke-width="2.5"></polyline>
+        <polyline points="{{ voutPts }}" fill="none" stroke="#f5a05a" stroke-width="3"></polyline>
+        <text x="300" y="274" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e9e3d6">time (ms)</text>
+        <text x="16" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e9e3d6" transform="rotate(-90 16 130)">voltage (V)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2f7d3a;"></span>V_in</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>V_out</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #b0472e;"></span>supply rails ±12 V (output can't go beyond, real op-amps saturate ~1 V short)</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">// TABLE 01 — THREE CLASSIC OP-AMP CIRCUITS</div>
+      <div style="display: grid; grid-template-columns: auto auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">CIRCUIT</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">GAIN</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">USE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">inverting</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">−R_f/R_in</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">audio mixers, summing amplifiers</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">non-inverting</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">1 + R_f/R_in</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">sensor pre-amps (very high input resistance)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">comparator</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">open loop (~10⁵)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">thermostats, light switches, ADC stages</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2a6fb0;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">ideal op-amp: no input current, V₊ = V₋ with feedback<br>inverting: the − input is a "virtual earth" (0 V)<br>V_out = A₀(V₊ − V₋), saturating at the rails</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Op-amps (inverting, non-inverting, comparator, summing, difference) are core to SQA <b>Advanced Higher Engineering Science</b> "Electronics &amp; control", and Higher covers inverting/non-inverting and comparators. In England they appear in Eduqas A-level Electronics and BTEC National Unit 6. They are not in A-level Physics.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="electrical-electronic" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Operational_amplifier" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Operational amplifier ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Negative-feedback_amplifier" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Negative-feedback amplifier ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Comparator" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Comparator ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="control-systems.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Control systems (feedback) →</a>
+    <a href="../physics/capacitors.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Capacitors (Physics)</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Engineering map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / ELECTRICAL &amp; ELECTRONIC</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mode: "inv", Rin: 10, Rf: 47, A: 0.5, g10: false, clip: false, comp: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("electrical-electronic"); }
+  _gain(s) { return s.mode === "inv" ? -s.Rf / s.Rin : s.mode === "non" ? 1 + s.Rf / s.Rin : 1e5; }
+  _upd(p) { this.setState(p, () => { const s = this.state, G = this._gain(s), q = {}; if (s.mode === "inv" && Math.abs(G + 10) < 0.05) q.g10 = true; if (s.mode !== "comp" && Math.abs(G) * s.A > 12) q.clip = true; if (s.mode === "comp") q.comp = true; this.setState(q, () => { const t = this.state; if (t.g10 && t.clip && t.comp && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("electrical-electronic", { via: "op-amp-lab" }); } }); }); }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, G = this._gain(s), inv = s.mode === "inv", comp = s.mode === "comp";
+    const X = t => 60 + t / 2 * 480, Y = v => 130 - v / 15 * 110;
+    const vin = t => s.A * Math.sin(2 * Math.PI * t), vout = t => Math.max(-12, Math.min(12, G * vin(t)));
+    const N = 240;
+    const vinPts = Array.from({ length: N + 1 }, (_, i) => { const t = i / N * 2; return X(t).toFixed(1) + "," + Y(vin(t)).toFixed(1); }).join(" ");
+    const voutPts = Array.from({ length: N + 1 }, (_, i) => { const t = i / N * 2; return X(t).toFixed(1) + "," + Y(vout(t)).toFixed(1); }).join(" ");
+    let wires, res, vinY, minusY = 90, plusY = 140, gx, gy, gy2;
+    if (inv) {
+      wires = [{ p: "20,85 50,85" }, { p: "100,85 140,85" }, { p: "120,85 120,30 170,30" }, { p: "230,30 260,30 260,110" }, { p: "140,135 110,135 110,160" }];
+      res = [{ x: 50, y: 77, w: 50, h: 16, col: "#2a6fb0", tx: 75, ty: 72, t: L(`R_in ${s.Rin}k`) }, { x: 170, y: 22, w: 60, h: 16, col: "#e8590c", tx: 200, ty: 16, t: L(`R_f ${s.Rf}k`) }];
+      vinY = 85; gx = 110; gy = 160; gy2 = 168;
+    } else if (s.mode === "non") {
+      minusY = 140; plusY = 90;
+      wires = [{ p: "20,85 140,85" }, { p: "140,135 120,135 120,190" }, { p: "120,135 120,40 170,40" }, { p: "230,40 260,40 260,110" }];
+      res = [{ x: 112, y: 160, w: 16, h: 40, col: "#2a6fb0", tx: 92, ty: 184, t: L(`R_in ${s.Rin}k`) }, { x: 170, y: 32, w: 60, h: 16, col: "#e8590c", tx: 200, ty: 26, t: L(`R_f ${s.Rf}k`) }];
+      wires.push({ p: "120,200 120,206" });
+      vinY = 85; gx = 120; gy = 206; gy2 = 210;
+    } else {
+      minusY = 90; plusY = 140;
+      wires = [{ p: "20,135 140,135" }, { p: "140,85 100,85 100,160" }];
+      res = [];
+      vinY = 135; gx = 100; gy = 160; gy2 = 168;
+    }
+    const peak = Math.abs(G) * s.A, clipped = !comp && peak > 12;
+    const gainWork = comp ? "No feedback: open-loop gain ≈ 100,000.\nV_out = +12 V when V_in > 0 V (reference)\nV_out = −12 V when V_in < 0 V\nA tiny input difference saturates it." : inv ? `gain = −R_f ÷ R_in = −${s.Rf} ÷ ${s.Rin} = ${G.toFixed(2)}\nV_out(peak) = ${G.toFixed(2)} × ${s.A.toFixed(1)} = ${(G * s.A).toFixed(2)} V\nThe minus sign means the output is inverted (180° out of phase).` : `gain = 1 + R_f ÷ R_in = 1 + ${s.Rf} ÷ ${s.Rin} = ${G.toFixed(2)}\nV_out(peak) = ${G.toFixed(2)} × ${s.A.toFixed(1)} = ${(G * s.A).toFixed(2)} V\nIn phase with the input. The gain can never be less than 1.`;
+    const clipMsg = comp ? "Comparator: the output is a square wave between the rails." : clipped ? `Clipping! ${peak.toFixed(1)} V wanted, but the output can't exceed ±12 V. Distortion results.` : "Clean amplification, inside the rails.";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      modes: [["inv", "INVERTING"], ["non", "NON-INVERTING"], ["comp", "COMPARATOR"]].map(([k, l]) => ({ label: l, bg: s.mode === k ? "#e8590c" : "#faf6ef", fg: s.mode === k ? "#faf6ef" : "#2b2620", onPick: () => this._upd({ mode: k }) })),
+      Rin: s.Rin, Rf: s.Rf, A: s.A, Astr: s.A.toFixed(1), rOp: comp ? 0.35 : 1,
+      onRin: e => this._upd({ Rin: +e.target.value }), onRf: e => this._upd({ Rf: +e.target.value }), onA: e => this._upd({ A: +e.target.value }),
+      minusY, plusY, wires, res, vinY, vinTy: vinY - 10, gx, gy, gy2, gxa: gx - 10, gxb: gx + 10, gty: gy2 + 12,
+      gainWork, clipMsg, clB: clipped ? "#b0472e" : "#2f7d3a", clBg: clipped ? "#fdf0e7" : "#eef6ef",
+      yT: [-12, -6, 0, 6, 12].map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: L(v) })),
+      xT: [0, 0.5, 1, 1.5, 2].map(t => ({ x: X(t).toFixed(1), label: L(t) })),
+      railHi: Y(12).toFixed(1), railLo: Y(-12).toFixed(1), vinPts, voutPts,
+      checks: [chk(s.g10, "set an inverting gain of exactly −10"), chk(s.clip, "drive it into clipping"), chk(s.comp, "try the comparator")],
+    };
+  }
+}
+</script>
+</body>
+</html>

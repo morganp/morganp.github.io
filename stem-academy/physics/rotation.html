@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Rotational dynamics">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="physics.html" style="color: #6b6156; text-decoration: none;">PHYSICS</a> / LEVEL L5</span>
+      <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← PHYSICS MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// MOMENT OF INERTIA &amp; ANGULAR MOMENTUM — LEVEL L5 (A-LEVEL OPTION / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Rotational Dynamics</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Every linear idea has a spinning twin: force → <b>torque</b>, mass → <b>moment of inertia</b>, momentum → <b>angular momentum</b>. What matters for spinning is not just how much mass there is, but <b>how far from the axis</b> it sits.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 01 — THE ROLLING RACE: SAME MASS, SAME RADIUS, DIFFERENT SHAPE</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 240px; flex: 1;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SLOPE ANGLE θ (°) — SLOPE LENGTH 2.0 m</span><input type="range" min="5" max="40" step="1" value="{{ th }}" onInput="{{ onTh }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">θ = {{ th }}°</span></div>
+        <div onClick="{{ onRace }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0 20px; min-height: 44px; display: flex; align-items: center; border: 2px solid #2b2620; background: #e8590c; color: #faf6ef; cursor: pointer; box-shadow: 3px 3px 0 #2b2620;">▶ RELEASE ALL FOUR</div>
+      </div>
+      <svg viewBox="0 0 620 250" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ lanes }}" as="ln" hint-placeholder-count="4">
+          <line x1="110" y1="{{ ln.base }}" x2="590" y2="{{ ln.base }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="10" y="{{ ln.ty }}" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="{{ ln.col }}">{{ ln.name }}</text>
+          <circle cx="{{ ln.cx }}" cy="{{ ln.cy }}" r="18" fill="{{ ln.fill }}" stroke="{{ ln.col }}" stroke-width="{{ ln.sw }}"></circle>
+          <line x1="{{ ln.cx }}" y1="{{ ln.cy }}" x2="{{ ln.sx }}" y2="{{ ln.sy }}" stroke="#2b2620" stroke-width="2.5"></line>
+          <text x="596" y="{{ ln.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">{{ ln.fin }}</text>
+        </sc-for>
+        <line x1="590" y1="10" x2="590" y2="232" stroke="#2f7d3a" stroke-width="2" stroke-dasharray="5 4"></line>
+        <sc-for list="{{ sTicks }}" as="g" hint-placeholder-count="5">
+          <text x="{{ g.x }}" y="246" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span>distance travelled down the slope (m) →</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px solid #2b2620;"></span>spoke shows how far each object has turned</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #2f7d3a;"></span>finish line (2.0 m)</span>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 01 — DISTANCE DOWN THE SLOPE AGAINST TIME</div>
+      <svg viewBox="0 0 560 260" style="width: 100%; max-width: 640px; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ gy }}" as="g" hint-placeholder-count="5">
+          <line x1="60" y1="{{ g.y }}" x2="540" y2="{{ g.y }}" stroke="#ebe4d8" stroke-width="1"></line>
+          <text x="54" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ gx }}" as="g" hint-placeholder-count="5">
+          <line x1="{{ g.x }}" y1="220" x2="{{ g.x }}" y2="226" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="238" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="220" x2="540" y2="220" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="220" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ curves }}" as="c" hint-placeholder-count="4">
+          <polyline points="{{ c.pts }}" fill="none" stroke="{{ c.col }}" stroke-width="2.5"></polyline>
+        </sc-for>
+        <text x="300" y="256" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time, t (s)</text>
+        <text x="16" y="120" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 120)">distance, s (m)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
+          <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid {{ l.col }};"></span>{{ l.text }}</span>
+        </sc-for>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Energy explains the result: mgh = ½mv² + ½Iω². With I = c·mr² and ω = v/r, the mass and radius cancel, leaving <b>a = g sin θ ÷ (1 + c)</b>. The hoop has all its mass at the rim (c = 1), so half the energy goes into spinning and it loses. Change θ: the finishing <i>order</i> never changes.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 02 — THE SPINNING SKATER: CONSERVATION OF ANGULAR MOMENTUM (VIEW FROM ABOVE)</div>
+      <div style="display: flex; flex-direction: column; gap: 2px; max-width: 480px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">ARM RADIUS r (m) — pull the arms in</span><input type="range" min="0.2" max="0.9" step="0.01" value="{{ r }}" onInput="{{ onR }}" style="accent-color: #7048a8; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px; color: #7048a8;">r = {{ rStr }} m</span></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: center;">
+        <svg viewBox="0 0 240 240" style="width: 100%; max-width: 300px; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; justify-self: center;">
+          <circle cx="120" cy="120" r="{{ ringR }}" fill="none" stroke="#d8d0c4" stroke-width="2" stroke-dasharray="4 4"></circle>
+          <line x1="{{ a1x }}" y1="{{ a1y }}" x2="{{ a2x }}" y2="{{ a2y }}" stroke="#2b2620" stroke-width="5"></line>
+          <circle cx="120" cy="120" r="22" fill="#2a6fb0" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="{{ a1x }}" cy="{{ a1y }}" r="11" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="{{ a2x }}" cy="{{ a2y }}" r="11" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="120" cy="120" r="4" fill="#faf6ef"></circle>
+          <text x="120" y="232" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6156">rotation axis through the centre (white dot)</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2a6fb0; border: 1.5px solid #2b2620;"></span>body, I = 1.00 kg m²</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>hands + weights, 4.0 kg each</span>
+          </div>
+          <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7;">I = 1.00 + 2 × 4.0 × r² = <b>{{ I }} kg m²</b><br>L = Iω = <b>{{ L }} kg m²/s</b> (constant)<br>ω = L ÷ I = <b>{{ om }} rad/s</b> ({{ rpm }} rev/min)<br>rotational KE = ½Iω² = <b>{{ ke }} J</b></div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ skNote }}</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — LINEAR ↔ ROTATIONAL ANALOGUES</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">LINEAR</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">ROTATIONAL</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">displacement s (m)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">angle θ (rad)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">velocity v (m/s)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">angular velocity ω (rad/s)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">mass m (kg)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">moment of inertia I = Σmr² (kg m²)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">F = ma</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">τ = Iα</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">p = mv</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">L = Iω</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">KE = ½mv²</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">KE = ½Iω²</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">KEY EQUATIONS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">τ = Fr = Iα<br>ω = ω₀ + αt · θ = ω₀t + ½αt²<br>hoop I = mr² · disc I = ½mr² · sphere I = ⅖mr²<br>no external torque → I₁ω₁ = I₂ω₂</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Rotational dynamics is <b>core</b> in SQA Advanced Higher Physics ("Rotational motion &amp; astrophysics"). In England it is an <b>option</b>: AQA A-level "Engineering physics" and OCR B. Edexcel and OCR A do not include moment of inertia. Values of I are given in the question, not memorised.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="rotation" bank="../lib/checks/physics.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Moment_of_inertia" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Moment of inertia ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Angular_momentum" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Angular momentum ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Rolling" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Rolling ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="fields.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Gravitational, electric &amp; magnetic fields →</a>
+    <a href="../engineering/mechanical-engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Mechanical engineering (flywheels)</a>
+    <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Physics map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>PHYSICS / ROTATIONAL DYNAMICS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { th: 20, t: 0, racing: false, races: 0, r: 0.9, phi: 0, rMin: false, rMax: true, angles: {} };
+  _S() { return [["BLOCK (slides, no friction)", 0, "#6b6156", "#d8d0c4"], ["SOLID SPHERE  c = 2/5", 0.4, "#e8590c", "#fbe3d4"], ["SOLID DISC  c = 1/2", 0.5, "#2a6fb0", "#dbe8f5"], ["HOOP  c = 1", 1, "#7048a8", "#fbfaf6"]]; }
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("rotation");
+    let last = performance.now();
+    const loop = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const p = { phi: (this.state.phi + this._om() * dt) % (2 * Math.PI) };
+      if (this.state.racing) { const t = this.state.t + dt; p.t = t; if (t > this._tf(1) + 0.3) { p.racing = false; p.races = this.state.races + 1; } }
+      this.setState(p, () => this._chk());
+      this._raf = requestAnimationFrame(loop);
+    };
+    this._raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this._raf); }
+  _a(c) { return 9.81 * Math.sin(this.state.th * Math.PI / 180) / (1 + c); }
+  _tf(c) { return Math.sqrt(2 * 2 / this._a(c)); }
+  _I(r) { return 1 + 8 * r * r; }
+  _om() { return this._I(0.9) * 2 / this._I(this.state.r); }
+  _chk() {
+    const s = this.state;
+    if (s.races >= 1 && Object.keys(s.angles).length >= 2 && s.rMin && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("rotation", { via: "rolling-race-skater" }); }
+  }
+  renderVals() {
+    const T = v => [String(v)];
+    const s = this.state, S = this._S(), X = d => 130 + d / 2 * 460;
+    const lanes = S.map(([name, c, col, fill], i) => {
+      const a = this._a(c), d = Math.min(2, 0.5 * a * s.t * s.t), base = 50 + i * 56, cx = X(d), cy = base - 19;
+      const ang = c === 0 ? 0 : d / 0.18, sx = cx + 16 * Math.sin(ang), sy = cy - 16 * Math.cos(ang);
+      const tf = this._tf(c);
+      return { name: T(name), col, fill, sw: c === 1 ? 5 : 2, base, ty: base - 34, cx: cx.toFixed(1), cy: cy.toFixed(1), sx: sx.toFixed(1), sy: sy.toFixed(1), fin: T(s.t >= tf ? `${tf.toFixed(2)} s` : "") };
+    });
+    const tMax = Math.ceil(this._tf(1) * 2) / 2;
+    const GX = t => 60 + t / tMax * 480, GY = d => 220 - d / 2 * 190;
+    const curves = S.map(([, c, col]) => ({ col, pts: Array.from({ length: 61 }, (_, i) => { const t = i / 60 * tMax; const d = Math.min(2, 0.5 * this._a(c) * t * t); return GX(t).toFixed(1) + "," + GY(d).toFixed(1); }).join(" ") }));
+    const step = tMax > 3 ? 1 : 0.5, gx = []; for (let t = 0; t <= tMax + 1e-9; t += step) gx.push({ x: GX(t).toFixed(1), label: T(t) });
+    const I = this._I(s.r), om = this._om(), L = this._I(0.9) * 2, ke = 0.5 * I * om * om, rp = 18 + s.r * 100;
+    const a1x = 120 + rp * Math.cos(s.phi), a1y = 120 + rp * Math.sin(s.phi);
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      th: s.th, onTh: e => { const th = +e.target.value; this.setState({ th, t: 0, racing: false, angles: { ...s.angles, [th]: true } }); },
+      onRace: () => this.setState({ t: 0, racing: true, angles: { ...s.angles, [s.th]: true } }),
+      lanes, sTicks: [0, 0.5, 1, 1.5, 2].map(d => ({ x: X(d).toFixed(1), label: T(d.toFixed(1)) })),
+      gy: [0, 0.5, 1, 1.5, 2].map(d => ({ y: GY(d).toFixed(1), ty: (GY(d) + 3.5).toFixed(1), label: T(d.toFixed(1)) })), gx, curves,
+      legend: S.map(([n, c, col]) => ({ col, text: T(`${n.split("  ")[0].toLowerCase()}: a = ${this._a(c).toFixed(2)} m/s²`) })),
+      r: s.r, rStr: s.r.toFixed(2), onR: e => { const r = +e.target.value; this.setState({ r, rMin: s.rMin || r <= 0.25 }, () => this._chk()); },
+      ringR: rp.toFixed(1), a1x: a1x.toFixed(1), a1y: a1y.toFixed(1), a2x: (240 - a1x).toFixed(1), a2y: (240 - a1y).toFixed(1),
+      I: I.toFixed(2), L: L.toFixed(2), om: om.toFixed(2), rpm: (om * 60 / (2 * Math.PI)).toFixed(0), ke: ke.toFixed(1),
+      skNote: s.r <= 0.3 ? `Arms in: I has dropped to ${I.toFixed(2)} kg m², so ω has risen to ${om.toFixed(1)} rad/s. KE went UP (from 15.0 J to ${ke.toFixed(1)} J). That extra energy is the work the skater's muscles did pulling the weights inward.` : "Drag the slider left to pull the arms in. No external torque acts, so L = Iω stays fixed. Smaller I means faster spin.",
+      checks: [chk(s.races >= 1, "run the race"), chk(Object.keys(s.angles).length >= 2, "race at 2 different angles"), chk(s.rMin, "pull arms in to r ≤ 0.25 m")],
+    };
+  }
+}
+</script>
+</body>
+</html>

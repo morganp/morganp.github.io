@@ -50,7 +50,7 @@
         <!-- season markers -->
         <sc-for list="{{ orbitMarks }}" as="m" hint-placeholder-count="4">
           <circle cx="{{ m.x }}" cy="{{ m.y }}" r="3" fill="#6b7594"></circle>
-          <text x="{{ m.lx }}" y="{{ m.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="#8a94b4">{{ m.label }}</text>
+          <text x="{{ m.lx }}" y="{{ m.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#8a94b4">{{ m.label }}</text>
         </sc-for>
         <!-- earth -->
         <circle cx="{{ eX }}" cy="{{ eY }}" r="22" fill="#2a6fb0"></circle>
@@ -61,7 +61,7 @@
         <!-- tilted axis (always same screen direction) -->
         <line x1="{{ axX1 }}" y1="{{ axY1 }}" x2="{{ axX2 }}" y2="{{ axY2 }}" stroke="#fff" stroke-width="2.5"></line>
         <circle cx="{{ axNx }}" cy="{{ axNy }}" r="3.5" fill="#e8590c"></circle>
-        <text x="{{ axLx }}" y="{{ axLy }}" font-family="IBM Plex Mono" font-size="8.5" fill="#e8590c">N</text>
+        <text x="{{ axLx }}" y="{{ axLy }}" font-family="IBM Plex Mono" font-size="9" fill="#e8590c">N</text>
       </svg>
       <input type="range" min="0" max="12" step="0.25" value="{{ month }}" onInput="{{ onMonth }}" style="width: 100%; accent-color: #fcc419; height: 26px;">
       <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -149,6 +149,9 @@
 
   <!-- references -->
   <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="weather" bank="../lib/checks/earth-science.js" hint-size="100%,420px"></x-import>
+    </div>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -175,6 +178,18 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["orbitMarks.*.label"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
   state = { month: 6, weather: "sunny", seen: {} };
 
   componentDidMount() { if (window.Progress) window.Progress.markVisited("weather"); }
@@ -193,7 +208,7 @@ class Component extends DCLogic {
     return "Winter";
   }
 
-  renderVals() {
+  _rvBase() {
     const m = this.state.month;
     const theta = (m / 12) * 2 * Math.PI - Math.PI / 2; // month 0 (Jan) near top-ish; keep continuous
     const cx = 230, cy = 150, rx = 200, ry = 118;

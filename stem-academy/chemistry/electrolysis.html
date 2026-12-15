@@ -45,6 +45,68 @@
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42; text-align: center;">Orange <strong>cations (+)</strong> drift to the negative cathode; blue <strong>anions (−)</strong> drift to the positive anode. Each ion that reaches its electrode is discharged — it gains or loses electrons and turns back into a neutral atom or molecule.</div>
     </div>
 
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — PREDICT THE PRODUCTS: MOLTEN vs DISSOLVED</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ scoreLabel }}</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #554c42;">Dissolve the compound in water instead of melting it and the water joins in: it supplies H⁺ and OH⁻ ions that compete at the electrodes. Pick an electrolyte, predict what forms at each electrode, then check.</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ cells }}" as="cl" hint-placeholder-count="8">
+          <button type="button" onClick="{{ cl.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; font-size: 11px; background: {{ cl.bg }}; color: {{ cl.fg }};">{{ cl.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;">
+        <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px;">{{ formula }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">IONS PRESENT: {{ ions }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+          <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">AT THE CATHODE (−) YOU GET…</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <sc-for list="{{ catOpts }}" as="op" hint-placeholder-count="2">
+                <button type="button" onClick="{{ op.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ op.bg }}; color: {{ op.fg }}; border-color: {{ op.bd }};">{{ op.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">AT THE ANODE (+) YOU GET…</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <sc-for list="{{ anOpts }}" as="op" hint-placeholder-count="2">
+                <button type="button" onClick="{{ op.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ op.bg }}; color: {{ op.fg }}; border-color: {{ op.bd }};">{{ op.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+      </div>
+      <sc-if value="{{ needPick }}" hint-placeholder-val="{{ true }}">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">CHOOSE ONE PRODUCT FOR EACH ELECTRODE.</div>
+      </sc-if>
+      <sc-if value="{{ canCheck }}" hint-placeholder-val="{{ false }}">
+        <div><button type="button" onClick="{{ check }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">CHECK MY PREDICTION</button></div>
+      </sc-if>
+      <sc-if value="{{ checked }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: {{ verdictCol }};">{{ verdict }}</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+            <div style="border: 2px solid #2b2620; background: #fff; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">CATHODE (−) · REDUCTION</div>
+              <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 24px;">{{ catProduct }}</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;">{{ catEq }}</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #554c42;">IONS GAIN ELECTRONS</div>
+            </div>
+            <div style="border: 2px solid #2b2620; background: #fff; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">ANODE (+) · OXIDATION</div>
+              <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 24px;">{{ anProduct }}</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;">{{ anEq }}</div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #554c42;">IONS LOSE ELECTRONS</div>
+            </div>
+          </div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; border-left: 4px solid #e8590c; padding: 8px 14px; background: #faf6ef;">{{ why }}</div>
+          <div><button type="button" onClick="{{ retry }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">TRY THIS ONE AGAIN ↻</button></div>
+        </div>
+      </sc-if>
+    </div>
+
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — WHY IT NEEDS MOLTEN OR DISSOLVED</div>
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">In a solid ionic lattice, the ions are locked in place — no current can flow. Melting the compound, or dissolving it in water, frees the ions to move, which is exactly what carrying an electric current requires.</div>
@@ -56,10 +118,17 @@
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — ELECTROLYSIS OF SOLUTIONS: TWO RULES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">In a solution, water provides extra ions (H⁺ and OH⁻), so there are two candidates at each electrode. <strong>At the cathode:</strong> if the metal is <em>more</em> reactive than hydrogen (sodium, potassium, calcium, magnesium, aluminium), hydrogen gas forms and the metal ions stay in solution; if it is <em>less</em> reactive (copper, silver), the metal forms. <strong>At the anode:</strong> if a halide ion is present (chloride, bromide, iodide), the halogen forms; otherwise oxygen forms from hydroxide ions.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">The equations in FIG. 02 are <strong>half-equations</strong>: each shows just one electrode, with electrons (e⁻) written in. Gaining electrons at the cathode is reduction; losing them at the anode is oxidation. <span style="color: #554c42;">Exam boards: half-equations are Higher tier at GCSE (AQA, Edexcel, OCR). SQA National 5 expects the direction ions move and the products for simple cases; ion-electron equations come from the data booklet.</span></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — WHERE IT'S USED</div>
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Electrolysis is how we extract very reactive metals (aluminium, sodium) that are too eager to bond to be displaced any other way, how we purify copper to near-100%, and how we electroplate objects with a thin layer of another metal.</div>
     </div>
 
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="electrolysis" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -84,14 +153,81 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  CELLS = [
+    { key: "pbbr2", label: "Molten lead bromide", f: "PbBr₂(l)", ions: "Pb²⁺ and Br⁻ only", cat: ["Lead", "Hydrogen"], an: ["Bromine", "Oxygen"],
+      catEq: "Pb²⁺ + 2e⁻ → Pb", anEq: "2Br⁻ → Br₂ + 2e⁻",
+      why: "A molten compound contains only its own two ions, so there is nothing to compete: the metal forms at the cathode and the non-metal at the anode." },
+    { key: "al2o3", label: "Molten aluminium oxide", f: "Al₂O₃(l)", ions: "Al³⁺ and O²⁻ only", cat: ["Aluminium", "Hydrogen"], an: ["Oxygen", "Chlorine"],
+      catEq: "Al³⁺ + 3e⁻ → Al", anEq: "2O²⁻ → O₂ + 4e⁻",
+      why: "This is how aluminium is extracted. The oxide is dissolved in molten cryolite to lower the melting point. The oxygen burns away the carbon anodes, which must be replaced regularly." },
+    { key: "nacl", label: "Sodium chloride solution (brine)", f: "NaCl(aq)", ions: "Na⁺, Cl⁻, plus H⁺ and OH⁻ from water", cat: ["Hydrogen", "Sodium"], an: ["Chlorine", "Oxygen"],
+      catEq: "2H⁺ + 2e⁻ → H₂", anEq: "2Cl⁻ → Cl₂ + 2e⁻",
+      why: "Sodium is more reactive than hydrogen, so it stays in solution as ions and hydrogen is discharged instead. A halide ion is present, so chlorine forms at the anode. Sodium hydroxide solution is left behind." },
+    { key: "cuso4", label: "Copper sulfate solution", f: "CuSO₄(aq)", ions: "Cu²⁺, SO₄²⁻, plus H⁺ and OH⁻ from water", cat: ["Copper", "Hydrogen"], an: ["Oxygen", "Sulfur dioxide"],
+      catEq: "Cu²⁺ + 2e⁻ → Cu", anEq: "4OH⁻ → O₂ + 2H₂O + 4e⁻",
+      why: "Copper is less reactive than hydrogen, so copper metal plates the cathode. There is no halide ion, and sulfate ions are not discharged, so hydroxide ions from the water give oxygen." },
+    { key: "h2so4", label: "Dilute sulfuric acid", f: "H₂SO₄(aq)", ions: "H⁺, SO₄²⁻ and OH⁻", cat: ["Hydrogen", "Sulfur"], an: ["Oxygen", "Sulfur dioxide"],
+      catEq: "2H⁺ + 2e⁻ → H₂", anEq: "4OH⁻ → O₂ + 2H₂O + 4e⁻",
+      why: "In effect the water is being split: twice the volume of hydrogen as oxygen, matching the formula H₂O." },
+    { key: "cucl2", label: "Copper chloride solution", f: "CuCl₂(aq)", ions: "Cu²⁺, Cl⁻, plus H⁺ and OH⁻ from water", cat: ["Copper", "Hydrogen"], an: ["Chlorine", "Oxygen"],
+      catEq: "Cu²⁺ + 2e⁻ → Cu", anEq: "2Cl⁻ → Cl₂ + 2e⁻",
+      why: "Copper is less reactive than hydrogen, so copper forms. A halide ion is present, so chlorine forms." },
+    { key: "kbr", label: "Potassium bromide solution", f: "KBr(aq)", ions: "K⁺, Br⁻, plus H⁺ and OH⁻ from water", cat: ["Hydrogen", "Potassium"], an: ["Bromine", "Oxygen"],
+      catEq: "2H⁺ + 2e⁻ → H₂", anEq: "2Br⁻ → Br₂ + 2e⁻",
+      why: "Potassium is far more reactive than hydrogen, so hydrogen is discharged. Bromide is a halide ion, so bromine forms." },
+    { key: "na2so4", label: "Sodium sulfate solution", f: "Na₂SO₄(aq)", ions: "Na⁺, SO₄²⁻, plus H⁺ and OH⁻ from water", cat: ["Hydrogen", "Sodium"], an: ["Oxygen", "Sulfur dioxide"],
+      catEq: "2H⁺ + 2e⁻ → H₂", anEq: "4OH⁻ → O₂ + 2H₂O + 4e⁻",
+      why: "Neither of the salt's own ions is discharged: sodium is more reactive than hydrogen, and sulfate is not a halide. Only the water is split." },
+  ];
+  state = { cell: "nacl", cat: null, an: null, checked: false, right: {} };
+
   componentDidMount() {
-    if (window.Progress) {
-      window.Progress.markVisited("electrolysis");
-      this._t = setTimeout(() => window.Progress.markCompleted("electrolysis"), 8000);
-    }
+    if (window.Progress) window.Progress.markVisited("electrolysis");
   }
-  componentWillUnmount() { if (this._t) clearTimeout(this._t); }
-  renderVals() { return {}; }
+
+  renderVals() {
+    const st = this.state;
+    const C = this.CELLS.find(c => c.key === st.cell);
+    const opts = (list, which) => {
+      // the correct product is first in the data; show the pair in alphabetical order so position gives nothing away
+      return list.slice().sort().map(name => {
+        const picked = st[which] === name, correct = name === list[0];
+        return {
+          label: (st.checked && correct ? "✓ " : st.checked && picked ? "✗ " : "") + name.toUpperCase(),
+          bg: st.checked && correct ? "#e4f1e6" : st.checked && picked ? "#fbe7dc" : picked ? "#2b2620" : "#faf6ef",
+          fg: !st.checked && picked ? "#faf6ef" : "#2b2620",
+          bd: st.checked && correct ? "#2f7d3a" : st.checked && picked ? "#a8380a" : "#2b2620",
+          onClick: () => { if (!this.state.checked) this.setState({ [which]: name }); },
+        };
+      });
+    };
+    const bothRight = st.cat === C.cat[0] && st.an === C.an[0];
+    const rightN = Object.keys(st.right).length;
+    return {
+      cells: this.CELLS.map(c => ({
+        label: (st.right[c.key] ? "✓ " : "") + c.label.toUpperCase(),
+        bg: c.key === st.cell ? "#2b2620" : st.right[c.key] ? "#e4f1e6" : "#faf6ef",
+        fg: c.key === st.cell ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState({ cell: c.key, cat: null, an: null, checked: false }),
+      })),
+      formula: C.f, ions: C.ions,
+      catOpts: opts(C.cat, "cat"), anOpts: opts(C.an, "an"),
+      canCheck: !st.checked && st.cat != null && st.an != null,
+      needPick: !st.checked && (st.cat == null || st.an == null),
+      checked: st.checked,
+      check: () => this.setState(s => {
+        const ok = s.cat === C.cat[0] && s.an === C.an[0];
+        const right = ok ? { ...s.right, [C.key]: true } : s.right;
+        if (ok && window.Progress && Object.keys(right).length >= 5) window.Progress.markCompleted("electrolysis", { predicted: Object.keys(right).length });
+        return { checked: true, right };
+      }),
+      retry: () => this.setState({ cat: null, an: null, checked: false }),
+      verdict: bothRight ? "✓ Both correct." : "✗ Not quite — the correct products are marked with a tick.",
+      verdictCol: bothRight ? "#2f7d3a" : "#a8380a",
+      catProduct: C.cat[0], anProduct: C.an[0], catEq: C.catEq, anEq: C.anEq, why: C.why,
+      scoreLabel: rightN + " OF " + this.CELLS.length + " PREDICTED CORRECTLY · 5 COMPLETES THE TOPIC",
+    };
+  }
 }
 </script>
 </body>

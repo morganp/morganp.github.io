@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Sequences & Series">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / SEQUENCES &amp; SERIES</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// ARITHMETIC &amp; GEOMETRIC — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Sequences &amp; series</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">A <b>sequence</b> is a list of terms; a <b>series</b> is what you get when you add them up. Build a staircase that climbs by adding (arithmetic) or by multiplying (geometric), jump straight to the 50th term, then watch an infinite sum either settle onto a finite answer — or run away for ever.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// GRAPH 01 — THE STAIRCASE BUILDER (FIRST 12 TERMS)</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ modeTabs }}" as="t" hint-placeholder-count="2">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 10px 14px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">FIRST TERM a</span><input type="range" min="{{ aMin }}" max="10" step="1" value="{{ a }}" onInput="{{ onA }}" style="accent-color: #7048a8; width: 160px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">a = {{ a }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">{{ stepLabel }}</span><input type="range" min="{{ stepMin }}" max="{{ stepMax }}" step="{{ stepStep }}" value="{{ stepVal }}" onInput="{{ onStep }}" style="accent-color: #7048a8; width: 160px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">{{ stepSym }} = {{ stepVal }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #e8590c;">JUMP TO TERM n</span><input type="range" min="1" max="50" step="1" value="{{ n }}" onInput="{{ onN }}" style="accent-color: #e8590c; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; color: #e8590c;">n = {{ n }}</span></div>
+      </div>
+      <svg viewBox="0 0 640 300" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="60" y1="{{ zeroY }}" x2="624" y2="{{ zeroY }}" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="24" x2="60" y2="252" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ yTicks }}" as="yt" hint-placeholder-count="3">
+          <line x1="54" y1="{{ yt.y }}" x2="60" y2="{{ yt.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ yt.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ yt.label }}</text>
+        </sc-for>
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="12">
+          <rect x="{{ b.x }}" y="{{ b.y }}" width="32" height="{{ b.h }}" fill="{{ b.fill }}" stroke="#2b2620" stroke-width="1.5"></rect>
+          <text x="{{ b.cx }}" y="{{ b.vy }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" font-weight="600" fill="#2b2620">{{ b.vlabel }}</text>
+          <text x="{{ b.cx }}" y="268" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ b.nlabel }}</text>
+        </sc-for>
+        <text x="342" y="292" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">term number, n</text>
+        <text x="12" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 12 138)">term value, uₙ</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #7048a8; border: 1.5px solid #2b2620;"></span>a term uₙ</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #e8590c; border: 1.5px solid #2b2620;"></span>the term you jumped to (if n ≤ 12)</span>
+        <span>{{ scaleNote }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">nth TERM RULE</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ ruleStr }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ termWork }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">SUM OF THE FIRST n TERMS</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">{{ sumRule }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ sumWork }}</span>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ stairNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — CAN AN INFINITE SUM FIT IN A BOX?</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.5; color: #554c42; text-wrap: pretty;">Each green block is one term of a geometric series, laid end to end. The outlined box is exactly <b>a ÷ (1 − r)</b> long. Add more terms and see whether they ever spill out.</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">FIRST TERM a</span><input type="range" min="1" max="8" step="1" value="{{ ia }}" onInput="{{ onIA }}" style="accent-color: #2f7d3a; width: 150px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">a = {{ ia }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">COMMON RATIO r</span><input type="range" min="0.1" max="1.5" step="0.05" value="{{ ir }}" onInput="{{ onIR }}" style="accent-color: #2f7d3a; width: 200px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px; color: {{ irColor }};">r = {{ irStr }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">TERMS ADDED N</span><input type="range" min="1" max="30" step="1" value="{{ iN }}" onInput="{{ onIN }}" style="accent-color: #2f7d3a; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">N = {{ iN }}</span></div>
+      </div>
+      <svg viewBox="0 0 640 110" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <rect x="30" y="30" width="{{ boxW }}" height="44" fill="none" stroke="{{ boxStroke }}" stroke-width="3" stroke-dasharray="{{ boxDash }}"></rect>
+        <sc-for list="{{ blocks }}" as="bk" hint-placeholder-count="10">
+          <rect x="{{ bk.x }}" y="36" width="{{ bk.w }}" height="32" fill="{{ bk.fill }}" stroke="#2b2620" stroke-width="{{ bk.sw }}"></rect>
+        </sc-for>
+        <sc-if value="{{ overflow }}">
+          <line x1="560" y1="52" x2="604" y2="52" stroke="#c0392b" stroke-width="3"></line>
+          <polygon points="618,52 602,44 602,60" fill="#c0392b"></polygon>
+          <text x="610" y="92" text-anchor="end" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#c0392b">spills past the edge →</text>
+        </sc-if>
+        <text x="30" y="20" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="{{ boxStroke }}">{{ boxLabel }}</text>
+        <text x="30" y="92" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">0</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; background: #2f7d3a; border: 1.5px solid #2b2620;"></span><span style="width: 12px; height: 12px; background: #9cc7a4; border: 1.5px solid #2b2620;"></span>one term each (shades alternate so you can tell them apart)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 11px; border: 2.5px solid #2b2620;"></span>box of length S∞ = a ÷ (1 − r)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 11px; border: 2.5px dashed #c0392b;"></span>no finite box exists (|r| ≥ 1)</span>
+      </div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// GRAPH 02 — PARTIAL SUMS Sₙ AS YOU ADD TERMS</div>
+      <svg viewBox="0 0 640 270" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="60" y1="222" x2="624" y2="222" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="16" x2="60" y2="222" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ psTicks }}" as="pt" hint-placeholder-count="3">
+          <line x1="54" y1="{{ pt.y }}" x2="60" y2="{{ pt.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ pt.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ pt.label }}</text>
+        </sc-for>
+        <sc-for list="{{ psXTicks }}" as="xt" hint-placeholder-count="7">
+          <line x1="{{ xt.x }}" y1="222" x2="{{ xt.x }}" y2="228" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ xt.x }}" y="240" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ xt.label }}</text>
+        </sc-for>
+        <sc-if value="{{ converges }}">
+          <line x1="60" y1="{{ sInfY }}" x2="624" y2="{{ sInfY }}" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="8 5"></line>
+          <text x="620" y="{{ sInfLabelY }}" text-anchor="end" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#e8590c">{{ sInfLabel }}</text>
+        </sc-if>
+        <polyline points="{{ psLine }}" fill="none" stroke="#2a6fb0" stroke-width="2"></polyline>
+        <sc-for list="{{ psDots }}" as="pd" hint-placeholder-count="10">
+          <circle cx="{{ pd.x }}" cy="{{ pd.y }}" r="4.5" fill="#2a6fb0" stroke="#2b2620" stroke-width="1"></circle>
+        </sc-for>
+        <text x="342" y="262" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">number of terms added, n</text>
+        <text x="12" y="120" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 12 120)">partial sum, Sₙ</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #2a6fb0; border: 1px solid #2b2620;"></span>Sₙ = sum of the first n terms</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2.5px dashed #e8590c;"></span>limit S∞ (only when |r| &lt; 1)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #eef6ef; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #2f7d3a;">AFTER N TERMS</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">S{{ iNSub }} = {{ sNStr }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ gapStr }}</span>
+        </div>
+        <div style="border: 2px solid {{ verdictBorder }}; background: {{ verdictBg }}; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ verdictBorder }};">VERDICT</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px; color: {{ verdictBorder }};">{{ verdict }}</span>
+          <span style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">{{ verdictNote }}</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE — FIND ONE OF EACH:</span>
+        <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ convBg }}; color: {{ convFg }};">{{ convMark }} a series that converges (N ≥ 15)</span>
+        <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ divBg }}; color: {{ divFg }};">{{ divMark }} a series that diverges</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — THE FORMULAS ON ONE CARD</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;"></div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">ARITHMETIC (+d)</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">GEOMETRIC (×r)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">nth term uₙ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">a + (n − 1)d</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">a·rⁿ⁻¹</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">sum Sₙ</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">½n[2a + (n − 1)d]</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">a(1 − rⁿ) ÷ (1 − r)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">sum to ∞</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">never finite (d ≠ 0)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">a ÷ (1 − r), only if |r| &lt; 1</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">Σ notation is shorthand for the same sums: Σ from k = 1 to n of uₖ means "add u₁ + u₂ + … + uₙ".</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">WHY THE GEOMETRIC SUM WORKS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">Sₙ = a + ar + ar² + … + arⁿ⁻¹<br>rSₙ = ar + ar² + … + arⁿ⁻¹ + arⁿ<br>Sₙ − rSₙ = a − arⁿ<br>Sₙ = a(1 − rⁿ) ÷ (1 − r)</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Multiply by r and almost every term cancels. If |r| &lt; 1, rⁿ shrinks towards 0 as n grows, which leaves S∞ = a ÷ (1 − r). If |r| ≥ 1, rⁿ never shrinks, so there is no finite limit.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR teach arithmetic and geometric series in A-level Pure, usually in Year 2. SQA covers <i>recurrence relations</i> such as uₙ₊₁ = auₙ + b at Higher; if −1 &lt; a &lt; 1, the terms settle at the limit L = b ÷ (1 − a). Arithmetic and geometric series come in Advanced Higher.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="sequences-series" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Arithmetic_progression" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Arithmetic progression ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Geometric_series" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Geometric series ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Recurrence_relation" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Recurrence relation ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="exp-logs.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Exponentials &amp; logarithms (L4) →</a>
+    <a href="../physics/radioactivity.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; background: #faf6ef; text-decoration: none;">Apply it: half-life is a geometric sequence (Physics)</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / SEQUENCES &amp; SERIES</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { mode: "arith", a: 3, d: 2, r: 2, n: 12, ia: 4, ir: 0.5, iN: 8, conv: false, div: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("sequences-series"); }
+
+  _fmt(v) {
+    if (!isFinite(v)) return "∞";
+    const av = Math.abs(v);
+    if (av >= 1e7) return v.toExponential(3).replace("e+", "×10^");
+    if (Number.isInteger(v)) return v.toLocaleString("en-GB");
+    return (+v.toFixed(4)).toLocaleString("en-GB", { maximumFractionDigits: 4 });
+  }
+  _short(v) {
+    const av = Math.abs(v);
+    if (av >= 1e6) return v.toExponential(1).replace("e+", "e");
+    if (av >= 1e4) return Math.round(v / 1000) + "k";
+    if (av >= 10) return String(Math.round(v));
+    return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
+  }
+  _track(patch) {
+    this.setState(patch, () => {
+      const s = this.state, conv = s.conv || (s.ir < 1 && s.iN >= 15), div = s.div || s.ir >= 1;
+      if (conv !== s.conv || div !== s.div) this.setState({ conv, div });
+      if (conv && div && window.Progress) window.Progress.markCompleted("sequences-series", { via: "converge-and-diverge" });
+    });
+  }
+
+  renderVals() {
+    const T = x => [String(x)];
+    const s = this.state, f = v => this._fmt(v);
+    const geo = s.mode === "geo";
+    const a = s.a, d = s.d, r = s.r, n = s.n;
+    const term = k => geo ? a * Math.pow(r, k - 1) : a + (k - 1) * d;
+    const sum = k => geo ? (r === 1 ? k * a : a * (1 - Math.pow(r, k)) / (1 - r)) : k / 2 * (2 * a + (k - 1) * d);
+
+    const vals = Array.from({ length: 12 }, (_, i) => term(i + 1));
+    const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+    const span = (hi - lo) || 1;
+    const Y = v => 250 - (v - lo) / span * 220;
+    const zeroY = Y(0);
+    const bars = vals.map((v, i) => {
+      const x = 66 + i * 46.5, top = Math.min(Y(v), zeroY), h = Math.max(1.5, Math.abs(Y(v) - zeroY));
+      return { x: x.toFixed(1), cx: (x + 16).toFixed(1), y: top.toFixed(1), h: h.toFixed(1), fill: i + 1 === n ? "#e8590c" : "#7048a8",
+        vy: (v >= 0 ? top - 5 : top + h + 12).toFixed(1), vlabel: T(this._short(v)), nlabel: T(i + 1) };
+    });
+    const tickVals = Array.from(new Set([lo, 0, hi]));
+    const yTicks = tickVals.map(v => ({ y: Y(v).toFixed(1), ty: (Y(v) + 3.5).toFixed(1), label: T(this._short(v)) }));
+    const tiny = Math.max(...vals.map(Math.abs)) > 0 && Math.min(...vals.map(Math.abs)) / Math.max(...vals.map(Math.abs)) < 0.01;
+
+    const un = term(n), Sn = sum(n);
+    const ruleStr = geo ? `uₙ = ${a} × ${r}ⁿ⁻¹` : `uₙ = ${a} + (n − 1) × ${d}`;
+    const termWork = geo ? `u${n} = ${a} × ${r}^${n - 1} = ${f(un)}` : `u${n} = ${a} + ${n - 1} × ${d} = ${f(un)}`;
+    const sumRule = geo ? (r === 1 ? "Sₙ = n × a" : "Sₙ = a(1 − rⁿ) ÷ (1 − r)") : "Sₙ = ½n[2a + (n − 1)d]";
+    const sumWork = geo ? (r === 1 ? `S${n} = ${n} × ${a} = ${f(Sn)}` : `S${n} = ${a}(1 − ${r}^${n}) ÷ (1 − ${r}) = ${f(Sn)}`) : `S${n} = ½ × ${n} × [${2 * a} + ${n - 1} × ${d}] = ${f(Sn)}`;
+    let stairNote;
+    if (!geo) stairNote = d === 0 ? "d = 0: every step is flat, so every term equals a." : d > 0 ? `Each step adds the same amount (${d}), so the tops of the bars lie on a straight line — arithmetic sequences are the discrete version of y = mx + c.` : `A negative d makes a staircase going down. The terms pass through zero and keep falling, with no floor.`;
+    else if (Math.abs(r) < 1) stairNote = r < 0 ? "−1 < r < 0: the terms alternate in sign and get smaller each time. They zig-zag in towards zero." : "0 < r < 1: each term is a fixed fraction of the one before, so the steps shrink towards zero. Section FIG. 01 below shows what that does to the sum.";
+    else if (r === 1) stairNote = "r = 1: multiplying by 1 changes nothing, so every term is a.";
+    else if (r === -1) stairNote = "r = −1: the terms flip between a and −a for ever.";
+    else stairNote = r < 0 ? "r < −1: the terms alternate in sign AND grow. They swing wider every step." : "r > 1: multiplying by the same amount every step makes exponential growth. The early bars are tiny next to the later ones.";
+
+    // FIG 01 + GRAPH 02
+    const ia = s.ia, ir = Math.round(s.ir * 100) / 100, iN = s.iN;
+    const converges = ir < 1;
+    const sInf = converges ? ia / (1 - ir) : Infinity;
+    const W = 530;
+    const scale = converges ? W / sInf : W / (ia * 8);
+    const blocks = []; let x = 30, overflow = false;
+    for (let k = 0; k < iN; k++) {
+      const w = ia * Math.pow(ir, k) * scale;
+      if (x >= 600) { overflow = true; break; }
+      const ww = Math.min(w, 600 - x);
+      if (x + w > 600) overflow = true;
+      blocks.push({ x: x.toFixed(2), w: Math.max(0.6, ww).toFixed(2), fill: k % 2 ? "#9cc7a4" : "#2f7d3a", sw: w < 4 ? "0" : "1.5" });
+      x += w;
+    }
+    if (!converges && x > 560) overflow = true;
+    const sN = converges ? ia * (1 - Math.pow(ir, iN)) / (1 - ir) : (ir === 1 ? iN * ia : ia * (1 - Math.pow(ir, iN)) / (1 - ir));
+
+    const ps = Array.from({ length: iN }, (_, k) => ir === 1 ? (k + 1) * ia : ia * (1 - Math.pow(ir, k + 1)) / (1 - ir));
+    const yMax = converges ? sInf * 1.15 : Math.max(...ps) * 1.08;
+    const PX = k => 60 + (k - 1) / 29 * 556 + 4;
+    const PY = v => 222 - v / yMax * 196;
+    const psDots = ps.map((v, k) => ({ x: PX(k + 1).toFixed(1), y: PY(v).toFixed(1) }));
+    const psTickVals = converges ? [0, sInf / 2, sInf] : [0, yMax / 2 / 1.08, yMax / 1.08];
+    const psTicks = psTickVals.map(v => ({ y: PY(v).toFixed(1), ty: (PY(v) + 3.5).toFixed(1), label: T(this._short(+v.toFixed(2))) }));
+    const psXTicks = [1, 5, 10, 15, 20, 25, 30].map(k => ({ x: PX(k).toFixed(1), label: T(k) }));
+    const gap = sInf - sN;
+
+    return {
+      modeTabs: [["arith", "ARITHMETIC — ADD d"], ["geo", "GEOMETRIC — MULTIPLY BY r"]].map(([k, l]) => ({
+        label: l, bg: s.mode === k ? "#7048a8" : "#faf6ef", fg: s.mode === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ mode: k }) })),
+      a, aMin: geo ? 1 : -10, onA: e => this.setState({ a: +e.target.value }),
+      stepLabel: geo ? "COMMON RATIO r" : "COMMON DIFFERENCE d", stepSym: geo ? "r" : "d",
+      stepMin: geo ? -2 : -5, stepMax: geo ? 2 : 5, stepStep: geo ? 0.25 : 1, stepVal: geo ? r : d,
+      onStep: e => { const v = +e.target.value; this.setState(geo ? { r: v === 0 ? 0.25 : v } : { d: v }); },
+      n, onN: e => this.setState({ n: +e.target.value }),
+      zeroY: zeroY.toFixed(1), bars, yTicks,
+      scaleNote: tiny ? "Scale is linear, so the smallest bars are too short to see." : "",
+      ruleStr, termWork, sumRule, sumWork, stairNote,
+
+      ia, onIA: e => this._track({ ia: +e.target.value }),
+      ir: s.ir, irStr: ir.toFixed(2), irColor: converges ? "#2f7d3a" : "#c0392b", onIR: e => this._track({ ir: +e.target.value }),
+      iN, iNSub: T(iN).map(v => v.replace(/\d/g, c => "₀₁₂₃₄₅₆₇₈₉"[c]))[0], onIN: e => this._track({ iN: +e.target.value }),
+      boxW: converges ? W : 570, boxStroke: converges ? "#2b2620" : "#c0392b", boxDash: converges ? "0" : "8 6",
+      boxLabel: T(converges ? `S∞ = ${ia} ÷ (1 − ${ir.toFixed(2)}) = ${f(sInf)}` : `|r| ≥ 1 — no finite box can hold this sum`),
+      blocks, overflow,
+      converges, sInfY: PY(sInf).toFixed(1), sInfLabelY: (PY(sInf) - 7).toFixed(1), sInfLabel: T(`S∞ = ${f(sInf)}`),
+      psLine: psDots.map(p => p.x + "," + p.y).join(" "), psDots, psTicks, psXTicks,
+      sNStr: f(sN),
+      gapStr: converges ? `Still ${f(gap)} short of S∞ — the gap shrinks by ×${ir.toFixed(2)} each term.` : `Already past anything a box could hold — and growing.`,
+      verdict: converges ? "CONVERGES" : "DIVERGES",
+      verdictBorder: converges ? "#2f7d3a" : "#c0392b", verdictBg: converges ? "#eef6ef" : "#fbeceb",
+      verdictNote: converges ? (ir > 0.85 ? "It does converge, but slowly: r is close to 1, so it takes many terms to get near the limit." : "The partial sums flatten out onto the dashed line. Adding infinitely many terms still gives a finite total.") : (ir === 1 ? "r = 1: every term equals a, so the sum grows by a each time, without limit." : "Each term is bigger than the one before, so the partial sums run away without limit."),
+      convBg: s.conv ? "#2f7d3a" : "#faf6ef", convFg: s.conv ? "#faf6ef" : "#2b2620", convMark: s.conv ? "✓" : "○",
+      divBg: s.div ? "#c0392b" : "#faf6ef", divFg: s.div ? "#faf6ef" : "#2b2620", divMark: s.div ? "✓" : "○",
+    };
+  }
+}
+</script>
+</body>
+</html>

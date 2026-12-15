@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Astrophysics">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="physics.html" style="color: #6b6156; text-decoration: none;">PHYSICS</a> · <a href="../astronomy/astronomy.html" style="color: #6b6156; text-decoration: none;">ASTRONOMY</a> / LEVEL L5</span>
+      <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← PHYSICS MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// READING STARLIGHT — LEVEL L5 (A-LEVEL OPTION / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Astrophysics</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">We can't visit a star, but its light tells us a lot. The <b>colour</b> gives its surface temperature (Wien's law). The temperature plus its <b>brightness</b> give its size (Stefan's law). Plot thousands of stars on one chart and their life stories fall into neat groups: the <b>Hertzsprung–Russell diagram</b>.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 01 — BLACK-BODY SPECTRUM: WIEN'S DISPLACEMENT LAW</div>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center;">
+        <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 260px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SURFACE TEMPERATURE T (K)</span><input type="range" min="2500" max="20000" step="100" value="{{ T }}" onInput="{{ onT }}" style="accent-color: #e8590c; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">T = {{ Tstr }} K</span></div>
+        <div style="display: flex; align-items: center; gap: 10px;"><div style="width: 56px; height: 56px; border-radius: 50%; border: 2px solid #2b2620; background: {{ starCol }}; box-shadow: 0 0 18px {{ starCol }};"></div><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">apparent colour<br>class {{ cls }}</span></div>
+      </div>
+      <svg viewBox="0 0 560 280" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <defs>
+          <linearGradient id="vis" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#7a2fd0"></stop><stop offset="0.2" stop-color="#2a3fd0"></stop><stop offset="0.4" stop-color="#2fb04a"></stop><stop offset="0.6" stop-color="#e8e03a"></stop><stop offset="0.8" stop-color="#f08a1a"></stop><stop offset="1" stop-color="#d02020"></stop>
+          </linearGradient>
+        </defs>
+        <rect x="{{ visX }}" y="20" width="{{ visW }}" height="220" fill="url(#vis)" opacity="0.18"></rect>
+        <text x="{{ visMid }}" y="34" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#554c42">visible</text>
+        <sc-for list="{{ xT }}" as="g" hint-placeholder-count="7">
+          <line x1="{{ g.x }}" y1="240" x2="{{ g.x }}" y2="246" stroke="#2b2620" stroke-width="2"></line>
+          <text x="{{ g.x }}" y="258" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ yT }}" as="g" hint-placeholder-count="3">
+          <line x1="54" y1="{{ g.y }}" x2="60" y2="{{ g.y }}" stroke="#2b2620" stroke-width="2"></line>
+          <text x="50" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <line x1="60" y1="240" x2="540" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <line x1="60" y1="20" x2="60" y2="240" stroke="#2b2620" stroke-width="2"></line>
+        <polyline points="{{ sunPts }}" fill="none" stroke="#6b6156" stroke-width="2" stroke-dasharray="5 4"></polyline>
+        <polyline points="{{ bbPts }}" fill="none" stroke="#e8590c" stroke-width="3"></polyline>
+        <line x1="{{ pkX }}" y1="{{ pkY }}" x2="{{ pkX }}" y2="240" stroke="#e8590c" stroke-width="2" stroke-dasharray="3 3"></line>
+        <text x="{{ pkX }}" y="{{ pkTy }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#e8590c">{{ pkLabel }}</text>
+        <text x="300" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">wavelength, λ (nm)</text>
+        <text x="16" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620" transform="rotate(-90 16 130)">intensity per unit λ (relative)</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #e8590c;"></span>your star</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #6b6156;"></span>the Sun (5772 K), same scale</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 11px; background: linear-gradient(90deg,#7a2fd0,#2fb04a,#e8e03a,#d02020); opacity: 0.5;"></span>visible band 380–700 nm</span>
+      </div>
+      <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.7;">λ_max = 2.90 × 10⁻³ m K ÷ {{ Tstr }} K = <b>{{ lmax }} nm</b><br>power per m² of surface σT⁴ = {{ flux }} × the Sun's</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 02 — HERTZSPRUNG–RUSSELL DIAGRAM (CLICK A STAR)</div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: 14px;">
+        <svg viewBox="0 0 520 380" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #0a0e1a;">
+          <path d="M 100 64 C 200 110, 330 185, 480 312" fill="none" stroke="#3a4560" stroke-width="30" stroke-linecap="round" opacity="0.7"></path>
+          <text x="190" y="128" font-family="IBM Plex Mono" font-size="10" fill="#9aa8c8" transform="rotate(30 190 128)">main sequence</text>
+          <text x="380" y="70" font-family="IBM Plex Mono" font-size="10" fill="#9aa8c8">supergiants</text>
+          <text x="400" y="150" font-family="IBM Plex Mono" font-size="10" fill="#9aa8c8">giants</text>
+          <text x="90" y="300" font-family="IBM Plex Mono" font-size="10" fill="#9aa8c8">white dwarfs</text>
+          <sc-for list="{{ hy }}" as="g" hint-placeholder-count="6">
+            <line x1="54" y1="{{ g.y }}" x2="60" y2="{{ g.y }}" stroke="#c8c2b8" stroke-width="2"></line>
+            <text x="50" y="{{ g.ty }}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#c8c2b8">{{ g.label }}</text>
+          </sc-for>
+          <sc-for list="{{ hx }}" as="g" hint-placeholder-count="5">
+            <line x1="{{ g.x }}" y1="340" x2="{{ g.x }}" y2="346" stroke="#c8c2b8" stroke-width="2"></line>
+            <text x="{{ g.x }}" y="358" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#c8c2b8">{{ g.label }}</text>
+          </sc-for>
+          <line x1="60" y1="340" x2="500" y2="340" stroke="#c8c2b8" stroke-width="2"></line>
+          <line x1="60" y1="20" x2="60" y2="340" stroke="#c8c2b8" stroke-width="2"></line>
+          <sc-for list="{{ stars }}" as="s" hint-placeholder-count="11">
+            <circle cx="{{ s.x }}" cy="{{ s.y }}" r="22" fill="transparent" onClick="{{ s.onPick }}" style="cursor: pointer;"></circle>
+            <circle cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}" fill="{{ s.col }}" stroke="{{ s.ring }}" stroke-width="{{ s.rw }}" onClick="{{ s.onPick }}" style="cursor: pointer;"></circle>
+            <text x="{{ s.x }}" y="{{ s.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#faf6ef">{{ s.name }}</text>
+          </sc-for>
+          <text x="280" y="376" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#faf6ef">surface temperature, T (K) — hot on the LEFT, log scale</text>
+          <text x="14" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#faf6ef" transform="rotate(-90 14 180)">luminosity, L (× Sun's), log scale</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">{{ sType }}</span>
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 22px;">{{ sName }}</span>
+          </div>
+          <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-line;">{{ sWork }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ sNote }}</div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+            <span>dot colour = star's true colour · dot size ∝ log(radius)</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 16px; height: 11px; background: #3a4560;"></span>main-sequence band</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — A STAR'S LIFE DEPENDS ON ITS MASS</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">MASS</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">PATH AFTER THE MAIN SEQUENCE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">&lt; 0.5 M☉</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">red dwarf for trillions of years → white dwarf</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">~1 M☉</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">red giant → planetary nebula → white dwarf</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">8–25 M☉</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">red supergiant → supernova → neutron star</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">&gt; 25 M☉</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">supergiant → supernova → black hole</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">KEY EQUATIONS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">Wien: λ_max T = 2.90 × 10⁻³ m K<br>Stefan: L = 4πr²σT⁴, σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴<br>apparent brightness b = L ÷ 4πd²<br>Schwarzschild radius r = 2GM/c²</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Astrophysics is an <b>option</b> in AQA A-level and is core in OCR A ("Astrophysics &amp; cosmology") and Edexcel ("Space"). SQA <b>Advanced Higher</b> "Rotational motion &amp; astrophysics" covers stellar physics, the HR diagram, escape velocity and black holes. Magnitudes (m, M) are AQA-option only.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="astrophysics" bank="../lib/checks/physics.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Hertzsprung%E2%80%93Russell_diagram" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Hertzsprung–Russell diagram ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Wien%27s_displacement_law" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Wien's displacement law ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Stefan%E2%80%93Boltzmann_law" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Stefan–Boltzmann law ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="shm.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Mechanics &amp; SHM →</a>
+    <a href="../earth-science/climate-science.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Climate science (Earth's energy balance)</a>
+    <a href="../astronomy/astronomy.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Astronomy map</a>
+    <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Physics map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>PHYSICS · ASTRONOMY / ASTROPHYSICS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { T: 5800, Ts: {}, sel: 0, seen: { ms: true } };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("astrophysics"); }
+  _S() { return [["Sun", 5772, 1, "ms"], ["Sirius A", 9940, 25.4, "ms"], ["Vega", 9602, 40, "ms"], ["Spica", 25300, 20500, "ms"], ["Proxima Cen", 3042, 0.0017, "ms"], ["Barnard's Star", 3134, 0.0035, "ms"], ["Aldebaran", 3910, 439, "giant"], ["Polaris", 6015, 1260, "super"], ["Rigel", 12100, 120000, "super"], ["Betelgeuse", 3600, 126000, "super"], ["Sirius B", 25000, 0.056, "wd"]]; }
+  _col(T) {
+    const st = [[2500, [255, 140, 70]], [3500, [255, 180, 110]], [5000, [255, 225, 180]], [6000, [255, 245, 230]], [7500, [235, 240, 255]], [10000, [200, 215, 255]], [20000, [160, 185, 255]], [40000, [150, 175, 255]]];
+    for (let i = 0; i < st.length - 1; i++) if (T <= st[i + 1][0]) { const f = (T - st[i][0]) / (st[i + 1][0] - st[i][0]); const c = st[i][1].map((v, k) => Math.round(v + (st[i + 1][1][k] - v) * f)); return `rgb(${c.join(",")})`; }
+    return "rgb(150,175,255)";
+  }
+  _cls(T) { return T >= 30000 ? "O" : T >= 10000 ? "B" : T >= 7500 ? "A" : T >= 6000 ? "F" : T >= 5200 ? "G" : T >= 3700 ? "K" : "M"; }
+  _chk() { const s = this.state; const tOK = Object.keys(s.Ts).length >= 3; if (tOK && s.seen.giant && s.seen.super && s.seen.wd && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("astrophysics", { via: "wien-and-hr" }); } }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state;
+    const B = (lnm, T) => { const l = lnm * 1e-9; return 1 / Math.pow(l, 5) / (Math.exp(0.014388 / (l * T)) - 1); };
+    const pk = T => B(2.898e6 / T, T), scale = Math.max(pk(s.T), pk(5772));
+    const X = l => 60 + l / 3000 * 480, Y = v => 240 - v / scale * 210;
+    const curve = T => Array.from({ length: 150 }, (_, i) => { const l = 20 + i / 149 * 2980; return X(l).toFixed(1) + "," + Y(B(l, T)).toFixed(1); }).join(" ");
+    const lmax = 2.898e6 / s.T;
+    const hX = T => 60 + (Math.log10(40000) - Math.log10(T)) / (Math.log10(40000) - Math.log10(2500)) * 440;
+    const hY = Lr => 340 - (Math.log10(Lr) + 4) / 10 * 320;
+    const S = this._S();
+    const stars = S.map(([n, T, Lr, ty], i) => { const R = Math.sqrt(Lr) / Math.pow(T / 5772, 2); const r = Math.max(5, Math.min(14, 7 + Math.log10(R) * 2.5)); return { x: hX(T).toFixed(1), y: hY(Lr).toFixed(1), ly: (hY(Lr) + r + 11).toFixed(1), r: r.toFixed(1), col: this._col(T), name: L(n), ring: i === s.sel ? "#e8590c" : "#2b2620", rw: i === s.sel ? 4 : 1.5, onPick: () => this.setState(st => ({ sel: i, seen: { ...st.seen, [ty]: true } }), () => this._chk()) }; });
+    const [nm, T, Lr, ty] = S[s.sel], R = Math.sqrt(Lr) / Math.pow(T / 5772, 2);
+    const tyName = { ms: "MAIN-SEQUENCE STAR (fusing H → He in its core)", giant: "RED GIANT", super: "SUPERGIANT", wd: "WHITE DWARF (a dead stellar core)" }[ty];
+    const notes = { ms: "Main-sequence stars fuse hydrogen in their cores. Their position on the band is set by mass: heavier stars are hotter, far more luminous and burn out far faster.", giant: "A giant has run out of core hydrogen. Its core contracts and heats while its outer layers swell and cool. It is cool but huge, so it is very luminous.", super: "Supergiants are massive stars late in life, fusing heavier elements. Most will end as a core-collapse supernova.", wd: "Hot but tiny: about Earth's size, with the Sun's mass. No fusion happens; it just cools for billions of years." };
+    const sWork = `T = ${T.toLocaleString("en-GB")} K · L = ${Lr >= 100 ? Math.round(Lr).toLocaleString("en-GB") : Lr} L☉\nStefan → r/r☉ = √(L/L☉) ÷ (T/T☉)²\n       = ${Math.sqrt(Lr).toPrecision(3)} ÷ ${Math.pow(T / 5772, 2).toPrecision(3)} = ${R.toPrecision(3)} r☉\nλ_max = ${(2.898e6 / T).toFixed(0)} nm`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      T: s.T, Tstr: s.T.toLocaleString("en-GB"), onT: e => { const T = +e.target.value; this.setState(st => ({ T, Ts: { ...st.Ts, [this._cls(T)]: true } }), () => this._chk()); },
+      starCol: this._col(s.T), cls: this._cls(s.T),
+      visX: X(380).toFixed(1), visW: (X(700) - X(380)).toFixed(1), visMid: X(540).toFixed(1),
+      xT: [0, 500, 1000, 1500, 2000, 2500, 3000].map(l => ({ x: X(l).toFixed(1), label: L(l) })),
+      yT: [0, 0.5, 1].map(v => ({ y: (240 - v * 210).toFixed(1), ty: (243 - v * 210).toFixed(1), label: L(v) })),
+      bbPts: curve(s.T), sunPts: curve(5772), pkX: X(Math.min(3000, lmax)).toFixed(1), pkY: Y(pk(s.T)).toFixed(1), pkTy: (Y(pk(s.T)) - 8).toFixed(1), pkLabel: L(`peak ${lmax.toFixed(0)} nm`),
+      lmax: lmax.toFixed(0), flux: Math.pow(s.T / 5772, 4).toFixed(2),
+      hy: [-4, -2, 0, 2, 4, 6].map(e => ({ y: hY(Math.pow(10, e)).toFixed(1), ty: (hY(Math.pow(10, e)) + 3.5).toFixed(1), label: L("10" + ["⁻⁴", "⁻²", "⁰", "²", "⁴", "⁶"][(e + 4) / 2]) })),
+      hx: [40000, 20000, 10000, 5000, 2500].map(T => ({ x: hX(T).toFixed(1), label: L(T.toLocaleString("en-GB")) })),
+      stars, sType: tyName, sName: nm, sWork, sNote: notes[ty],
+      checks: [chk(Object.keys(s.Ts).length >= 3, "sweep through 3 spectral classes"), chk(s.seen.giant, "a giant"), chk(s.seen.super, "a supergiant"), chk(s.seen.wd, "a white dwarf")],
+    };
+  }
+}
+</script>
+</body>
+</html>

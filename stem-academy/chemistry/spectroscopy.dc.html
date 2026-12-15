@@ -109,6 +109,7 @@
       <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">In an infrared spectrum, the region below about <strong>1500 cm⁻¹</strong> is called the fingerprint region. It's a dense, messy set of dips that is unique to each compound — like a barcode. You don't try to assign every peak; instead you match the whole pattern against a database. The bands <em>above</em> 1500 cm⁻¹ (O–H, N–H, C–H, C=O) are the ones you read directly to spot functional groups.</div>
     </div>
 
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="spectroscopy" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -133,6 +134,18 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["xticks.*.label","bars.*.text","markers.*.label","axisX","axisY"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
   state = { mol: "ethanol", tech: "ms", seen: {} };
 
   componentDidMount() {
@@ -200,7 +213,7 @@ class Component extends DCLogic {
     };
   }
 
-  renderVals() {
+  _rvBase() {
     const PX0 = 52, PX1 = 700, PY0 = 24, PY1 = 196;
     const mols = this._mols();
     const mol = mols[this.state.mol];

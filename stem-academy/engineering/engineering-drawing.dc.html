@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Engineering Drawing">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="engineering.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">ENGINEERING</a> / ENGINEERING DRAWING</span>
+      <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← ENGINEERING MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2f7d3a;">// DESIGN &amp; MAKE STRAND — LEVEL L2 → L3</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Engineering drawing</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px;">A drawing is how engineers hand a design to a maker without a single word. A 3D object is flattened into <strong>three flat views</strong> — front, side and plan — so anyone, anywhere, can build the exact same part. Rotate an object in your head and read its views.</div>
+  </div>
+
+  <!-- FIG 01 — orthographic viewer (flagship) -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a;">// FIG. 01 — ORTHOGRAPHIC PROJECTION (L3) — one object, three views</div>
+        <div style="display: flex; gap: 8px;">
+          <sc-for list="{{ objBtns }}" as="o" hint-placeholder-count="2">
+            <button onClick="{{ o.onClick }}" style="min-height: 44px; border: 1.5px solid #2b2620; background: {{ o.bg }}; color: {{ o.fg }}; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 12px;">{{ o.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 18px; align-items: stretch;">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">THE 3D OBJECT (isometric)</div>
+          <div style="background: #0f1218; border: 1.5px solid #2b2620; flex: 1; display: grid; place-items: center; padding: 10px;">
+            <svg viewBox="0 0 150 150" style="width: 100%; height: auto;">
+              <sc-for list="{{ isoFaces }}" as="f" hint-placeholder-count="6">
+                <polygon points="{{ f.pts }}" fill="{{ f.fill }}" stroke="#cdd5e0" stroke-width="1.5" stroke-linejoin="round"></polygon>
+              </sc-for>
+            </svg>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; font-weight: 600;">{{ viewsHeading }}</div>
+            <button onClick="{{ onQuiz }}" style="min-height: 44px; border: 1.5px solid #2b2620; background: {{ quizBg }}; color: {{ quizFg }}; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 7px 12px;">{{ quizBtn }}</button>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+            <sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
+              <div onClick="{{ v.onClick }}" style="min-height: 44px; box-sizing: border-box; border: 2px solid {{ v.border }}; background: #fbfaf6; padding: 6px; display: flex; flex-direction: column; gap: 4px; cursor: {{ v.cursor }};">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; color: {{ v.labelColor }}; text-align: center; min-height: 12px;">{{ v.label }}</div>
+                <svg viewBox="0 0 110 110" style="width: 100%; height: auto;">
+                  <polygon points="{{ v.outline }}" fill="#eae3d5" stroke="#2b2620" stroke-width="2.5" stroke-linejoin="round"></polygon>
+                  <sc-for list="{{ v.lines }}" as="ln" hint-placeholder-count="1">
+                    <line x1="{{ ln.x1 }}" y1="{{ ln.y1 }}" x2="{{ ln.x2 }}" y2="{{ ln.y2 }}" stroke="#2b2620" stroke-width="2" stroke-dasharray="{{ ln.dash }}"></line>
+                  </sc-for>
+                </svg>
+              </div>
+            </sc-for>
+          </div>
+          <div style="border: 1.5px solid #2b2620; background: {{ promptBg }}; padding: 10px 12px; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.45; color: #554c42;">{{ promptMsg }}</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">QUIZ SCORE: {{ score }} · STREAK: {{ streak }} · need 5 to finish</div>
+        </div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">In <strong>third-angle projection</strong> (the UK/US standard) the plan sits above the front view and the side view beside it, each view looking straight at one face. A symbol on the drawing tells you which convention is used.</div>
+    </div>
+  </div>
+
+  <!-- FIG 02 — line types & dimensioning -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a;">// FIG. 02 — DRAWING LINE TYPES (L3)</div>
+      <svg viewBox="0 0 300 150" style="width: 100%; height: auto; background: #fbfaf6; border: 1.5px solid #d8d0c4;">
+        <line x1="20" y1="24" x2="150" y2="24" stroke="#2b2620" stroke-width="3"></line>
+        <text x="160" y="28" font-family="IBM Plex Mono" font-size="10" fill="#554c42">visible edge (thick)</text>
+        <line x1="20" y1="56" x2="150" y2="56" stroke="#2b2620" stroke-width="1.5" stroke-dasharray="7 5"></line>
+        <text x="160" y="60" font-family="IBM Plex Mono" font-size="10" fill="#554c42">hidden edge (dashed)</text>
+        <line x1="20" y1="88" x2="150" y2="88" stroke="#2b2620" stroke-width="1.2" stroke-dasharray="14 4 3 4"></line>
+        <text x="160" y="92" font-family="IBM Plex Mono" font-size="10" fill="#554c42">centre line</text>
+        <line x1="20" y1="120" x2="150" y2="120" stroke="#c0392b" stroke-width="1.2"></line>
+        <polygon points="20,120 28,116 28,124" fill="#c0392b"></polygon>
+        <polygon points="150,120 142,116 142,124" fill="#c0392b"></polygon>
+        <text x="160" y="124" font-family="IBM Plex Mono" font-size="10" fill="#554c42">dimension line</text>
+      </svg>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2f7d3a;">SCALE, DIMENSIONS &amp; CAD</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.6; color: #554c42;">Real parts are drawn to a <strong>scale</strong> (e.g. 1:2 means the drawing is half real size) and every size is given as a <strong>dimension</strong> in millimetres, so nothing is guessed. Sketches explore ideas quickly by hand; <strong>CAD</strong> (computer-aided design) then makes an exact, editable 3D model that can be measured, tested, and sent straight to a machine to cut or 3D-print — that's <strong>CAM</strong> (computer-aided manufacture).</div>
+    </div>
+  </div>
+
+  <!-- references -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="engineering-drawing" bank="../lib/checks/engineering.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2f7d3a;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://www.bbc.co.uk/bitesize/topics/z2wcmnb" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Design communication &amp; drawing ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Multiview_projection" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Multiview (orthographic) projection ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Technical_drawing" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Technical drawing ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <!-- next -->
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="../math/transform3d.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Next: Plans, Elevations &amp; 3D Shapes (Maths L3) →</a>
+    <a href="engineering.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Explore the Engineering map →</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>ENGINEERING / ENGINEERING DRAWING</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { obj: "cuboid", quiz: false, ask: "PLAN", score: 0, streak: 0, msg: "" };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("engineering-drawing"); }
+
+  _iso(boxes) {
+    const ox = 78, oy = 96, s = 15, k = 0.866 * s;
+    const P = (x, y, z) => [(ox + (x - z) * k).toFixed(1), (oy + ((x + z) * 0.5 - y) * s).toFixed(1)];
+    const faces = [];
+    boxes.forEach(b => {
+      const [x0, x1] = b.x, [y0, y1] = b.y, [z0, z1] = b.z;
+      // top (y=y1), front (z=z1), right (x=x1)
+      const top = [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)];
+      const front = [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)];
+      const right = [P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)];
+      faces.push({ pts: top.map(p => p.join(",")).join(" "), fill: "#5b6b7d" });
+      faces.push({ pts: front.map(p => p.join(",")).join(" "), fill: "#3a4756" });
+      faces.push({ pts: right.map(p => p.join(",")).join(" "), fill: "#2b3542" });
+    });
+    return faces;
+  }
+
+  _pick() {
+    const opts = ["FRONT", "SIDE", "PLAN"];
+    return opts[Math.floor(Math.random() * 3)];
+  }
+
+  renderVals() {
+    const OBJ = {
+      cuboid: {
+        label: "Cuboid",
+        boxes: [{ x: [0, 3], y: [0, 2], z: [0, 2] }],
+        views: {
+          FRONT: { outline: "20,42 86,42 86,86 20,86", lines: [] },
+          SIDE: { outline: "20,42 64,42 64,86 20,86", lines: [] },
+          PLAN: { outline: "20,42 86,42 86,86 20,86", lines: [] },
+        },
+      },
+      stepped: {
+        label: "Stepped block",
+        boxes: [{ x: [0, 3], y: [0, 1], z: [0, 2] }, { x: [0, 1.5], y: [1, 2], z: [0, 2] }],
+        views: {
+          FRONT: { outline: "20,42 53,42 53,64 86,64 86,86 20,86", lines: [] },
+          SIDE: { outline: "20,42 64,42 64,86 20,86", lines: [{ x1: 20, y1: 64, x2: 64, y2: 64, dash: "0" }] },
+          PLAN: { outline: "20,42 86,42 86,86 20,86", lines: [{ x1: 53, y1: 42, x2: 53, y2: 86, dash: "0" }] },
+        },
+      },
+    };
+    const cur = OBJ[this.state.obj];
+    const isoFaces = this._iso(cur.boxes);
+
+    const objBtns = Object.keys(OBJ).map(k => ({ label: OBJ[k].label, bg: k === this.state.obj ? "#2f7d3a" : "#faf6ef", fg: k === this.state.obj ? "#faf6ef" : "#2b2620", onClick: () => this.setState({ obj: k, msg: "" }) }));
+
+    const order = ["FRONT", "SIDE", "PLAN"];
+    const quiz = this.state.quiz;
+    const views = order.map(name => {
+      const v = cur.views[name];
+      const clickable = quiz;
+      return {
+        label: quiz ? "?" : name, labelColor: quiz ? "#e8590c" : "#2f7d3a",
+        border: "#d8d0c4", cursor: clickable ? "pointer" : "default",
+        outline: v.outline, lines: v.lines,
+        onClick: () => { if (quiz) this._answer(name); },
+      };
+    });
+
+    const promptMsg = quiz
+      ? (this.state.msg || ("QUIZ: click the " + this.state.ask + " view."))
+      : "Each view looks straight at one face of the object. The FRONT view keeps width & height; the SIDE view swaps width for depth; the PLAN looks down and shows width & depth. Hit QUIZ MODE to test yourself.";
+    const promptBg = this.state.msg.startsWith("✓") ? "#eef4ea" : this.state.msg.startsWith("✗") ? "#f6e4e0" : "#fbfaf6";
+
+    return {
+      objBtns, isoFaces, views,
+      viewsHeading: quiz ? "WHICH VIEW IS WHICH?" : "FRONT · SIDE · PLAN",
+      onQuiz: () => this.setState({ quiz: !quiz, ask: this._pick(), msg: "", score: 0, streak: 0 }),
+      quizBtn: quiz ? "EXIT QUIZ" : "QUIZ MODE ▶", quizBg: quiz ? "#e8590c" : "#faf6ef", quizFg: quiz ? "#faf6ef" : "#2b2620",
+      promptMsg, promptBg, score: this.state.score, streak: this.state.streak,
+    };
+  }
+
+  _answer(name) {
+    if (name === this.state.ask) {
+      const score = this.state.score + 1, streak = this.state.streak + 1;
+      if (score >= 5 && window.Progress) window.Progress.markCompleted("engineering-drawing", { via: "view-quiz" });
+      this.setState({ score, streak, msg: "✓ Correct — that's the " + name + " view.", ask: this._pick() });
+    } else {
+      this.setState({ streak: 0, msg: "✗ That's the " + name + " view. Looking for the " + this.state.ask + "." });
+    }
+  }
+}
+</script>
+</body>
+</html>

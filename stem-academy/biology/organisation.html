@@ -159,6 +159,9 @@
 
   <!-- references -->
   <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="organisation" bank="../lib/checks/biology.js" hint-size="100%,420px"></x-import>
+    </div>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -185,6 +188,18 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["subLabel","phaseText","optTemp"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
   ENZYMES = {
     amylase: { name: "AMYLASE", optTemp: 37, optPh: 7, phTol: 2.4, subLabel: "starch", prodLabel: "sugars" },
     pepsin:  { name: "PEPSIN",  optTemp: 37, optPh: 2, phTol: 2.0, subLabel: "protein", prodLabel: "amino acids" },
@@ -212,7 +227,7 @@ class Component extends DCLogic {
     return Math.max(0, tF * pF); // 0..1
   }
 
-  renderVals() {
+  _rvBase() {
     const { enz, temp, ph, phase } = this.state;
     const E = this.ENZYMES[enz];
     const act = this.activity(enz, temp, ph);

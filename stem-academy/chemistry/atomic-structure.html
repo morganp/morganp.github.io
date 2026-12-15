@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomic structure & isotopes</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Atomic structure">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="chemistry.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">CHEMISTRY</a> / LEVEL L3</span>
+      <a href="chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CHEMISTRY MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 40px;">
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// FIELD GUIDE — LEVEL L3 (GCSE / NATIONAL 5)</div>
+      <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.02; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Atomic structure: protons, neutrons, electrons</h1>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; line-height: 1.55; color: #554c42;">Three particles, three jobs. Protons decide which element it is, neutrons decide which isotope, and electrons decide the charge.</div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 01 — BUILD AN ATOM (FIRST 20 ELEMENTS)</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ targetProgress }}</div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ targets }}" as="tg" hint-placeholder-count="6">
+          <button type="button" onClick="{{ tg.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ tg.bg }}; color: {{ tg.fg }};">{{ tg.label }}</button>
+        </sc-for>
+      </div>
+      <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.5; border-left: 4px solid {{ targetCol }}; padding: 8px 14px; background: #faf6ef; color: {{ targetCol }};">{{ targetText }}</div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: center;">
+        <svg viewBox="0 0 300 280" role="img" aria-label="{{ atomAria }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+          <sc-for list="{{ shells }}" as="sh" hint-placeholder-count="2">
+            <circle cx="150" cy="140" r="{{ sh.r }}" fill="none" stroke="#8a7f72" stroke-width="1.5"></circle>
+          </sc-for>
+          <sc-for list="{{ nucleons }}" as="nc" hint-placeholder-count="2">
+            <circle cx="{{ nc.x }}" cy="{{ nc.y }}" r="5" fill="{{ nc.fill }}" stroke="#2b2620" stroke-width="1"></circle>
+          </sc-for>
+          <sc-for list="{{ electrons }}" as="el" hint-placeholder-count="2">
+            <circle cx="{{ el.x }}" cy="{{ el.y }}" r="5" fill="#2a6fb0" stroke="#2b2620" stroke-width="1"></circle>
+          </sc-for>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 6px;" aria-hidden="true">
+            <div style="display: flex; flex-direction: column; align-items: flex-end; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 20px; line-height: 1.5;"><span>{{ massNo }}</span><span>{{ p }}</span></div>
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 72px; line-height: 1;">{{ sym }}</span>
+            <span style="align-self: flex-start; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 22px; color: #2a6fb0;">{{ chargeLabel }}</span>
+          </div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #554c42;">TOP NUMBER = MASS NUMBER (PROTONS + NEUTRONS) · BOTTOM NUMBER = ATOMIC NUMBER (PROTONS) · TOP RIGHT = CHARGE</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55;">{{ line1 }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55;">{{ line2 }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55; color: #554c42;">{{ line3 }}</div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+        <sc-for list="{{ counters }}" as="ct" hint-placeholder-count="3">
+          <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;"><span style="width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #2b2620; background: {{ ct.col }}; display: inline-block;"></span>{{ ct.label }}</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button type="button" aria-label="{{ ct.lessAria }}" onClick="{{ ct.less }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; width: 44px; padding: 0; font-size: 18px; background: #fff; color: #2b2620;">−</button>
+              <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 30px; min-width: 38px; text-align: center;">{{ ct.val }}</span>
+              <button type="button" aria-label="{{ ct.moreAria }}" onClick="{{ ct.more }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; width: 44px; padding: 0; font-size: 18px; background: #2b2620; color: #faf6ef;">+</button>
+            </div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #554c42;">{{ ct.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">NOT TO SCALE: IF THE NUCLEUS WERE THIS BIG, THE FIRST SHELL WOULD BE SEVERAL HUNDRED METRES AWAY. SHELLS HOLD 2, 8, 8 ELECTRONS FOR THE FIRST 20 ELEMENTS.</div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// TABLE 01 — THE THREE SUBATOMIC PARTICLES</div>
+      <div style="overflow-x: auto;">
+        <table style="border-collapse: collapse; width: 100%; min-width: 480px; font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.45;">
+          <thead><tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">PARTICLE</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">RELATIVE MASS</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">RELATIVE CHARGE</th><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">WHERE</th></tr></thead>
+          <tbody>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">PROTON</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">1</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">+1</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">In the nucleus</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">NEUTRON</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">1</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">0</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">In the nucleus</td></tr>
+            <tr><th style="border: 1.5px solid #2b2620; padding: 8px 10px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #faf6ef;">ELECTRON</th><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">Very small (about 1/1836)</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">−1</td><td style="border: 1.5px solid #2b2620; padding: 8px 10px;">In shells around the nucleus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — ATOMIC NUMBER AND MASS NUMBER</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">The <strong>atomic number</strong> is the number of protons. It is what makes an element that element: six protons is always carbon, seven is always nitrogen. The <strong>mass number</strong> is protons plus neutrons, the particles heavy enough to matter. So neutrons = mass number − atomic number. A neutral atom has the same number of electrons as protons, which is why the atom above only becomes charged when you make those two counters disagree.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — ISOTOPES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;"><strong>Isotopes</strong> are atoms of the same element with different numbers of neutrons: same atomic number, different mass number. Carbon-12 and carbon-14 both have six protons and six electrons, so they react in exactly the same way, because chemistry is decided by the electrons. They differ only in mass, and in whether the nucleus is stable. Carbon-14 is radioactive, which is what makes carbon dating possible.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — IONS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Add or remove <strong>electrons</strong> and the atom becomes an <strong>ion</strong>. Lose electrons and there are more protons than electrons: a positive ion, such as Na⁺ or Mg²⁺ (metals do this). Gain electrons: a negative ion, such as Cl⁻ or O²⁻ (non-metals do this). The nucleus is untouched, so it is still the same element. Changing the number of <em>protons</em> is a different thing altogether: that is a nuclear reaction, and it makes a new element.</div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — WHY CHLORINE IS 35.5: RELATIVE ATOMIC MASS FROM 100 ATOMS</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ isoTabs }}" as="it" hint-placeholder-count="5">
+          <button type="button" onClick="{{ it.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ it.bg }}; color: {{ it.fg }};">{{ it.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; align-items: center;">
+        <div style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; max-width: 280px;" aria-hidden="true">
+          <sc-for list="{{ isoCells }}" as="ic" hint-placeholder-count="100">
+            <span style="aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #2b2620; background: {{ ic.bg }};"></span>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 600;">
+            <span>SHARE OF THE LIGHTER ISOTOPE: {{ abundA }}%</span>
+            <input type="range" min="0" max="100" step="0.1" value="{{ abund }}" onChange="{{ setAbund }}" style="width: 100%; min-height: 44px;">
+          </label>
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+            <span><span style="display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #2b2620; background: #2a6fb0; vertical-align: -2px;"></span> {{ isoA }} ({{ abundA }}%)</span>
+            <span><span style="display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #2b2620; background: #f4a582; vertical-align: -2px;"></span> {{ isoB }} ({{ abundB }}%)</span>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 10px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">RELATIVE ATOMIC MASS</span><span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 40px;">{{ arValue }}</span></div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #2b2620;">{{ arWork }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.5; color: #554c42;">{{ arNote }}</div>
+          <div><button type="button" onClick="{{ setReal }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">SHOW THE REAL MIX</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — RELATIVE ATOMIC MASS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">No single chlorine atom has a mass of 35.5. A sample of chlorine is a mixture of isotopes, and the <strong>relative atomic mass (Aᵣ)</strong> is their weighted average: multiply each mass number by its percentage abundance, add them up, and divide by 100. That is why the periodic table shows numbers that are not whole. <span style="color: #554c42;">Exam boards: this calculation is in every GCSE specification and in SQA National 5. A-level and Higher get the abundances from a mass spectrum instead (see Spectroscopy).</span></div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="atomic-structure" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Atom" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Atom ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Isotope" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Isotope ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Relative_atomic_mass" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Relative atomic mass ↗</a>
+        <a href="https://www.bbc.co.uk/bitesize/subjects/zs6hvcw" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Science (chemistry) ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; padding-top: 24px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+      <a href="bonding.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Bonding →</a>
+      <a href="nuclear.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Level up: Nuclear Chemistry (L4)</a>
+      <a href="chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Chemistry map</a>
+    </div>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>FIELD GUIDE / ATOMIC STRUCTURE</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  EL = [null,
+    ["H", "Hydrogen", [1, 2]], ["He", "Helium", [3, 4]], ["Li", "Lithium", [6, 7]], ["Be", "Beryllium", [9]], ["B", "Boron", [10, 11]],
+    ["C", "Carbon", [12, 13]], ["N", "Nitrogen", [14, 15]], ["O", "Oxygen", [16, 17, 18]], ["F", "Fluorine", [19]], ["Ne", "Neon", [20, 21, 22]],
+    ["Na", "Sodium", [23]], ["Mg", "Magnesium", [24, 25, 26]], ["Al", "Aluminium", [27]], ["Si", "Silicon", [28, 29, 30]], ["P", "Phosphorus", [31]],
+    ["S", "Sulfur", [32, 33, 34, 36]], ["Cl", "Chlorine", [35, 37]], ["Ar", "Argon", [36, 38, 40]], ["K", "Potassium", [39, 41]], ["Ca", "Calcium", [40, 42, 43, 44, 46]],
+  ];
+  TARGETS = [
+    { label: "Carbon-12 atom", p: 6, n: 6, e: 6 },
+    { label: "Sodium ion, Na⁺", p: 11, n: 12, e: 10 },
+    { label: "Chlorine-37 atom", p: 17, n: 20, e: 17 },
+    { label: "Oxide ion, O²⁻", p: 8, n: 8, e: 10 },
+    { label: "Carbon-14 atom", p: 6, n: 8, e: 6 },
+    { label: "Magnesium ion, Mg²⁺", p: 12, n: 12, e: 10 },
+  ];
+  ISO = [
+    { key: "Cl", name: "Chlorine", a: 35, b: 37, real: 75.8, table: "35.5" },
+    { key: "Cu", name: "Copper", a: 63, b: 65, real: 69.2, table: "63.5" },
+    { key: "B", name: "Boron", a: 10, b: 11, real: 19.9, table: "10.8" },
+    { key: "Br", name: "Bromine", a: 79, b: 81, real: 50.7, table: "79.9" },
+    { key: "Li", name: "Lithium", a: 6, b: 7, real: 7.6, table: "6.9" },
+  ];
+
+  state = { p: 1, n: 0, e: 1, target: 0, hit: {}, iso: "Cl", abund: 50 };
+
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("atomic-structure");
+  }
+
+  bump(key, d) {
+    this.setState(s => {
+      const lim = key === "p" ? [1, 20] : key === "n" ? [0, 26] : [0, 20];
+      const next = { p: s.p, n: s.n, e: s.e };
+      next[key] = Math.max(lim[0], Math.min(lim[1], s[key] + d));
+      const t = this.TARGETS[s.target];
+      let hit = s.hit;
+      if (next.p === t.p && next.n === t.n && next.e === t.e) {
+        hit = { ...s.hit, [s.target]: true };
+        if (window.Progress && Object.keys(hit).length >= 3) window.Progress.markCompleted("atomic-structure", { built: Object.keys(hit).length });
+      }
+      return { ...next, hit };
+    });
+  }
+
+  renderVals() {
+    const st = this.state, p = st.p, n = st.n, e = st.e;
+    const E = this.EL[p], massNo = p + n, charge = p - e;
+    const chargeLabel = charge === 0 ? "" : (Math.abs(charge) === 1 ? "" : Math.abs(charge)) + (charge > 0 ? "+" : "−");
+
+    // nucleus: phyllotaxis packing, protons and neutrons interleaved
+    const order = [];
+    let pi = 0, ni = 0;
+    for (let k = 0; k < massNo; k++) {
+      const wantP = (pi + 1) / (p + 1) <= (ni + 1) / (n + 1);
+      if ((wantP && pi < p) || ni >= n) { order.push(true); pi++; } else { order.push(false); ni++; }
+    }
+    const nucleons = order.map((isP, k) => {
+      const r = 5.4 * Math.sqrt(k), a = k * 2.39996;
+      return { x: (150 + r * Math.cos(a)).toFixed(1), y: (140 + r * Math.sin(a)).toFixed(1), fill: isP ? "#e8590c" : "#cfc8bc" };
+    });
+    // electron shells 2, 8, 8, 2
+    const caps = [2, 8, 8, 2], radii = [56, 76, 96, 116];
+    const shells = [], electrons = [], config = [];
+    let left = e;
+    caps.forEach((cap, i) => {
+      const k = Math.min(cap, left); left -= k;
+      if (k > 0 || i === 0) shells.push({ r: radii[i] });
+      if (k > 0) config.push(k);
+      for (let j = 0; j < k; j++) {
+        const a = -Math.PI / 2 + j * 2 * Math.PI / k;
+        electrons.push({ x: (150 + radii[i] * Math.cos(a)).toFixed(1), y: (140 + radii[i] * Math.sin(a)).toFixed(1) });
+      }
+    });
+
+    const stable = E[2].indexOf(massNo) >= 0;
+    const lo = E[2][0], hi = E[2][E[2].length - 1];
+    let nucleusNote;
+    if (stable) nucleusNote = E[1] + "-" + massNo + " is a stable isotope found in nature.";
+    else if (massNo < lo - 3 || massNo > hi + 6) nucleusNote = "No nucleus like this has ever been observed: with this mix of protons and neutrons it could not hold together.";
+    else nucleusNote = E[1] + "-" + massNo + " is not stable. A nucleus like this is radioactive and will decay.";
+    const kind = charge === 0 ? "a neutral atom (protons = electrons)" : charge > 0 ? "a positive ion: " + charge + " more proton" + (charge > 1 ? "s" : "") + " than electrons" : "a negative ion: " + (-charge) + " more electron" + (charge < -1 ? "s" : "") + " than protons";
+
+    const t = this.TARGETS[st.target];
+    const match = p === t.p && n === t.n && e === t.e;
+    const counter = (key, label, val, note, col) => ({
+      label, val, note, col,
+      less: () => this.bump(key, -1), more: () => this.bump(key, 1),
+      lessAria: "Remove one " + key, moreAria: "Add one " + key,
+    });
+    const hitN = Object.keys(st.hit).length;
+
+    // relative atomic mass
+    const I = this.ISO.find(x => x.key === st.iso);
+    const ab = st.abund;
+    const ar = (ab * I.a + (100 - ab) * I.b) / 100;
+    const nA = Math.round(ab);
+    const isoCells = [];
+    for (let k = 0; k < 100; k++) isoCells.push({ bg: k < nA ? "#2a6fb0" : "#f4a582" });
+    const atReal = Math.abs(ab - I.real) < 0.06;
+
+    return {
+      sym: E[0], elName: E[1], massNo, p, chargeLabel,
+      nucleons, shells, electrons,
+      atomAria: E[1] + " with " + p + " protons, " + n + " neutrons and " + e + " electrons",
+      counters: [
+        counter("p", "PROTONS", p, "decide the element", "#e8590c"),
+        counter("n", "NEUTRONS", n, "decide the isotope", "#8a8378"),
+        counter("e", "ELECTRONS", e, "decide the charge", "#2a6fb0"),
+      ],
+      line1: "This is " + E[1].toLowerCase() + ", because it has " + p + " proton" + (p > 1 ? "s" : "") + ". Atomic number " + p + ", mass number " + p + " + " + n + " = " + massNo + ".",
+      line2: "It is " + kind + ". Electron arrangement: " + (config.length ? config.join(",") : "none") + ".",
+      line3: nucleusNote,
+      targets: this.TARGETS.map((tg, k) => ({
+        label: (st.hit[k] ? "✓ " : "") + tg.label,
+        bg: k === st.target ? "#2b2620" : st.hit[k] ? "#e4f1e6" : "#faf6ef",
+        fg: k === st.target ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState(s => {
+          const tt = this.TARGETS[k];
+          const hit = (s.p === tt.p && s.n === tt.n && s.e === tt.e) ? { ...s.hit, [k]: true } : s.hit;
+          return { target: k, hit };
+        }),
+      })),
+      targetText: match ? "✓ You built it: " + t.label + "." : "Target: " + t.label + ". Change the three counters until your atom matches.",
+      targetCol: match ? "#2f7d3a" : "#2b2620",
+      targetProgress: hitN + " OF " + this.TARGETS.length + " BUILT · 3 COMPLETES THE TOPIC",
+
+      isoTabs: this.ISO.map(x => ({
+        label: x.name.toUpperCase(),
+        bg: x.key === st.iso ? "#2b2620" : "#faf6ef", fg: x.key === st.iso ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState({ iso: x.key, abund: 50 }),
+      })),
+      abund: ab, abundA: ab.toFixed(1), abundB: (100 - ab).toFixed(1),
+      isoA: I.key + "-" + I.a, isoB: I.key + "-" + I.b,
+      setAbund: (ev) => this.setState({ abund: Number(ev.target.value) }),
+      setReal: () => this.setState({ abund: I.real }),
+      isoCells,
+      arValue: ar.toFixed(1),
+      arWork: "Ar = (" + ab.toFixed(1) + " × " + I.a + " + " + (100 - ab).toFixed(1) + " × " + I.b + ") ÷ 100 = " + ar.toFixed(2),
+      arNote: atReal ? "That is the real mix found on Earth, and it gives the " + I.table + " printed on the periodic table." : "The periodic table says " + I.table + " for " + I.name.toLowerCase() + ". Slide until you match it, or press the button to see the real mix.",
+    };
+  }
+}
+</script>
+</body>
+</html>

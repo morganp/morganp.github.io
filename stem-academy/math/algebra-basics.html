@@ -42,7 +42,7 @@
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// FIG. 01 — BALANCE-SCALES SOLVER</div>
         <div style="display: flex; gap: 6px;">
           <sc-for list="{{ tierBtns }}" as="t" hint-placeholder-count="3">
-            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 8px 10px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 40px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+            <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 8px 10px; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
           </sc-for>
         </div>
       </div>
@@ -78,7 +78,7 @@
           <div onClick="{{ onDiv }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 10px 14px; border: 2px solid #2b2620; background: #efe9f5; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">÷ {{ coef }}</div>
           <div onClick="{{ onSubX }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 10px 14px; border: 2px solid #2b2620; background: {{ subXbg }}; color: {{ subXfg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">− {{ rx }}x</div>
         </div>
-        <div onClick="{{ onCheat }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 8px 12px; border: 2px dashed #c0392b; color: #c0392b; cursor: pointer; text-align: center; min-height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">⚠ try removing from ONE side only (breaks the rule)</div>
+        <div onClick="{{ onCheat }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 8px 12px; border: 2px dashed #c0392b; color: #c0392b; cursor: pointer; text-align: center; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">⚠ try removing from ONE side only (breaks the rule)</div>
         <div onClick="{{ onNew }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 12px; border: 2px solid #2b2620; background: #2b2620; color: #faf6ef; text-align: center; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">NEW EQUATION ↻</div>
       </div>
     </div>
@@ -104,7 +104,7 @@
     <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// FIG. 02 — FUNCTION MACHINE</div>
-        <div onClick="{{ onFlip }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 9px 14px; border: 2px solid #2b2620; background: {{ flipBg }}; color: {{ flipFg }}; cursor: pointer; min-height: 40px; box-sizing: border-box; display: flex; align-items: center;">{{ flipLabel }}</div>
+        <div onClick="{{ onFlip }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 9px 14px; border: 2px solid #2b2620; background: {{ flipBg }}; color: {{ flipFg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ flipLabel }}</div>
       </div>
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;">
         <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
@@ -149,6 +149,9 @@
 
   <!-- references -->
   <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="algebra-basics" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -174,6 +177,18 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["leftLabel","rightLabel"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
   state = { tier: 0, a: 3, b: 2, c: 11, rc: 0, rx: 0, solved: 0, tilt: 0, msg: "", msgColor: "#2b2620", history: [], fmIn: 4, inverse: false };
 
   componentDidMount() {
@@ -224,7 +239,7 @@ class Component extends DCLogic {
     return L + " = " + (R === "" ? "0" : R);
   }
 
-  renderVals() {
+  _rvBase() {
     const { a, b, rx, rc, tier } = this.state;
     const tiers = ["x + a = b", "ax + b = c", "ax + b = cx + d"];
     const tierBtns = tiers.map((label, i) => ({ label: "TIER " + (i + 1), bg: tier === i ? "#7048a8" : "#faf6ef", fg: tier === i ? "#faf6ef" : "#2b2620", onPick: () => this._newEquation(i) }));

@@ -112,6 +112,48 @@
     </div>
   </div>
 
+  <!-- breeding simulation -->
+  <div style="max-width: 1000px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 12px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// GRAPH 01 — BREED REAL OFFSPRING: THE RATIO IS A PROBABILITY, NOT A PROMISE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #554c42;">The Punnett square gives the <strong>chance</strong> for each offspring. Each new seed is a fresh roll of the dice: one allele picked at random from each parent. Breed a few and the numbers are messy; breed hundreds and they settle towards the predicted ratio.</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <button type="button" onClick="{{ breed4 }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 2px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">BREED 4</button>
+        <button type="button" onClick="{{ breed40 }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 2px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">BREED 40</button>
+        <button type="button" onClick="{{ breed400 }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 2px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">BREED 400</button>
+        <button type="button" onClick="{{ breedReset }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 2px solid #2b2620; cursor: pointer; background: #fff; color: #2b2620;">RESET</button>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ bredStatus }}</span>
+      </div>
+      <div style="display: flex; gap: 3px; flex-wrap: wrap; min-height: 18px;" aria-hidden="true">
+        <sc-for list="{{ bredDots }}" as="bd" hint-placeholder-count="8">
+          <span style="width: 14px; height: 14px; border: 1.5px solid #2b2620; background: {{ bd.bg }}; display: inline-block;"></span>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: 150px 1fr 56px; gap: 8px 10px; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">
+        <sc-for list="{{ bredBars }}" as="bb" hint-placeholder-count="2">
+          <span style="font-weight: 600; color: #2b2620;">{{ bb.label }}</span>
+          <div style="height: 22px; border: 1.5px solid #2b2620; background: #faf6ef; position: relative;">
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ bb.pct }}%; background: {{ bb.bg }}; border-right: {{ bb.edge }}; transition: width 0.4s ease;"></div>
+            <div style="position: absolute; top: -4px; bottom: -4px; left: {{ expectedPct }}%; border-left: 3px dashed #2a6fb0;"></div>
+          </div>
+          <span style="text-align: right; font-weight: 600;">{{ bb.pctLabel }}</span>
+        </sc-for>
+        <span></span>
+        <div style="display: flex; justify-content: space-between; color: #6b6156;"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <span></span>
+        <span></span>
+        <div style="text-align: center; font-weight: 600; color: #2b2620;">OFFSPRING SHOWING THE DOMINANT TRAIT (%)</div>
+        <span></span>
+      </div>
+      <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: {{ domColor }}; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> {{ domName }} (DOMINANT TRAIT)</span>
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: {{ recColor }}; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> {{ recName }} (RECESSIVE TRAIT)</span>
+        <span><span style="display: inline-block; width: 0; height: 14px; border-left: 3px dashed #2a6fb0; vertical-align: -2px; margin-right: 4px;"></span> PREDICTED BY THE PUNNETT SQUARE</span>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #2b2620; border-left: 4px solid #e8590c; padding: 8px 14px; background: #faf6ef;">{{ bredText }}</div>
+    </div>
+  </div>
+
   <!-- theory -->
   <div style="max-width: 1000px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 12px 40px 32px; display: flex; flex-direction: column; gap: 12px;">
     <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// 01 — THE WORDS GENETICISTS USE</div>
@@ -125,6 +167,7 @@
     </div>
   </div>
 
+  <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="genetics" bank="../lib/checks/biology.js" hint-size="100%,420px"></x-import>
   <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 8px 40px 0; display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
     <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
     <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -153,7 +196,7 @@ class Component extends DCLogic {
     height: { name: "Plant height", dom: "T", rec: "t", domName: "Tall", recName: "Short", domColor: "#3f9c46", recColor: "#f4efe6" },
   };
 
-  state = { trait: "flower", p1: "Pp", p2: "Pp" };
+  state = { trait: "flower", p1: "Pp", p2: "Pp", bredDom: 0, bredRec: 0, bredLast: [] };
 
   componentDidMount() {
     if (window.Progress) window.Progress.markVisited("genetics");
@@ -167,13 +210,27 @@ class Component extends DCLogic {
       const old = this.TRAITS[this.state.trait];
       return ch === old.dom ? t.dom : t.rec;
     }).join("");
-    this.setState({ trait: key, p1: remap(this.state.p1), p2: remap(this.state.p2) });
+    this.setState({ trait: key, p1: remap(this.state.p1), p2: remap(this.state.p2), bredDom: 0, bredRec: 0, bredLast: [] });
   }
 
   setParent(which, geno) {
-    this.setState({ [which]: geno }, () => {
+    this.setState({ [which]: geno, bredDom: 0, bredRec: 0, bredLast: [] }, () => {
       if (window.Progress) window.Progress.markCompleted("genetics");
     });
+  }
+
+  breed(n) {
+    const t = this.TRAITS[this.state.trait];
+    const a = this.state.p1.split(""), b = this.state.p2.split("");
+    let dom = 0, rec = 0; const fresh = [];
+    for (let i = 0; i < n; i++) {
+      // one allele at random from each parent, exactly as in fertilisation
+      const child = a[Math.floor(Math.random() * 2)] + b[Math.floor(Math.random() * 2)];
+      const isDom = child.includes(t.dom);
+      if (isDom) dom++; else rec++;
+      fresh.push(isDom);
+    }
+    this.setState(s => ({ bredDom: s.bredDom + dom, bredRec: s.bredRec + rec, bredLast: s.bredLast.concat(fresh).slice(-120) }));
   }
 
   renderVals() {
@@ -257,9 +314,32 @@ class Component extends DCLogic {
     const domN = counts.pheno[t.domName] || 0;
     const phenoText = domN === 4 ? "Every offspring shows the dominant " + t.domName.toLowerCase() + " trait." :
       domN === 0 ? "Every offspring shows the recessive " + t.recName.toLowerCase() + " trait." :
-      "Out of every 4 offspring, " + domN + " look " + t.domName.toLowerCase() + " and " + (4 - domN) + " look " + t.recName.toLowerCase() + ".";
+      "Each offspring has a " + domN + " in 4 chance of looking " + t.domName.toLowerCase() + " and a " + (4 - domN) + " in 4 chance of looking " + t.recName.toLowerCase() + ".";
+
+    // breeding simulation (GRAPH 01)
+    const bredN = this.state.bredDom + this.state.bredRec;
+    const expectedPct = domN * 25;
+    const obsPct = bredN ? (this.state.bredDom / bredN) * 100 : 0;
+    const bredBars = [
+      { label: "YOUR OFFSPRING", pct: obsPct.toFixed(1), pctLabel: bredN ? obsPct.toFixed(0) + "%" : "—", bg: t.domColor, edge: bredN ? "2px solid #2b2620" : "0" },
+      { label: "PREDICTED", pct: expectedPct, pctLabel: expectedPct + "%", bg: "#cfe0f0", edge: "2px solid #2a6fb0" },
+    ];
+    const bredDots = this.state.bredLast.map(isDom => ({ bg: isDom ? t.domColor : t.recColor }));
+    let bredText = "Breed some offspring from the two parents you chose above.";
+    if (bredN) {
+      const off = Math.abs(obsPct - expectedPct);
+      bredText = "You have bred " + bredN + " offspring: " + this.state.bredDom + " " + t.domName.toLowerCase() + " and " + this.state.bredRec + " " + t.recName.toLowerCase() + " (" + obsPct.toFixed(1) + "% dominant; the square predicts " + expectedPct + "%). ";
+      if (expectedPct === 100 || expectedPct === 0) bredText += "With these parents there is no chance involved in what the offspring look like, so the prediction is exact every time.";
+      else if (bredN < 20) bredText += "With so few offspring, being " + off.toFixed(0) + " percentage points away from the prediction is completely normal. Real families and small experiments are like this.";
+      else if (bredN < 200) bredText += "The gap is now " + off.toFixed(1) + " percentage points. Keep breeding and watch it shrink.";
+      else bredText += "With a large sample the gap is only " + off.toFixed(1) + " percentage points. This is why Mendel counted thousands of pea plants before trusting his ratios.";
+    }
 
     return {
+      breed4: () => this.breed(4), breed40: () => this.breed(40), breed400: () => this.breed(400),
+      breedReset: () => this.setState({ bredDom: 0, bredRec: 0, bredLast: [] }),
+      bredBars, bredDots, bredText, expectedPct,
+      bredStatus: bredN ? bredN + " OFFSPRING SO FAR · SHOWING THE LATEST " + bredDots.length : "NO OFFSPRING YET",
       traitTabs, parents,
       traitName: t.name,
       domAllele: D, recAllele: r, domName: t.domName, recName: t.recName,

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balancing equations</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Balancing equations">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">HOME</a> / <a href="chemistry.html" style="color: #6b6156; text-decoration: none;" style-hover="color: #2b2620;">CHEMISTRY</a> / LEVEL L3</span>
+      <a href="chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CHEMISTRY MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 40px;">
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// FIELD GUIDE — LEVEL L3 (GCSE / NATIONAL 5)</div>
+      <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 48px; line-height: 1.02; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Balancing equations: every atom accounted for</h1>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; line-height: 1.55; color: #554c42;">Atoms are never made or lost in a reaction, only rearranged. Balancing an equation is how chemists prove the books add up.</div>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 01 — THE EQUATION BALANCER</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ progressLabel }}</div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ eqTabs }}" as="tb" hint-placeholder-count="10">
+          <button type="button" aria-label="{{ tb.aria }}" onClick="{{ tb.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; min-width: 44px; padding: 9px 10px; background: {{ tb.bg }}; color: {{ tb.fg }};">{{ tb.label }}</button>
+        </sc-for>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620;">EQUATION {{ eqName }}</div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <sc-for list="{{ terms }}" as="tm" hint-placeholder-count="5">
+          <sc-if value="{{ tm.isSep }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 26px;">{{ tm.sep }}</span>
+          </sc-if>
+          <sc-if value="{{ tm.isSpecies }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; border: 1.5px solid #2b2620; background: #faf6ef; padding: 10px 12px;">
+              <div style="display: flex; align-items: baseline; gap: 6px;">
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 32px; color: #b3400a; opacity: {{ tm.coefOp }};">{{ tm.coef }}</span>
+                <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 26px;">{{ tm.f }}</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" aria-label="{{ tm.lessAria }}" onClick="{{ tm.less }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; width: 44px; padding: 0; font-size: 18px; background: #fff; color: #2b2620;">−</button>
+                <button type="button" aria-label="{{ tm.moreAria }}" onClick="{{ tm.more }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; width: 44px; padding: 0; font-size: 18px; background: #2b2620; color: #faf6ef;">+</button>
+              </div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+        <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: #6b6156;">REACTANTS — WHAT YOU START WITH</div>
+          <div style="display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; min-height: 30px;">
+            <sc-for list="{{ leftMols }}" as="ml" hint-placeholder-count="2">
+              <span style="display: inline-flex; padding-left: 5px;">
+                <sc-for list="{{ ml.atoms }}" as="at" hint-placeholder-count="2">
+                  <span style="width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #2b2620; display: inline-grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; margin-left: -5px; background: {{ at.bg }}; color: {{ at.fg }};">{{ at.el }}</span>
+                </sc-for>
+              </span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border: 1.5px solid #2b2620; background: #faf6ef; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: #6b6156;">PRODUCTS — WHAT YOU END WITH</div>
+          <div style="display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; min-height: 30px;">
+            <sc-for list="{{ rightMols }}" as="ml" hint-placeholder-count="2">
+              <span style="display: inline-flex; padding-left: 5px;">
+                <sc-for list="{{ ml.atoms }}" as="at" hint-placeholder-count="2">
+                  <span style="width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #2b2620; display: inline-grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; margin-left: -5px; background: {{ at.bg }}; color: {{ at.fg }};">{{ at.el }}</span>
+                </sc-for>
+              </span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">EACH CIRCLE IS ONE ATOM, LABELLED WITH ITS ELEMENT SYMBOL. TOUCHING CIRCLES BELONG TO ONE MOLECULE OR FORMULA UNIT (ITS REAL SHAPE IS NOT SHOWN).</div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// TABLE 01 — ATOM COUNT: LEFT vs RIGHT</div>
+        <div style="display: grid; grid-template-columns: 70px 1fr 1fr 2fr; gap: 0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; border: 1.5px solid #2b2620;">
+          <div style="padding: 8px 10px; background: #2b2620; color: #faf6ef; font-weight: 600;">ATOM</div>
+          <div style="padding: 8px 10px; background: #2b2620; color: #faf6ef; font-weight: 600;">LEFT</div>
+          <div style="padding: 8px 10px; background: #2b2620; color: #faf6ef; font-weight: 600;">RIGHT</div>
+          <div style="padding: 8px 10px; background: #2b2620; color: #faf6ef; font-weight: 600;">CHECK</div>
+          <sc-for list="{{ rows }}" as="rw" hint-placeholder-count="2">
+            <div style="padding: 7px 10px; background: {{ rw.rowBg }}; border-top: 1.5px solid #2b2620;"><span style="width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #2b2620; display: inline-grid; place-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 600; margin-left: -5px; margin-left: 0; background: {{ rw.bg }}; color: {{ rw.fg }};">{{ rw.el }}</span></div>
+            <div style="padding: 7px 10px; background: {{ rw.rowBg }}; border-top: 1.5px solid #2b2620; font-size: 18px; font-weight: 600; display: flex; align-items: center;">{{ rw.left }}</div>
+            <div style="padding: 7px 10px; background: {{ rw.rowBg }}; border-top: 1.5px solid #2b2620; font-size: 18px; font-weight: 600; display: flex; align-items: center;">{{ rw.right }}</div>
+            <div style="padding: 7px 10px; background: {{ rw.rowBg }}; border-top: 1.5px solid #2b2620; font-weight: 600; color: {{ rw.markCol }}; display: flex; align-items: center;">{{ rw.mark }}</div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; line-height: 1.55; font-weight: 600; border-left: 4px solid {{ verdictCol }}; padding: 8px 14px; background: #faf6ef; color: {{ verdictCol }};">{{ verdict }}</div>
+      <sc-if value="{{ showHint }}" hint-placeholder-val="{{ false }}">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.55; border-left: 4px solid #2a6fb0; padding: 8px 14px; background: #faf6ef;">{{ hintText }}</div>
+      </sc-if>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" onClick="{{ askHint }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">HINT</button>
+        <button type="button" onClick="{{ reset }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #fff; color: #2b2620;">RESET TO 1s</button>
+        <sc-if value="{{ showNext }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ nextEq }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">NEXT EQUATION ▶</button>
+        </sc-if>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — WHY AN EQUATION HAS TO BALANCE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">In a chemical reaction atoms are <strong>rearranged</strong>, never created or destroyed. So every atom you start with must still be there at the end, just bonded to different partners. A symbol equation is a piece of bookkeeping that proves it: the same number of each kind of atom on both sides of the arrow. This is the law of <strong>conservation of mass</strong>.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — THE ONE RULE: BIG NUMBERS ONLY</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">You may change the <strong>big numbers in front</strong> (coefficients), which say how many of each particle take part. You may <strong>never</strong> change the <strong>small numbers</strong> (subscripts), because they are part of the formula. Change a subscript and you have changed the substance: H₂O is water, but H₂O₂ is hydrogen peroxide, a bleach. The balancer above will not even let you try.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — A METHOD THAT ALWAYS WORKS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;"><strong>1.</strong> Write the correct formula for every reactant and product. <strong>2.</strong> Count the atoms of each element on each side. <strong>3.</strong> Fix one element at a time by changing a big number, starting with elements that appear in just one substance on each side. <strong>4.</strong> Leave elements that appear on their own, such as O₂ or H₂, until last: changing them upsets nothing else. <strong>5.</strong> Recount, and if every big number shares a factor, divide through to get the simplest whole-number ratio.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — STATE SYMBOLS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">A full equation also says what state each substance is in: <strong>(s)</strong> solid, <strong>(l)</strong> liquid, <strong>(g)</strong> gas and <strong>(aq)</strong> aqueous, meaning dissolved in water. For example: 2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g). <span style="color: #554c42;">Exam boards: balancing symbol equations is required at GCSE and National 5. Higher-tier GCSE and SQA Higher go on to ionic equations and half-equations, covered in the Redox topic.</span></div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="balancing-equations" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Chemical_equation" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Chemical equation ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Conservation_of_mass" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">Wikipedia — Conservation of mass ↗</a>
+        <a href="https://www.bbc.co.uk/bitesize/subjects/zs6hvcw" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none;" style-hover="text-decoration: underline;">BBC Bitesize — Science (chemistry) ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; padding-top: 24px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+      <a href="quantitative-chem.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Quantitative Chemistry →</a>
+      <a href="stoichiometry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Level up: Stoichiometry (L4)</a>
+      <a href="chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">Chemistry map</a>
+    </div>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>FIELD GUIDE / BALANCING EQUATIONS</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  EQS = [
+    { name: "Making water", L: [["H₂", { H: 2 }], ["O₂", { O: 2 }]], R: [["H₂O", { H: 2, O: 1 }]] },
+    { name: "Burning magnesium", L: [["Mg", { Mg: 1 }], ["O₂", { O: 2 }]], R: [["MgO", { Mg: 1, O: 1 }]] },
+    { name: "Making salt", L: [["Na", { Na: 1 }], ["Cl₂", { Cl: 2 }]], R: [["NaCl", { Na: 1, Cl: 1 }]] },
+    { name: "The Haber process", L: [["N₂", { N: 2 }], ["H₂", { H: 2 }]], R: [["NH₃", { N: 1, H: 3 }]] },
+    { name: "Burning methane", L: [["CH₄", { C: 1, H: 4 }], ["O₂", { O: 2 }]], R: [["CO₂", { C: 1, O: 2 }], ["H₂O", { H: 2, O: 1 }]] },
+    { name: "Sodium in water", L: [["Na", { Na: 1 }], ["H₂O", { H: 2, O: 1 }]], R: [["NaOH", { Na: 1, O: 1, H: 1 }], ["H₂", { H: 2 }]] },
+    { name: "Rusting iron", L: [["Fe", { Fe: 1 }], ["O₂", { O: 2 }]], R: [["Fe₂O₃", { Fe: 2, O: 3 }]] },
+    { name: "Chalk in acid", L: [["CaCO₃", { Ca: 1, C: 1, O: 3 }], ["HCl", { H: 1, Cl: 1 }]], R: [["CaCl₂", { Ca: 1, Cl: 2 }], ["CO₂", { C: 1, O: 2 }], ["H₂O", { H: 2, O: 1 }]] },
+    { name: "Aluminium in acid", L: [["Al", { Al: 1 }], ["HCl", { H: 1, Cl: 1 }]], R: [["AlCl₃", { Al: 1, Cl: 3 }], ["H₂", { H: 2 }]] },
+    { name: "Burning propane", L: [["C₃H₈", { C: 3, H: 8 }], ["O₂", { O: 2 }]], R: [["CO₂", { C: 1, O: 2 }], ["H₂O", { H: 2, O: 1 }]] },
+  ];
+  COL = { H: ["#ffffff", "#2b2620"], O: ["#f4a582", "#2b2620"], C: ["#5f5a54", "#faf6ef"], N: ["#92c5de", "#2b2620"], Cl: ["#a6dba0", "#2b2620"], Na: ["#c2a5cf", "#2b2620"], Mg: ["#fde0a8", "#2b2620"], Fe: ["#b3400a", "#faf6ef"], Al: ["#d9d9d9", "#2b2620"], Ca: ["#fff3b0", "#2b2620"] };
+
+  state = { eq: 0, coefs: {}, solved: {}, hint: false };
+
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("balancing-equations");
+  }
+
+  _coefs(i) {
+    const E = this.EQS[i];
+    return this.state.coefs[i] || E.L.concat(E.R).map(() => 1);
+  }
+  _tally(i, coefs) {
+    const E = this.EQS[i], left = {}, right = {};
+    E.L.forEach((sp, k) => Object.keys(sp[1]).forEach(el => { left[el] = (left[el] || 0) + sp[1][el] * coefs[k]; }));
+    E.R.forEach((sp, k) => Object.keys(sp[1]).forEach(el => { right[el] = (right[el] || 0) + sp[1][el] * coefs[E.L.length + k]; }));
+    const els = Object.keys(left);
+    Object.keys(right).forEach(el => { if (els.indexOf(el) < 0) els.push(el); });
+    return els.map(el => ({ el, left: left[el] || 0, right: right[el] || 0 }));
+  }
+  _gcd(arr) { const g = (a, b) => (b ? g(b, a % b) : a); return arr.reduce((a, b) => g(a, b)); }
+
+  bump(k, d) {
+    this.setState(s => {
+      const i = s.eq;
+      const cur = (s.coefs[i] || this.EQS[i].L.concat(this.EQS[i].R).map(() => 1)).slice();
+      cur[k] = Math.max(1, Math.min(9, cur[k] + d));
+      const t = this._tally(i, cur);
+      const ok = t.every(r => r.left === r.right) && this._gcd(cur) === 1;
+      const solved = ok ? { ...s.solved, [i]: true } : s.solved;
+      if (ok && window.Progress && Object.keys(solved).length >= 5) window.Progress.markCompleted("balancing-equations", { solved: Object.keys(solved).length });
+      return { coefs: { ...s.coefs, [i]: cur }, solved, hint: false };
+    });
+  }
+
+  renderVals() {
+    const st = this.state, i = st.eq, E = this.EQS[i];
+    const coefs = this._coefs(i);
+    const tally = this._tally(i, coefs);
+    const balanced = tally.every(r => r.left === r.right);
+    const g = this._gcd(coefs);
+    const done = balanced && g === 1;
+
+    const species = E.L.concat(E.R);
+    const terms = [];
+    species.forEach((sp, k) => {
+      if (k > 0) terms.push({ isSep: true, isSpecies: false, sep: k === E.L.length ? "→" : "+" });
+      terms.push({
+        isSep: false, isSpecies: true,
+        coef: coefs[k], f: sp[0],
+        coefOp: coefs[k] === 1 ? 0.35 : 1,
+        less: () => this.bump(k, -1), more: () => this.bump(k, 1),
+        lessAria: "One fewer " + sp[0], moreAria: "One more " + sp[0],
+      });
+    });
+
+    const mols = (list, offset) => {
+      const out = [];
+      list.forEach((sp, k) => {
+        const atoms = [];
+        Object.keys(sp[1]).forEach(el => { for (let n = 0; n < sp[1][el]; n++) atoms.push({ el, bg: this.COL[el][0], fg: this.COL[el][1] }); });
+        for (let c = 0; c < coefs[offset + k]; c++) out.push({ atoms });
+      });
+      return out;
+    };
+
+    const rows = tally.map(r => ({
+      el: r.el, bg: this.COL[r.el][0], fg: this.COL[r.el][1],
+      left: r.left, right: r.right,
+      ok: r.left === r.right,
+      mark: r.left === r.right ? "✓ EQUAL" : r.left > r.right ? "✗ " + (r.left - r.right) + " MORE ON THE LEFT" : "✗ " + (r.right - r.left) + " MORE ON THE RIGHT",
+      markCol: r.left === r.right ? "#2f7d3a" : "#a8380a",
+      rowBg: r.left === r.right ? "#e4f1e6" : "#fbe7dc",
+    }));
+
+    let verdict, verdictCol;
+    if (done) { verdict = "✓ Balanced. Every atom on the left is accounted for on the right."; verdictCol = "#2f7d3a"; }
+    else if (balanced) { verdict = "Balanced, but not in its simplest form: every big number divides by " + g + ". Divide them all by " + g + "."; verdictCol = "#2a6fb0"; }
+    else { verdict = "Not balanced yet. Change the big numbers until every row of the table is equal."; verdictCol = "#a8380a"; }
+
+    // hint: prefer an unbalanced element that appears in only one species on each side; leave lone elements (like O₂) till last
+    let hintText = "";
+    if (st.hint && !balanced) {
+      const count = (list, el) => list.filter(sp => sp[1][el]).length;
+      const bad = tally.filter(r => r.left !== r.right);
+      const loneEl = (el) => species.some(sp => Object.keys(sp[1]).length === 1 && sp[1][el]);
+      bad.sort((a, b) => (count(E.L, a.el) + count(E.R, a.el) + (loneEl(a.el) ? 10 : 0)) - (count(E.L, b.el) + count(E.R, b.el) + (loneEl(b.el) ? 10 : 0)));
+      const h = bad[0];
+      const side = h.left < h.right ? "left" : "right";
+      hintText = "Start with " + h.el + ": there are " + h.left + " on the left and " + h.right + " on the right. Put a bigger number in front of a substance containing " + h.el + " on the " + side + ". Leave elements that appear on their own (like O₂ or H₂) until last — they are the easiest to fix.";
+    }
+
+    const solvedN = Object.keys(st.solved).length;
+    return {
+      eqTabs: this.EQS.map((e, k) => ({
+        label: (st.solved[k] ? "✓ " : "") + (k + 1),
+        aria: "Equation " + (k + 1) + ": " + e.name + (st.solved[k] ? " (balanced)" : ""),
+        bg: k === i ? "#2b2620" : st.solved[k] ? "#e4f1e6" : "#faf6ef",
+        fg: k === i ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState({ eq: k, hint: false }),
+      })),
+      eqName: (i + 1) + " — " + E.name.toUpperCase(),
+      terms, leftMols: mols(E.L, 0), rightMols: mols(E.R, E.L.length), rows,
+      verdict, verdictCol,
+      showHint: st.hint && !balanced, hintText,
+      askHint: () => this.setState({ hint: true }),
+      reset: () => this.setState(s => ({ coefs: { ...s.coefs, [i]: species.map(() => 1) }, hint: false })),
+      nextEq: () => this.setState(s => ({ eq: (s.eq + 1) % this.EQS.length, hint: false })),
+      showNext: done,
+      progressLabel: solvedN + " OF " + this.EQS.length + " BALANCED · 5 COMPLETES THE TOPIC",
+    };
+  }
+}
+</script>
+</body>
+</html>

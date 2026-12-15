@@ -90,6 +90,9 @@
 
   <!-- references -->
   <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="earths-structure" bank="../lib/checks/earth-science.js" hint-size="100%,420px"></x-import>
+    </div>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -116,6 +119,18 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  renderVals() { return this._svgT(this._rvBase(), ["leaders.*.label"]); }
+  _svgT(v, keys) {
+    // SVG <text> holes: plain values get wrapped in an HTML <span> (invalid in SVG); arrays render as bare text nodes
+    const w = x => (x == null || Array.isArray(x)) ? x : [String(x)];
+    v = Object.assign({}, v);
+    for (const k of keys) {
+      const [list, , f] = k.split('.');
+      if (!f) v[list] = w(v[list]);
+      else if (Array.isArray(v[list])) v[list] = v[list].map(o => Object.assign({}, o, { [f]: w(o[f]) }));
+    }
+    return v;
+  }
   state = { sel: 0, seen: {} };
   componentDidMount() { if (window.Progress) window.Progress.markVisited("earths-structure"); }
 
@@ -145,7 +160,7 @@ class Component extends DCLogic {
     this.setState({ sel: i, seen });
   }
 
-  renderVals() {
+  _rvBase() {
     const L = this._layers();
     // concentric radii (scaled to real proportions), outer -> inner
     const radii = [150, 148, 82.5, 28.7]; // crust ring is essentially the outline

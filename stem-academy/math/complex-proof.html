@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Complex Numbers & Proof">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="math.html" style="color: #6b6156; text-decoration: none;">MATH</a> / COMPLEX NUMBERS &amp; PROOF</span>
+      <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← MATH MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #7048a8;">// BEYOND THE NUMBER LINE — LEVEL L5 (FURTHER MATHS / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Complex numbers &amp; proof</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">No real number squares to −1, so mathematicians invented one: <b>i</b>, with i² = −1. A complex number a + bi needs two coordinates, so it lives on a plane rather than a line. Seen that way, multiplying becomes a <b>rotation and a stretch</b>. The second half of this page is about certainty: <b>proof by induction</b> shows a statement is true for every whole number, forever, using just two checks.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 01 — THE ARGAND PLANE: DRAG z₁ AND z₂</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SHOW</span>
+        <sc-for list="{{ modeBtns }}" as="b" hint-placeholder-count="2">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px solid #2b2620; background: {{ b.bg }}; color: {{ b.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ b.label }}</div>
+        </sc-for>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156; margin-left: 10px;">SET z₂ =</span>
+        <sc-for list="{{ z2Btns }}" as="b" hint-placeholder-count="4">
+          <div onClick="{{ b.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 12px; border: 1.5px dashed #2b2620; background: #faf6ef; cursor: pointer; min-height: 44px; min-width: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;">{{ b.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start;">
+        <svg viewBox="0 0 480 480" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerLeave="{{ onUp }}" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; touch-action: none; user-select: none; cursor: grab;">
+          <defs><clipPath id="argclip"><rect x="20" y="20" width="440" height="440"></rect></clipPath></defs>
+          <sc-for list="{{ grid }}" as="g" hint-placeholder-count="11">
+            <line x1="{{ g.p }}" y1="20" x2="{{ g.p }}" y2="460" stroke="#ebe4d8" stroke-width="1"></line>
+            <line x1="20" y1="{{ g.p }}" x2="460" y2="{{ g.p }}" stroke="#ebe4d8" stroke-width="1"></line>
+          </sc-for>
+          <line x1="20" y1="240" x2="460" y2="240" stroke="#2b2620" stroke-width="2"></line>
+          <line x1="240" y1="20" x2="240" y2="460" stroke="#2b2620" stroke-width="2"></line>
+          <sc-for list="{{ axLabels }}" as="g" hint-placeholder-count="8">
+            <text x="{{ g.x }}" y="{{ g.y }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+          </sc-for>
+          <text x="456" y="232" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">Re</text>
+          <text x="248" y="32" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">Im</text>
+          <g clip-path="url(#argclip)">
+            <sc-if value="{{ isAdd }}">
+              <polyline points="{{ para }}" fill="none" stroke="#a89d8e" stroke-width="2" stroke-dasharray="5 4"></polyline>
+            </sc-if>
+            <sc-for list="{{ arcs }}" as="a" hint-placeholder-count="0">
+              <path d="{{ a.d }}" fill="none" stroke="{{ a.col }}" stroke-width="2.5"></path>
+            </sc-for>
+            <sc-for list="{{ arrows }}" as="v" hint-placeholder-count="3">
+              <line x1="240" y1="240" x2="{{ v.x2 }}" y2="{{ v.y2 }}" stroke="{{ v.col }}" stroke-width="{{ v.w }}"></line>
+              <polygon points="{{ v.head }}" fill="{{ v.col }}"></polygon>
+            </sc-for>
+          </g>
+          <circle cx="{{ h1.x }}" cy="{{ h1.y }}" r="18" fill="#2a6fb0" fill-opacity="0.12"></circle>
+          <circle cx="{{ h1.x }}" cy="{{ h1.y }}" r="8" fill="#2a6fb0" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="{{ h2.x }}" cy="{{ h2.y }}" r="18" fill="#2f7d3a" fill-opacity="0.12"></circle>
+          <circle cx="{{ h2.x }}" cy="{{ h2.y }}" r="8" fill="#2f7d3a" stroke="#2b2620" stroke-width="2"></circle>
+          <text x="{{ h1.lx }}" y="{{ h1.ly }}" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="#2a6fb0">z₁</text>
+          <text x="{{ h2.lx }}" y="{{ h2.ly }}" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="#2f7d3a">z₂</text>
+          <text x="{{ hr.lx }}" y="{{ hr.ly }}" font-family="IBM Plex Mono" font-size="12" font-weight="600" fill="#e8590c">{{ resName }}</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+            <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>z₁ (drag the blue point)</span>
+            <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 20px; height: 0; border-top: 3px solid #2f7d3a;"></span>z₂ (drag the green point)</span>
+            <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 20px; height: 0; border-top: 4px solid #e8590c;"></span>{{ resLegend }}</span>
+            <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 18px; height: 10px; border: 2.5px solid #7048a8; border-bottom: none; border-radius: 10px 10px 0 0;"></span>arcs = arguments (angles from the positive real axis)</span>
+          </div>
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+            <div style="border: 2px solid #2b2620; border-left: 6px solid {{ c.col }}; background: #faf6ef; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: {{ c.col }};">{{ c.name }}</span>
+              <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px;">{{ c.cart }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #554c42;">{{ c.polar }}</span>
+            </div>
+          </sc-for>
+          <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.7; white-space: pre-line;">{{ checkText }}</div>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ argNote }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// FIG. 02 — PROOF BY INDUCTION: THE DOMINO CHAIN</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #554c42; line-height: 1.5;">Claim: <b>1 + 3 + 5 + … + (2n − 1) = n²</b> for every whole number n ≥ 1. Domino n stands for "the claim is true for n". Both switches must be on for every domino to fall.</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="2">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 10px 14px; border: 2px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ t.label }}</div>
+        </sc-for>
+        <div onClick="{{ onPush }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">▶ PUSH THE FIRST DOMINO</div>
+      </div>
+      <svg viewBox="0 0 680 200" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <line x1="10" y1="160" x2="670" y2="160" stroke="#2b2620" stroke-width="2"></line>
+        <sc-for list="{{ dominoes }}" as="d" hint-placeholder-count="12">
+          <rect x="{{ d.x }}" y="90" width="14" height="70" fill="{{ d.fill }}" stroke="#2b2620" stroke-width="2" transform="{{ d.tf }}"></rect>
+          <text x="{{ d.cx }}" y="178" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ d.label }}</text>
+        </sc-for>
+        <sc-if value="{{ showGap }}">
+          <line x1="{{ gap.x1 }}" y1="60" x2="{{ gap.x2 }}" y2="60" stroke="#b0472e" stroke-width="2"></line>
+          <text x="{{ gap.cx }}" y="50" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#b0472e">gap: P(6) does not give P(7)</text>
+        </sc-if>
+        <text x="670" y="194" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">n = domino number</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 11px; height: 18px; background: #faf6ef; border: 2px solid #2b2620;"></span>standing: not yet proved</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 11px; height: 18px; background: #7048a8; border: 2px solid #2b2620;"></span>fallen: proved true for this n</span>
+      </div>
+      <div style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center;">
+        <div style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #7048a8;">// FIG. 03 — WHY IT'S n²</div>
+          <svg viewBox="0 0 200 200" style="width: 200px; height: 200px; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+            <sc-for list="{{ squares }}" as="q" hint-placeholder-count="0">
+              <rect x="{{ q.x }}" y="{{ q.y }}" width="{{ q.s }}" height="{{ q.s }}" fill="{{ q.fill }}" stroke="#faf6ef" stroke-width="1"></rect>
+            </sc-for>
+          </svg>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #554c42; text-align: center; max-width: 200px;">each L-shaped layer (alternate shades) adds the next odd number</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px; color: {{ statusCol }};">{{ status }}</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #2b2620;">{{ sumLine }}</div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ domNote }}</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">// TABLE 01 — THE INDUCTION PROOF, WRITTEN OUT</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'Space Grotesk', sans-serif; font-size: 13px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">PART</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">WORKING</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Base case</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">n = 1: the left side is 1 and the right side is 1² = 1. True.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Assume</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">true for n = k: 1 + 3 + … + (2k − 1) = k².</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Step</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">add the next term, 2(k + 1) − 1 = 2k + 1: the sum becomes k² + 2k + 1 = (k + 1)². So true for n = k + 1.</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">Conclude</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">True for n = 1, and true for k ⇒ true for k + 1. So by induction it is true for all n ≥ 1.</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #7048a8;">OTHER WAYS TO BE CERTAIN</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;"><b>Contradiction:</b> assume √2 = a⁄b in lowest terms. Then a² = 2b², so a is even; write a = 2c. Then b² = 2c², so b is even too. Both even contradicts "lowest terms", so √2 is irrational. <b>Counter-example:</b> one case is enough to disprove "n² + n + 41 is always prime" (try n = 40).</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;"><b>Complex roots.</b> Every polynomial of degree n has exactly n complex roots (counted with multiplicity). Real polynomials have them in <b>conjugate pairs</b> a ± bi: reflections in the real axis of FIG. 01.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> In England, complex numbers and proof by induction are <b>A-level Further Maths</b> (AQA, Edexcel, OCR), not single A-level Maths, which does cover proof by contradiction. In Scotland, complex numbers, de Moivre's theorem and induction are <b>core Advanced Higher Mathematics</b>.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="complex-proof" bank="../lib/checks/math.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Complex number ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Complex_plane" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Complex plane (Argand diagram) ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Mathematical_induction" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Mathematical induction ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">KEEP EXPLORING: TOP OF THE MATHS STRAND</span>
+    <a href="../physics/physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Put it to work: the Physics map →</a>
+    <a href="formula-sheet.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 12px 16px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">The formula sheet</a>
+    <a href="math.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Math map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>MATH / COMPLEX NUMBERS &amp; PROOF</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { z1: [2, 1], z2: [1, 1], mode: "mul", drag: null, z2Seen: {}, base: true, step: true, t: -1, sawFull: false, sawNoBase: false, sawNoStep: false };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("complex-proof"); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  _check() {
+    const s = this.state;
+    if (Object.keys(s.z2Seen).length >= 3 && s.sawFull && s.sawNoBase && s.sawNoStep && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("complex-proof", { via: "argand-induction" }); }
+  }
+  _setZ2(z) { const key = z.join(","); const seen = this.state.mode === "mul" ? { ...this.state.z2Seen, [key]: true } : this.state.z2Seen; this.setState({ z2: z, z2Seen: seen }, () => this._check()); }
+  renderVals() {
+    const T = x => [String(x)];
+    const st = this.state;
+    const fm = (x, d = 2) => (Math.abs(x) < 0.005 ? 0 : +x.toFixed(d)).toString().replace("-", "−");
+    const P = x => 240 + x * 44, Q = y => 240 - y * 44;
+    const [a, b] = st.z1, [c, d] = st.z2, mul = st.mode === "mul";
+    const r = mul ? [a * c - b * d, a * d + b * c] : [a + c, b + d];
+    const mod = z => Math.hypot(z[0], z[1]), arg = z => Math.atan2(z[1], z[0]), deg = t => t * 180 / Math.PI;
+    const cart = z => { const re = fm(z[0]), im = Math.abs(z[1]); return (z[1] < -0.005 ? `${re} − ${fm(im)}i` : `${re} + ${fm(im)}i`); };
+    const polar = z => mod(z) < 0.005 ? "|z| = 0 (argument undefined)" : `|z| = ${fm(mod(z), 3)}, arg z = ${fm(deg(arg(z)), 1)}° (${fm(arg(z), 3)} rad)`;
+    const arrow = (z, col, w) => {
+      let [x, y] = z; const m = mod(z); if (m < 0.05) return null;
+      const lim = 5.2, s = Math.max(Math.abs(x), Math.abs(y)) > lim ? lim / Math.max(Math.abs(x), Math.abs(y)) : 1; x *= s; y *= s;
+      const X2 = P(x), Y2 = Q(y), ux = (X2 - 240) / Math.hypot(X2 - 240, Y2 - 240), uy = (Y2 - 240) / Math.hypot(X2 - 240, Y2 - 240), hl = w > 3 ? 15 : 12, hw = w > 3 ? 7 : 6;
+      const bx = X2 - ux * hl, by = Y2 - uy * hl;
+      return { x2: bx.toFixed(1), y2: by.toFixed(1), col, w, head: `${X2.toFixed(1)},${Y2.toFixed(1)} ${(bx - uy * hw).toFixed(1)},${(by + ux * hw).toFixed(1)} ${(bx + uy * hw).toFixed(1)},${(by - ux * hw).toFixed(1)}` };
+    };
+    const arcPath = (t, rad) => { if (Math.abs(t) < 0.01) return null; const ex = 240 + rad * Math.cos(t), ey = 240 - rad * Math.sin(t); return `M ${240 + rad} 240 A ${rad} ${rad} 0 ${Math.abs(t) > Math.PI ? 1 : 0} ${t > 0 ? 0 : 1} ${ex.toFixed(1)} ${ey.toFixed(1)}`; };
+    const arrows = [arrow(st.z1, "#2a6fb0", 3), arrow(st.z2, "#2f7d3a", 3), arrow(r, "#e8590c", 4)].filter(Boolean);
+    const arcs = mul ? [[arg(st.z1), 26, "#2a6fb0"], [arg(st.z2), 40, "#2f7d3a"], [arg(r), 56, "#e8590c"]].map(([t, rad, col]) => { const dd = arcPath(t, rad); return dd ? { d: dd, col } : null; }).filter(Boolean) : [];
+    const off = Math.max(Math.abs(r[0]), Math.abs(r[1])) > 5.2;
+    const lab = z => { const m = mod(z) || 1, s = Math.max(Math.abs(z[0]), Math.abs(z[1])) > 5 ? 5 / Math.max(Math.abs(z[0]), Math.abs(z[1])) : 1; return { x: P(z[0]).toFixed(1), y: Q(z[1]).toFixed(1), lx: (P(z[0] * s) + 12 * z[0] / m + 6).toFixed(1), ly: (Q(z[1] * s) - 12 * z[1] / m + 4).toFixed(1) }; };
+    let checkText;
+    if (mul) {
+      let as = deg(arg(st.z1)) + deg(arg(st.z2)); const asw = as > 180 ? as - 360 : as < -180 ? as + 360 : as;
+      checkText = `|z₁| × |z₂| = ${fm(mod(st.z1), 3)} × ${fm(mod(st.z2), 3)} = ${fm(mod(st.z1) * mod(st.z2), 3)}\n|z₁z₂| = ${fm(mod(r), 3)}  ✓ moduli multiply\narg z₁ + arg z₂ = ${fm(deg(arg(st.z1)), 1)}° + ${fm(deg(arg(st.z2)), 1)}° = ${fm(as, 1)}°` + (as !== asw ? ` (≡ ${fm(asw, 1)}°)` : "") + `\narg z₁z₂ = ${fm(deg(arg(r)), 1)}°  ✓ arguments add`;
+    } else checkText = `(${fm(a)} + ${fm(c)}) + (${fm(b)} + ${fm(d)})i = ${cart(r)}\nAdd real parts and imaginary parts separately: tip-to-tail, exactly like vectors.`;
+    let argNote;
+    if (mul && Math.abs(c) < 0.01 && Math.abs(d - 1) < 0.01) argNote = "z₂ = i has modulus 1 and argument 90°, so multiplying by i is a pure quarter-turn anticlockwise. Do it twice: a half-turn, which is multiplying by −1. That is why i² = −1.";
+    else if (mul && Math.abs(mod(st.z2) - 1) < 0.01) argNote = "|z₂| = 1, so multiplying by z₂ only rotates: the orange arrow is the same length as the blue one.";
+    else if (mul && Math.abs(d) < 0.01) argNote = "z₂ is real, so its argument is 0° (or 180° if negative). Multiplying just stretches z₁, or flips it through the origin.";
+    else if (mul) argNote = "Multiplying by z₂ rotates z₁ by arg z₂ and stretches it by |z₂|. Try z₂ = i, then z₂ = 2." + (off ? " (The product is off the chart; its arrow is clipped at the edge.)" : "");
+    else argNote = "Addition is translation: z₁ + z₂ is the diagonal of the parallelogram (dashed). Complex numbers add like vectors, but multiplying them is something vectors cannot do.";
+    const btn = (on, label, onPick) => ({ label, onPick, bg: on ? "#7048a8" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const toXY = e => { const rc = e.currentTarget.getBoundingClientRect(); return [((e.clientX - rc.left) / rc.width * 480 - 240) / 44, (240 - (e.clientY - rc.top) / rc.height * 480) / 44]; };
+    const snap = v => Math.max(-5, Math.min(5, Math.round(v * 2) / 2));
+
+    // Dominoes
+    const N = 12, t = st.t, chainEnd = !st.base ? 0 : st.step ? N : 6;
+    const xs = Array.from({ length: N }, (_, i) => 30 + i * 52 + (i >= 6 ? 26 : 0));
+    const fallen = t < 0 ? 0 : Math.min(chainEnd, Math.floor(t / 0.35 + 1e-9));
+    const dominoes = xs.map((x, i) => {
+      let ang = 0;
+      if (t >= 0 && i < chainEnd) { const p = Math.max(0, Math.min(1, (t - i * 0.35) / 0.35)); ang = p * (i === chainEnd - 1 ? 90 : 62); }
+      return { x: x.toFixed(1), cx: (x + 7).toFixed(1), label: T(i + 1), fill: ang > 40 ? "#7048a8" : "#faf6ef", tf: `rotate(${ang.toFixed(1)} ${x + 14} 160)` };
+    });
+    const nDone = t < 0 ? 0 : Math.min(chainEnd, Math.max(0, Math.floor((t - 0.2) / 0.35) + 1));
+    const squares = [];
+    for (let k = 1; k <= nDone; k++) for (let j = 0; j < k; j++) {
+      const s = 200 / 12, fill = k % 2 ? "#7048a8" : "#b39ad6";
+      squares.push({ x: (j * s).toFixed(1), y: ((k - 1) * s).toFixed(1), s: s.toFixed(1), fill });
+      if (j < k - 1) squares.push({ x: ((k - 1) * s).toFixed(1), y: (j * s).toFixed(1), s: s.toFixed(1), fill });
+    }
+    const finished = t >= 0 && t >= chainEnd * 0.35 + 0.3;
+    let status, statusCol = "#2b2620", domNote;
+    if (t < 0) { status = "Ready."; domNote = "Turn a switch off to see how the proof breaks. Base case: domino 1 actually falls. Inductive step: whenever domino k falls, it knocks over domino k + 1, for every k."; }
+    else if (!finished) status = `Proved for n = 1 to ${nDone}…`;
+    if (finished) {
+      if (!st.base) { status = "✗ Nothing fell."; statusCol = "#b0472e"; domNote = "The step is perfect, but nobody pushed the first domino. Without a base case, the step proves nothing: \"if it's true for k, it's true for k + 1\" also holds for some false statements, such as \"n = n + 1\"."; }
+      else if (!st.step) { status = "✗ The chain stopped at n = 6."; statusCol = "#b0472e"; domNote = "Checking lots of cases is not a proof. Here the step fails once, between 6 and 7, so nothing beyond it is proved. The inductive step has to work for every k, which is why it is argued with algebra rather than by testing examples."; }
+      else { status = "✓ Every domino fell: true for all n ≥ 1."; statusCol = "#2f7d3a"; domNote = "Only 12 dominoes are drawn, but the argument never used the number 12. Base case plus a step that works for every k proves the claim for every whole number, forever."; }
+    }
+    const sumLine = nDone > 0 ? `n = ${nDone}:  ${Array.from({ length: Math.min(nDone, 6) }, (_, i) => 2 * i + 1).join(" + ")}${nDone > 6 ? " + … + " + (2 * nDone - 1) : ""} = ${nDone * nDone} = ${nDone}²` : "";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    const nz = Object.keys(st.z2Seen).length;
+
+    return {
+      modeBtns: [btn(mul, "z₁ × z₂", () => this.setState({ mode: "mul" })), btn(!mul, "z₁ + z₂", () => this.setState({ mode: "add" }))],
+      z2Btns: [["i", [0, 1]], ["2", [2, 0]], ["1 + i", [1, 1]], ["−1", [-1, 0]]].map(([l, z]) => ({ label: l, onPick: () => this._setZ2(z) })),
+      grid: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(v => ({ p: P(v).toFixed(1) })),
+      axLabels: [-4, -2, 2, 4].flatMap(v => [{ x: P(v).toFixed(1), y: 254, label: T(String(v).replace("-", "−")) }, { x: 226, y: (Q(v) + 4).toFixed(1), label: T(String(v).replace("-", "−") + "i") }]),
+      isAdd: !mul, para: `${P(a).toFixed(1)},${Q(b).toFixed(1)} ${P(r[0]).toFixed(1)},${Q(r[1]).toFixed(1)} ${P(c).toFixed(1)},${Q(d).toFixed(1)}`,
+      arcs, arrows, h1: lab(st.z1), h2: lab(st.z2), hr: lab(r), resName: T(mul ? "z₁z₂" : "z₁+z₂"),
+      resLegend: mul ? "z₁ × z₂ (the product)" : "z₁ + z₂ (the sum)",
+      cards: [{ name: "z₁", col: "#2a6fb0", cart: cart(st.z1), polar: polar(st.z1) }, { name: "z₂", col: "#2f7d3a", cart: cart(st.z2), polar: polar(st.z2) }, { name: mul ? "z₁ × z₂" : "z₁ + z₂", col: "#e8590c", cart: cart(r), polar: polar(r) }],
+      checkText, argNote,
+      onDown: e => {
+        const [x, y] = toXY(e), d1 = Math.hypot(x - a, y - b), d2 = Math.hypot(x - c, y - d);
+        const pick = d1 < 0.7 || d2 < 0.7 ? (d1 <= d2 ? "z1" : "z2") : null;
+        if (pick) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.setState({ drag: pick }); }
+      },
+      onMove: e => {
+        const k = this.state.drag; if (!k) return;
+        const [x, y] = toXY(e), z = [snap(x), snap(y)], cur = this.state[k];
+        if (z[0] === cur[0] && z[1] === cur[1]) return;
+        if (k === "z2") this._setZ2(z); else this.setState({ z1: z });
+      },
+      onUp: () => { if (this.state.drag) this.setState({ drag: null }); },
+      toggles: [
+        { label: (st.base ? "✓ " : "✗ ") + "BASE CASE: P(1) TRUE", bg: st.base ? "#7048a8" : "#faf6ef", fg: st.base ? "#faf6ef" : "#b0472e", onPick: () => { clearInterval(this.timer); this.setState({ base: !st.base, t: -1 }); } },
+        { label: (st.step ? "✓ " : "✗ ") + "STEP: P(k) ⇒ P(k+1) FOR ALL k", bg: st.step ? "#7048a8" : "#faf6ef", fg: st.step ? "#faf6ef" : "#b0472e", onPick: () => { clearInterval(this.timer); this.setState({ step: !st.step, t: -1 }); } },
+      ],
+      onPush: () => {
+        clearInterval(this.timer);
+        const end = (!this.state.base ? 0 : this.state.step ? N : 6) * 0.35 + 0.35;
+        let tt = 0; this.setState({ t: 0 });
+        this.timer = setInterval(() => {
+          tt += 0.04;
+          if (tt >= end) { clearInterval(this.timer); const s = this.state; this.setState({ t: end, sawFull: s.sawFull || (s.base && s.step), sawNoBase: s.sawNoBase || !s.base, sawNoStep: s.sawNoStep || (s.base && !s.step) }, () => this._check()); }
+          else this.setState({ t: tt });
+        }, 40);
+      },
+      dominoes, showGap: !st.step, gap: { x1: (xs[5] + 18).toFixed(1), x2: (xs[6] - 4).toFixed(1), cx: ((xs[5] + xs[6]) / 2 + 7).toFixed(1) },
+      squares, status, statusCol, sumLine, domNote,
+      checks: [chk(nz >= 3, `multiply by 3 different z₂ (${Math.min(3, nz)}/3)`), chk(st.sawFull, "topple every domino"), chk(st.sawNoBase, "break it: no base case"), chk(st.sawNoStep, "break it: a gap in the step")],
+    };
+  }
+}
+</script>
+</body>
+</html>

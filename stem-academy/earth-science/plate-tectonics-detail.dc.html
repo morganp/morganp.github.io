@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Plate tectonics detail">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="earth-science.html" style="color: #6b6156; text-decoration: none;">EARTH SCIENCE</a> / LEVEL L5</span>
+      <a href="earth-science.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← EARTH SCIENCE MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// SEISMOLOGY &amp; EARTH'S INTERIOR — LEVEL L5 (A-LEVEL GEOLOGY / ADVANCED HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Plate Tectonics in Detail: Reading Earthquakes</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Every earthquake sends out two kinds of body wave. Fast <b>P-waves</b> (push–pull) arrive first, and slower <b>S-waves</b> (side-to-side) follow. The gap between them tells you how far away the quake was. Three stations pin down where it was. The waves that <i>don't</i> arrive reveal Earth's liquid outer core.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// GRAPH 01 — THREE SEISMOGRAMS FROM ONE EARTHQUAKE</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">EARTHQUAKE</span>
+        <sc-for list="{{ qTabs }}" as="t" hint-placeholder-count="3">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 16px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <svg viewBox="0 0 600 270" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <sc-for list="{{ tGrid }}" as="g" hint-placeholder-count="11">
+          <line x1="{{ g.x }}" y1="14" x2="{{ g.x }}" y2="232" stroke="{{ g.c }}" stroke-width="1"></line>
+          <text x="{{ g.x }}" y="248" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">{{ g.label }}</text>
+        </sc-for>
+        <sc-for list="{{ traces }}" as="tr" hint-placeholder-count="3">
+          <text x="8" y="{{ tr.ly }}" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="{{ tr.col }}">{{ tr.name }}</text>
+          <polyline points="{{ tr.pts }}" fill="none" stroke="#2b2620" stroke-width="1.5"></polyline>
+          <line x1="{{ tr.px }}" y1="{{ tr.y1 }}" x2="{{ tr.px }}" y2="{{ tr.y2 }}" stroke="#2a6fb0" stroke-width="2.5"></line>
+          <line x1="{{ tr.sx }}" y1="{{ tr.y1 }}" x2="{{ tr.sx }}" y2="{{ tr.y2 }}" stroke="#e8590c" stroke-width="2.5"></line>
+        </sc-for>
+        <text x="320" y="266" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">time after the earthquake, t (s) — gridlines every 5 s</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 3px; height: 14px; background: #2a6fb0;"></span>P-wave arrival (≈ 6.0 km/s in the crust)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 3px; height: 14px; background: #e8590c;"></span>S-wave arrival (≈ 3.5 km/s)</span>
+        <span>black trace = ground motion</span>
+      </div>
+
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #d8d0c4; padding-top: 14px;">// FIG. 01 — TRIANGULATE THE EPICENTRE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Read the S − P gap for each station off GRAPH 01. Distance = gap × (6.0 × 3.5) ÷ (6.0 − 3.5) = <b>gap × 8.4 km/s</b>. Set each station's circle to that radius. Where all three circles cross is the epicentre.</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <sc-for list="{{ sliders }}" as="sl" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: {{ sl.col }};">{{ sl.label }}</span><input type="range" min="0" max="400" step="2" value="{{ sl.v }}" onInput="{{ sl.on }}" style="accent-color: {{ sl.col }}; width: 100%; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15px;">{{ sl.txt }}</span></div>
+        </sc-for>
+      </div>
+      <svg viewBox="0 0 500 340" style="width: 100%; max-width: 640px; height: auto; border: 1.5px solid #d8d0c4; background: #eef3ea;">
+        <sc-for list="{{ circles }}" as="c" hint-placeholder-count="3">
+          <circle cx="{{ c.x }}" cy="{{ c.y }}" r="{{ c.r }}" fill="none" stroke="{{ c.col }}" stroke-width="2.5"></circle>
+          <polygon points="{{ c.tri }}" fill="{{ c.col }}" stroke="#2b2620" stroke-width="1.5"></polygon>
+          <text x="{{ c.x }}" y="{{ c.ty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#2b2620">{{ c.name }}</text>
+        </sc-for>
+        <sc-if value="{{ solved }}" hint-placeholder-val="{{ false }}">
+          <circle cx="{{ qx }}" cy="{{ qy }}" r="10" fill="#b0472e" stroke="#2b2620" stroke-width="2"></circle>
+          <text x="{{ qx }}" y="{{ qty }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#b0472e">EPICENTRE</text>
+        </sc-if>
+        <line x1="20" y1="320" x2="120" y2="320" stroke="#2b2620" stroke-width="3"></line>
+        <text x="70" y="334" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#2b2620">100 km</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #2b2620;"></span>seismometer station (colour matches its trace)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #b0472e; border: 1.5px solid #2b2620;"></span>epicentre (shown once all 3 radii are within 10 km)</span>
+      </div>
+      <div style="border: 2px solid {{ stBorder }}; background: {{ stBg }}; padding: 12px; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; color: {{ stBorder }};">{{ status }}</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 02 — THE SHADOW ZONES: HOW WE KNOW THE OUTER CORE IS LIQUID</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ wTabs }}" as="t" hint-placeholder-count="2">
+          <div onClick="{{ t.onPick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 0 16px; min-height: 44px; display: flex; align-items: center; border: 1.5px solid #2b2620; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: center;">
+        <svg viewBox="0 0 360 360" style="width: 100%; max-width: 380px; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6; justify-self: center;">
+          <circle cx="180" cy="180" r="150" fill="#e9dcc6" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="180" cy="180" r="82" fill="#f0a35c" stroke="#2b2620" stroke-width="2"></circle>
+          <circle cx="180" cy="180" r="29" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+          <sc-for list="{{ arcs }}" as="a" hint-placeholder-count="4">
+            <path d="{{ a.d }}" fill="none" stroke="{{ a.col }}" stroke-width="10"></path>
+          </sc-for>
+          <sc-for list="{{ rays }}" as="r" hint-placeholder-count="6">
+            <line x1="180" y1="30" x2="{{ r.x }}" y2="{{ r.y }}" stroke="{{ r.col }}" stroke-width="2" stroke-dasharray="{{ r.dash }}"></line>
+          </sc-for>
+          <polygon points="180,22 172,36 188,36" fill="#b0472e" stroke="#2b2620" stroke-width="1.5"></polygon>
+          <text x="180" y="14" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#b0472e">earthquake (0°)</text>
+          <text x="180" y="184" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">inner core</text>
+          <text x="180" y="236" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">outer core (liquid)</text>
+          <text x="180" y="300" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">mantle (solid)</text>
+          <text x="40" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">103°</text>
+          <text x="320" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">103°</text>
+          <text x="76" y="316" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">142°</text>
+          <text x="284" y="316" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#2b2620">142°</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 11px; background: #2f7d3a;"></span>waves received</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 11px; background: #2b2620;"></span>shadow zone: no direct waves</span>
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #6b6156;"></span>schematic ray paths (real rays curve)</span>
+          </div>
+          <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ wNote }}</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — SEISMIC WAVES COMPARED</div>
+      <div style="display: grid; grid-template-columns: auto 1fr 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;"></div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">P-WAVE</div><div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">S-WAVE</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">motion</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">longitudinal (compress/stretch)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">transverse (shear)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">crustal speed</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">≈ 6 km/s</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">≈ 3.5 km/s</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">through liquid?</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">yes (slows, refracts)</div><div style="padding: 8px; border-top: 1px solid #d8d0c4;">no: liquids can't be sheared</div>
+      </div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">KEY IDEAS</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.8; color: #2b2620;">d = Δt × v_P v_S ÷ (v_P − v_S)<br>magnitude: each +1 on the moment-magnitude scale ≈ 32 × more energy<br>Benioff zone: quake foci deepen along a subducting slab</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> Seismic waves and shadow zones appear in GCSE Physics (qualitatively) and Geography. A-level <b>Geology</b> (OCR / WJEC-Eduqas) covers triangulation, travel-time curves and the Mohorovičić and Gutenberg discontinuities. SQA has no separate geology course; Advanced Higher Geography and Higher Physics touch on it.</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="plate-tectonics-detail" bank="../lib/checks/earth-science.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Seismic_wave" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Seismic wave ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Shadow_zone" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Shadow zone ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Epicenter" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Epicenter ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="climate-science.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Climate science →</a>
+    <a href="../physics/shm.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #2b2620; padding: 13px 18px; border: 2px solid #2b2620; text-decoration: none; background: #faf6ef;">Related: Oscillations (Physics L5)</a>
+    <a href="earth-science.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Earth Science map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>EARTH SCIENCE / PLATE TECTONICS DETAIL</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { q: 0, r: [100, 100, 100], solvedQ: {}, wave: "S", waves: { S: true } };
+  componentDidMount() { if (window.Progress) window.Progress.markVisited("plate-tectonics-detail"); }
+  _St() { return [["STATION A", 80, 60, "#2a6fb0"], ["STATION B", 420, 90, "#7048a8"], ["STATION C", 220, 300, "#2f7d3a"]]; }
+  _Q() { return [[262, 152], [150, 214], [370, 236]]; }
+  _d(i) { const [, x, y] = this._St()[i], [qx, qy] = this._Q()[this.state.q]; return Math.hypot(x - qx, y - qy); }
+  _ok(s) { return [0, 1, 2].every(i => Math.abs(s.r[i] - this._d(i)) <= 10); }
+  _upd(p) { this.setState(p, () => { const s = this.state; if (this._ok(s) && !s.solvedQ[s.q]) this.setState({ solvedQ: { ...s.solvedQ, [s.q]: true } }, () => this._chk()); else this._chk(); }); }
+  _chk() { const s = this.state; if (Object.keys(s.solvedQ).length >= 2 && s.waves.P && s.waves.S && !this._done && window.Progress) { this._done = true; window.Progress.markCompleted("plate-tectonics-detail", { via: "triangulate-shadow" }); } }
+  renderVals() {
+    const L = v => [String(v)];
+    const s = this.state, St = this._St(), [qx, qy] = this._Q()[s.q];
+    const X = t => 110 + t / 100 * 480;
+    const tGrid = Array.from({ length: 21 }, (_, i) => ({ x: X(i * 5).toFixed(1), c: i % 2 ? "#f1ece3" : "#e3dccf", label: L(i % 2 ? "" : i * 5) }));
+    const traces = St.map(([n, , , col], i) => {
+      const d = this._d(i), tp = d / 6, ts = d / 3.5, base = 44 + i * 72;
+      let seed = (i + 1) * 97 + s.q * 13; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+      const pts = [];
+      for (let t = 0; t <= 100; t += 0.25) {
+        let a = rnd() * 2;
+        if (t >= tp) a += rnd() * 22 * Math.exp(-(t - tp) / 6);
+        if (t >= ts) a += rnd() * 52 * Math.exp(-(t - ts) / 10);
+        pts.push(X(t).toFixed(1) + "," + (base + Math.max(-30, Math.min(30, a))).toFixed(1));
+      }
+      return { name: L(n.replace("STATION ", "")), col, ly: base + 4, pts: pts.join(" "), px: X(tp).toFixed(1), sx: X(ts).toFixed(1), y1: base - 30, y2: base + 30 };
+    });
+    const ok = this._ok(s);
+    const circles = St.map(([n, x, y, col], i) => ({ x, y, r: s.r[i], col, name: L(n.replace("STATION ", "")), ty: y - 14, tri: `${x},${y - 9} ${x - 8},${y + 6} ${x + 8},${y + 6}` }));
+    const sliders = St.map(([n, , , col], i) => ({ label: L(n + " — CIRCLE RADIUS (km)"), col, v: s.r[i], txt: L(`r = ${s.r[i]} km  (S−P gap ${(s.r[i] / 8.4).toFixed(1)} s)`), on: e => { const r = [...s.r]; r[i] = +e.target.value; this._upd({ r }); } }));
+    const off = St.map((_, i) => Math.round(s.r[i] - this._d(i)));
+    const status = ok ? `Located! Epicentre ${Math.round(this._d(0))} km from A, ${Math.round(this._d(1))} km from B, ${Math.round(this._d(2))} km from C.` : "Not yet: the three circles don't meet at one point. Re-read the S − P gaps.";
+    const pt = deg => { const a = (deg - 90) * Math.PI / 180; return [180 + 150 * Math.cos(a), 180 + 150 * Math.sin(a)]; };
+    const arc = (d1, d2) => { const [x1, y1] = pt(d1), [x2, y2] = pt(d2); return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A 150 150 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+    const P = s.wave === "P";
+    const arcs = [
+      { d: arc(0, 103), col: "#2f7d3a" }, { d: arc(257, 360), col: "#2f7d3a" },
+      { d: arc(103, 142), col: "#2b2620" }, { d: arc(218, 257), col: "#2b2620" },
+      { d: arc(142, 218), col: P ? "#2f7d3a" : "#2b2620" },
+    ];
+    const rays = [30, 60, 90, 103, 150, 180].map(deg => { const [x, y] = pt(deg); const blocked = !P && deg > 103; return { x: (blocked ? 180 + (x - 180) * 0.15 : x).toFixed(1), y: (blocked ? 30 + (y - 30) * 0.42 : y).toFixed(1), col: P ? "#2a6fb0" : "#e8590c", dash: deg > 103 ? "5 4" : "none" }; });
+    const wNote = P ? "P-waves pass through liquid but slow down and refract sharply at the core–mantle boundary (2,900 km deep). That bends them away from 103°–142°, leaving a ring-shaped P shadow zone. P-waves reappear beyond 142° after passing through the core." : "S-waves are shear waves, and liquids can't be sheared. So no S-waves cross the outer core, and everywhere beyond 103° from the quake is in the S-wave shadow. Beno Gutenberg used this (1914) and Inge Lehmann found the solid inner core from faint P reflections (1936).";
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+    return {
+      qTabs: ["QUAKE 1", "QUAKE 2", "QUAKE 3"].map((l, i) => ({ label: l + (s.solvedQ[i] ? " ✓" : ""), bg: s.q === i ? "#e8590c" : "#faf6ef", fg: s.q === i ? "#faf6ef" : "#2b2620", onPick: () => this.setState({ q: i, r: [100, 100, 100] }) })),
+      tGrid, traces, sliders, circles, solved: ok, qx, qy, qty: qy - 16,
+      status, stBorder: ok ? "#2f7d3a" : "#b0472e", stBg: ok ? "#eef6ef" : "#fdf0e7",
+      wTabs: [["S", "S-WAVES"], ["P", "P-WAVES"]].map(([k, l]) => ({ label: l, bg: s.wave === k ? "#e8590c" : "#faf6ef", fg: s.wave === k ? "#faf6ef" : "#2b2620", onPick: () => this.setState(st => ({ wave: k, waves: { ...st.waves, [k]: true } }), () => this._chk()) })),
+      arcs, rays, wNote,
+      checks: [chk(Object.keys(s.solvedQ).length >= 2, `locate 2 earthquakes (${Object.keys(s.solvedQ).length}/2)`), chk(s.waves.S, "see the S shadow"), chk(s.waves.P, "see the P shadow")],
+    };
+  }
+}
+</script>
+</body>
+</html>

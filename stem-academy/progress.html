@@ -25,7 +25,7 @@
     </a>
     <div style="display: flex; align-items: center; gap: 20px;">
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;">MY PROGRESS</span>
-      <a href="chemistry/chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← CHEMISTRY MAP</a>
+      <a href="index.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef;">← ALL SUBJECTS</a>
     </div>
   </div>
 
@@ -59,7 +59,7 @@
     </div>
 
     <!-- stats -->
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
       <div style="border: 2px solid #2b2620; background: #fff; padding: 18px; text-align: center;">
         <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 34px; color: #e8590c;">{{ stats.total }}</div>
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">LIVE TOPICS</div>
@@ -72,6 +72,10 @@
         <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 34px; color: #2f7d3a;">{{ stats.completed }}</div>
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">COMPLETED</div>
       </div>
+      <div style="border: 2px solid #2b2620; background: #fff; padding: 18px; text-align: center;">
+        <div style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 34px; color: #2a6fb0;">{{ stats.perfect }}</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #6b6156;">QUICK CHECKS AT 3 / 3</div>
+      </div>
     </div>
 
     <!-- progress bar -->
@@ -79,25 +83,48 @@
       <div style="height: 14px; border: 1.5px solid #2b2620; background: #fff; overflow: hidden;">
         <div style="height: 100%; width: {{ pct }}%; background: #2f7d3a;"></div>
       </div>
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">{{ pct }}% of live topics completed</div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">{{ pct }}% of live topics completed · {{ stats.checked }} quick checks tried</div>
     </div>
 
-    <!-- topic list -->
-    <div style="display: flex; flex-direction: column; gap: 10px;">
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// TOPIC BY TOPIC</div>
-      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
-        <a href="{{ r.href }}" style="display: flex; align-items: center; gap: 12px; border: 1.5px solid #2b2620; background: #fff; padding: 12px 16px; text-decoration: none; color: #2b2620;" style-hover="box-shadow: 3px 3px 0 rgba(43,38,32,0.15);">
-          <span style="width: 20px; text-align: center; font-size: 14px;">{{ r.icon }}</span>
-          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 6px; border: 1px solid #2b2620; background: #faf6ef; min-width: 44px; text-align: center;">{{ r.level }}</span>
-          <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 14.5px; flex: 1;">{{ r.label }}</span>
-          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ r.statusColor }};">{{ r.status }}</span>
-        </a>
-      </sc-for>
-    </div>
+    <!-- continue where you left off -->
+    <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// CONTINUE WHERE YOU LEFT OFF</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+          <sc-for list="{{ recent }}" as="rc" hint-placeholder-count="3">
+            <a href="{{ rc.href }}" style="display: flex; flex-direction: column; gap: 4px; border: 2px solid #2b2620; background: #fff; box-shadow: 4px 4px 0 #2b2620; padding: 14px 16px; text-decoration: none; color: #2b2620; min-height: 44px;">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: #6b6156;">{{ rc.subject }} · {{ rc.level }}</span>
+              <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 15.5px;">{{ rc.label }} →</span>
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- subject by subject -->
+    <sc-for list="{{ subjects }}" as="sj" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+          <a href="{{ sj.map }}" style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 22px; color: #2b2620; text-decoration: none;" style-hover="text-decoration: underline;">{{ sj.name }}</a>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ sj.done }} / {{ sj.total }} COMPLETED · {{ sj.checked }} CHECKED</span>
+        </div>
+        <div style="height: 10px; border: 1.5px solid #2b2620; background: #fff; overflow: hidden;">
+          <div style="height: 100%; width: {{ sj.pct }}%; background: #2f7d3a;"></div>
+        </div>
+        <sc-for list="{{ sj.rows }}" as="r" hint-placeholder-count="4">
+          <a href="{{ r.href }}" style="display: flex; align-items: center; gap: 12px; border: 1.5px solid #2b2620; background: #fff; padding: 12px 16px; min-height: 44px; box-sizing: border-box; text-decoration: none; color: #2b2620;" style-hover="box-shadow: 3px 3px 0 rgba(43,38,32,0.15);">
+            <span style="width: 20px; text-align: center; font-size: 14px;" aria-hidden="true">{{ r.icon }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; padding: 2px 6px; border: 1px solid #2b2620; background: #faf6ef; min-width: 44px; text-align: center;">{{ r.level }}</span>
+            <span style="font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 14.5px; flex: 1;">{{ r.label }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: {{ r.checkColor }};">{{ r.check }}</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: {{ r.statusColor }}; min-width: 86px; text-align: right;">{{ r.status }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
 
     <div style="display: flex; gap: 14px; flex-wrap: wrap; border-top: 1.5px solid #2b2620; padding-top: 24px;">
-      <a href="chemistry/chemistry.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Chemistry map →</a>
-      <a href="index.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #faf6ef; color: #2b2620; padding: 13px 22px; border: 2px solid #2b2620; text-decoration: none;">All topics</a>
+      <a href="index.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">All subjects →</a>
     </div>
   </div>
 
@@ -129,45 +156,42 @@ class Component extends DCLogic {
   doSignOut = async () => { await window.Progress.signOutUser(); };
 
   renderVals() {
-    const hrefs = {
-      "periodic-table": "periodic-table.html",
-      "states-of-matter": "states-of-matter.html",
-      "electron-shells": "electron-shells.html",
-      "matter-classify": "matter-classify.html",
-      "acids-bases": "acids-bases.html",
-      "word-equations": "word-equations.html",
-      "reactivity-series": "reactivity-series.html",
-      "materials-resources": "materials-resources.html",
-      "bonding": "bonding.html",
-      "rates-of-reaction": "rates-of-reaction.html",
-      "energetics": "energetics.html",
-      "electrolysis": "electrolysis.html",
-      "periodic-trends": "periodic-trends.html",
-      "quantitative-chem": "quantitative-chem.html",
-      "organic-intro": "organic-intro.html",
-      "chemical-analysis": "chemical-analysis.html",
-      "atmosphere-climate": "atmosphere-climate.html",
-      "salts": "salts.html",
-      "forces-motion": "forces-motion.html",
-    };
     const P = window.Progress;
     const topics = P ? P.TOPICS : {};
-    const stats = P ? P.stats() : { total: Object.keys(hrefs).length, visited: 0, completed: 0 };
+    const stats = P ? P.stats() : { total: 0, visited: 0, completed: 0, checked: 0, perfect: 0 };
     const pct = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
 
-    const rows = Object.keys(topics).map(id => {
+    const row = (id) => {
       const t = topics[id];
-      const completed = P && P.isCompleted(id);
-      const visited = P && P.isVisited(id);
+      const completed = P.isCompleted(id);
+      const visited = P.isVisited(id);
+      const c = P.checkFor(id);
       return {
-        href: hrefs[id] || "#",
+        href: P.hrefFor(id, ""),
         level: t.level,
         label: t.label,
         icon: completed ? "✓" : visited ? "●" : "○",
         status: completed ? "COMPLETED" : visited ? "VISITED" : "NOT STARTED",
-        statusColor: completed ? "#2f7d3a" : visited ? "#6b6156" : "#a89d8e",
+        statusColor: completed ? "#2f7d3a" : "#6b6156",
+        check: c ? "CHECK " + c.best + "/" + c.total : "",
+        checkColor: c && c.best >= c.total ? "#2f7d3a" : "#2a6fb0",
       };
-    });
+    };
+    const levelRank = (id) => parseInt(String(topics[id].level).replace(/[^0-9]/g, "").charAt(0) || "9", 10);
+    const subjects = P ? P.SUBJECTS.map(sj => {
+      const ids = sj.topics.filter(id => topics[id]).sort((x, y) => levelRank(x) - levelRank(y) || topics[x].label.localeCompare(topics[y].label));
+      const done = ids.filter(id => P.isCompleted(id)).length;
+      return {
+        name: sj.name, map: sj.map, total: ids.length, done,
+        checked: ids.filter(id => P.checkFor(id)).length,
+        pct: ids.length ? Math.round((done / ids.length) * 100) : 0,
+        rows: ids.map(row),
+      };
+    }) : [];
+    const recent = P ? P.recent(3).map(id => {
+      const sj = P.SUBJECTS.find(x => x.key === P.subjectOf(id));
+      return { href: P.hrefFor(id, ""), label: topics[id].label, level: topics[id].level, subject: sj ? sj.name.toUpperCase() : "" };
+    }) : [];
 
     const user = this.state.user;
     const isSignedIn = !!user;
@@ -182,7 +206,7 @@ class Component extends DCLogic {
     const avatarGlyph = user && user.photoURL ? "" : "👤";
 
     return {
-      stats, pct, rows,
+      stats, pct, subjects, recent, hasRecent: recent.length > 0,
       user, isSignedIn, notSignedIn: !isSignedIn,
       accountLabel, accountSub, avatarStyle, avatarGlyph,
       signInLabel: this.state.syncing ? "SIGNING IN…" : "SIGN IN WITH GOOGLE",

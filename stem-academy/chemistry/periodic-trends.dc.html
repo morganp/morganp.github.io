@@ -38,16 +38,98 @@
     </div>
 
     <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
-      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 01 — PICK A TREND</div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
-          <div onClick="{{ tb.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 9px 14px; border: 1.5px solid #2b2620; cursor: pointer; background: {{ tb.bg }}; color: {{ tb.fg }};">{{ tb.label }}</div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// GRAPH 01 — SPOT THE PATTERN, PREDICT THE MISSING BAR</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ trendStatus }}</div>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="6">
+          <button type="button" onClick="{{ tb.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; font-size: 11px; background: {{ tb.bg }}; color: {{ tb.fg }};">{{ tb.label }}</button>
         </sc-for>
       </div>
-      <div style="display: flex; justify-content: center;">
-        <x-import component-from-global-scope="trend-bars" from="../lib/trend-bars.js" data="{{ chartData }}" unit="{{ chartUnit }}" width="560" height="220" hint-size="560px,220px"></x-import>
+      <div role="img" aria-label="{{ figAria }}" style="display: flex; flex-direction: column; gap: 6px; border: 1.5px solid #d8d0c4; background: #fbfaf6; padding: 14px 14px 10px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2b2620;">↑ {{ unit }}</div>
+        <div style="display: flex; gap: 8px;">
+          <div style="position: relative; width: 44px; height: 214px; flex: none;">
+            <sc-for list="{{ ticks }}" as="tk" hint-placeholder-count="3">
+              <span style="position: absolute; right: 0; top: {{ tk.top }}px; transform: translateY(8px); font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #554c42;">{{ tk.label }}</span>
+            </sc-for>
+          </div>
+          <div style="flex: 1; display: flex; align-items: flex-end; gap: 8px; height: 214px; border-left: 2px solid #2b2620; border-bottom: 2px solid #2b2620; padding: 0 8px;">
+            <sc-for list="{{ bars }}" as="br" hint-placeholder-count="5">
+              <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; min-width: 0;">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; color: #2b2620;">{{ br.value }}</span>
+                <div style="width: 100%; max-width: 64px; height: {{ br.h }}px; background: {{ br.bg }}; border: {{ br.border }}; box-sizing: border-box; transition: height 0.5s ease;"></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; padding-left: 52px;">
+          <div style="flex: 1; display: flex; gap: 8px; padding: 0 8px;">
+            <sc-for list="{{ bars }}" as="br" hint-placeholder-count="5">
+              <span style="flex: 1; text-align: center; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 13px;">{{ br.sym }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #2b2620; text-align: center;">{{ axis }} →</div>
       </div>
-      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; line-height: 1.6; color: #554c42; text-align: center;">{{ blurb }}</div>
+      <div style="display: flex; gap: 14px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: #e8590c; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> MEASURED VALUE</span>
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: #faf6ef; border: 2px dashed #2b2620; vertical-align: -2px; box-sizing: border-box;"></span> HIDDEN: YOUR PREDICTION</span>
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: #2f7d3a; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> REVEALED, PREDICTED CORRECTLY</span>
+        <span><span style="display: inline-block; width: 13px; height: 13px; background: #2a6fb0; border: 1.5px solid #2b2620; vertical-align: -2px;"></span> REVEALED, PREDICTED WRONGLY</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600;">{{ question }}</span>
+        <sc-for list="{{ opts }}" as="op" hint-placeholder-count="3">
+          <button type="button" onClick="{{ op.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; font-size: 14px; background: {{ op.bg }}; color: #2b2620; border-color: {{ op.bd }};">{{ op.label }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; border-left: 4px solid {{ blurbCol }}; padding: 8px 14px; background: #faf6ef;">{{ blurb }}</div>
+      </sc-if>
+      <sc-if value="{{ notAnswered }}" hint-placeholder-val="{{ true }}">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">PREDICT FIRST. THE EXPLANATION APPEARS WHEN YOU ANSWER.</div>
+      </sc-if>
+    </div>
+
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #e8590c;">// FIG. 02 — HALOGEN DISPLACEMENT: WILL IT REACT?</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156;">{{ gridStatus }}</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; color: #554c42;">A more reactive halogen pushes a less reactive one out of its salt. Reactivity <em>falls</em> going down Group 7: chlorine, then bromine, then iodine. Tap a square, predict, and see the test tube.</div>
+      <div style="overflow-x: auto;">
+        <div style="display: grid; grid-template-columns: minmax(130px, 1.2fr) repeat(3, minmax(96px, 1fr)); gap: 6px; min-width: 460px;">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #554c42; align-self: end;">ADDED ↓ · TO SOLUTION OF →</div>
+          <sc-for list="{{ colHeads }}" as="chd" hint-placeholder-count="3">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; text-align: center; padding: 6px 4px; border: 1.5px solid #2b2620; background: #fff;">{{ chd.name }}<br>{{ chd.f }} (colourless)</div>
+          </sc-for>
+          <sc-for list="{{ gridRows }}" as="gr" hint-placeholder-count="3">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; padding: 6px 8px; border: 1.5px solid #2b2620; background: #fff; display: flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 16px; border: 1.5px solid #2b2620; background: {{ gr.col }}; flex: none;"></span><span>{{ gr.name }} · {{ gr.f }}</span></div>
+            <sc-for list="{{ gr.cells }}" as="gc" hint-placeholder-count="3">
+              <button type="button" aria-label="{{ gc.aria }}" onClick="{{ gc.onClick }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; min-height: 56px; cursor: pointer; border: {{ gc.border }}; background: {{ gc.bg }}; color: {{ gc.fg }};">{{ gc.mark }} {{ gc.label }}</button>
+            </sc-for>
+          </sc-for>
+        </div>
+      </div>
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42;">SQUARE COLOUR AFTER YOU ANSWER = COLOUR OF THE MIXTURE: PALE GREEN (CHLORINE), ORANGE (BROMINE), BROWN (IODINE).</div>
+      <sc-if value="{{ noCell }}" hint-placeholder-val="{{ true }}">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156;">TAP ANY SQUARE TO START.</div>
+      </sc-if>
+      <sc-if value="{{ hasCell }}" hint-placeholder-val="{{ false }}">
+        <div style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600;">{{ cellTitle }}</div>
+        <sc-if value="{{ cellAsk }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px;">Will there be a reaction?</span>
+            <button type="button" onClick="{{ sayYes }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #e8590c; color: #faf6ef;">YES, IT REACTS</button>
+            <button type="button" onClick="{{ sayNo }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; min-height: 44px; padding: 9px 16px; border: 1.5px solid #2b2620; cursor: pointer; background: #faf6ef; color: #2b2620;">NO REACTION</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cellAnswered }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.6; border-left: 4px solid {{ cellCol }}; padding: 8px 14px; background: #faf6ef;">{{ cellText }}</div>
+        </sc-if>
+      </sc-if>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -70,6 +152,22 @@
       </div>
     </div>
 
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — GROUP 1: THE ALKALI METALS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">One outer electron, which they lose to form 1+ ions. They are soft, have low melting points and low density (lithium, sodium and potassium float), and react with water to give hydrogen and an alkaline hydroxide: 2Na + 2H₂O → 2NaOH + H₂. Reactivity <strong>increases down the group</strong> because the outer electron is further from the nucleus and more easily lost: lithium fizzes steadily, sodium melts into a ball and skates about, potassium catches fire with a lilac flame.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — GROUP 7: THE HALOGENS</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Seven outer electrons, so they gain one to form 1− ions (halides) or share one in covalent molecules such as Cl₂. Going down the group they get darker and less volatile: fluorine and chlorine are gases, bromine a liquid, iodine a solid. Reactivity <strong>decreases down the group</strong>, the opposite of Group 1, because a bigger atom attracts an extra electron less strongly. That is why chlorine displaces bromine and iodine from their salts, but iodine displaces neither.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c; border-top: 1.5px solid #2b2620; padding-top: 18px;">// L3 — GROUP 0: THE NOBLE GASES</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; line-height: 1.65;">Full outer shells, so they have no need to gain, lose or share electrons: they are <strong>unreactive</strong> and exist as single atoms. All are colourless gases, with boiling points that rise down the group. Their uses follow from doing nothing: argon fills light bulbs and shields welds, helium lifts balloons without burning. <span style="color: #554c42;">Exam boards: Groups 1, 7 and 0 are in every GCSE specification; SQA National 5 covers the alkali metals, halogens and noble gases under periodicity. The energy plotted for Group 1 is the first ionisation energy, a term that arrives at A-level and Higher.</span></div>
+    </div>
+
+    <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="periodic-trends" bank="../lib/checks/chemistry.js" hint-size="100%,420px"></x-import>
     <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px; margin-top: 8px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
       <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -94,61 +192,130 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { sel: 0, seen: { 0: true } };
+  TRENDS = [
+    { label: "ATOMIC RADIUS · PERIOD 3", unit: "ATOMIC RADIUS (pm)", axis: "ELEMENT, LEFT TO RIGHT ACROSS PERIOD 3",
+      data: [["Na", 186], ["Mg", 160], ["Al", 143], ["Si", 117], ["P", 110], ["S", 104], ["Cl", 99]], hide: 6, opts: [99, 150, 190],
+      blurb: "Same number of shells all the way across, but each element has one more proton pulling the outer shell in tighter. The radius shrinks steadily from sodium to chlorine." },
+    { label: "LOSING AN ELECTRON · GROUP 1", unit: "ENERGY TO REMOVE THE OUTER ELECTRON (kJ/mol)", axis: "ELEMENT, GOING DOWN GROUP 1",
+      data: [["Li", 520], ["Na", 496], ["K", 419], ["Rb", 403], ["Cs", 376]], hide: 4, opts: [376, 470, 560],
+      blurb: "Going down Group 1 the outer electron is in a shell further from the nucleus and is held more weakly, so it takes less energy to remove. That is why the alkali metals get MORE reactive down the group." },
+    { label: "MELTING POINT · GROUP 1", unit: "MELTING POINT (°C)", axis: "ELEMENT, GOING DOWN GROUP 1",
+      data: [["Li", 181], ["Na", 98], ["K", 63], ["Rb", 39], ["Cs", 28]], hide: 3, opts: [39, 75, 120],
+      blurb: "The metallic bonding gets weaker as the atoms get bigger, so the melting point falls. Caesium melts in a warm room; rubidium would melt in your hand." },
+    { label: "BOILING POINT · GROUP 7", unit: "BOILING POINT (K)", axis: "ELEMENT, GOING DOWN GROUP 7",
+      data: [["F", 85], ["Cl", 239], ["Br", 332], ["I", 457]], hide: 3, opts: [210, 300, 457],
+      blurb: "The halogen molecules get bigger down the group, so the forces between them get stronger. At room temperature (about 293 K) fluorine and chlorine are gases, bromine is a liquid and iodine is a solid." },
+    { label: "BOILING POINT · GROUP 0", unit: "BOILING POINT (K)", axis: "ELEMENT, GOING DOWN GROUP 0",
+      data: [["He", 4], ["Ne", 27], ["Ar", 87], ["Kr", 120], ["Xe", 165]], hide: 3, opts: [60, 120, 200],
+      blurb: "The noble gases are single atoms with full outer shells, so they barely attract each other: all are gases with very low boiling points. Bigger atoms attract slightly more, so the boiling point creeps up down the group." },
+    { label: "MELTING POINT · PERIOD 3", unit: "MELTING POINT (K)", axis: "ELEMENT, LEFT TO RIGHT ACROSS PERIOD 3",
+      data: [["Na", 371], ["Mg", 923], ["Al", 933], ["Si", 1687], ["P", 317], ["S", 388], ["Cl", 172]], hide: 3, opts: [250, 600, 1687],
+      blurb: "Not every trend is a smooth line. Melting point climbs through the metals, peaks at silicon (a giant covalent structure, like diamond), then crashes for the small molecules of phosphorus, sulfur and chlorine. Structure matters as much as position." },
+  ];
+  HAL = [
+    { key: "Cl", name: "Chlorine water", f: "Cl₂", col: "#e3efc4", rank: 0 },
+    { key: "Br", name: "Bromine water", f: "Br₂", col: "#f0a04b", rank: 1 },
+    { key: "I", name: "Iodine solution", f: "I₂", col: "#9a5a2a", rank: 2 },
+  ];
+  SALT = [
+    { key: "Cl", name: "Potassium chloride", f: "KCl" },
+    { key: "Br", name: "Potassium bromide", f: "KBr" },
+    { key: "I", name: "Potassium iodide", f: "KI" },
+  ];
+
+  state = { sel: 0, picks: {}, cell: null, cellPicks: {} };
 
   componentDidMount() {
     if (window.Progress) window.Progress.markVisited("periodic-trends");
   }
 
-  _trends() {
-    return [
-      {
-        label: "ATOMIC RADIUS — PERIOD 3",
-        unit: "picometres (pm)",
-        data: [
-          { sym: "Na", value: 186 }, { sym: "Mg", value: 160 }, { sym: "Al", value: 143 },
-          { sym: "Si", value: 117 }, { sym: "P", value: 110 }, { sym: "S", value: 104 }, { sym: "Cl", value: 99 },
-        ],
-        blurb: "Same number of shells (3) all the way across — but each element has one more proton pulling the outer shell in tighter. Radius shrinks steadily from sodium to chlorine.",
-      },
-      {
-        label: "REACTIVITY — GROUP 1 (ALKALI METALS)",
-        unit: "relative reactivity (arbitrary units)",
-        data: [
-          { sym: "Li", value: 2 }, { sym: "Na", value: 4 }, { sym: "K", value: 7 },
-          { sym: "Rb", value: 9 }, { sym: "Cs", value: 10 },
-        ],
-        blurb: "Going down Group 1, the single outer electron sits in a shell further and further from the nucleus, held on more weakly — so it's given away more easily and reactivity climbs.",
-      },
-      {
-        label: "MELTING POINT — PERIOD 3",
-        unit: "kelvin (K)",
-        data: [
-          { sym: "Na", value: 371 }, { sym: "Mg", value: 923 }, { sym: "Al", value: 933 },
-          { sym: "Si", value: 1687 }, { sym: "P", value: 317 }, { sym: "S", value: 388 }, { sym: "Cl", value: 172 },
-        ],
-        blurb: "Melting point climbs through the metals (stronger metallic bonding with more delocalised electrons), peaks at giant-covalent silicon, then crashes for the small, weakly-attracted non-metal molecules.",
-      },
-    ];
+  _done(picks, cellPicks) {
+    const right = this.TRENDS.filter((t, i) => picks[i] === t.data[t.hide][1]).length;
+    if (right >= 4 && window.Progress) window.Progress.markCompleted("periodic-trends", { predicted: right });
   }
 
   renderVals() {
-    const TRENDS = this._trends();
-    const cur = TRENDS[this.state.sel];
+    const st = this.state, T = this.TRENDS[st.sel];
+    const pick = st.picks[st.sel];
+    const answered = pick != null;
+    const real = T.data[T.hide][1];
+    const rawMax = Math.max.apply(null, T.data.map(d => d[1]));
+    const niceMax = rawMax * 1.12;
+    const bars = T.data.map((d, i) => {
+      const hidden = i === T.hide && !answered;
+      return {
+        sym: d[0],
+        value: hidden ? "?" : String(d[1]),
+        h: hidden ? 14 : Math.max(2, Math.round(d[1] / niceMax * 190)),
+        bg: hidden ? "#faf6ef" : i === T.hide ? (pick === real ? "#2f7d3a" : "#2a6fb0") : "#e8590c",
+        border: hidden ? "2px dashed #2b2620" : "1.5px solid #2b2620",
+      };
+    });
+    const ticks = [rawMax, rawMax / 2, 0].map(v => ({ label: String(Math.round(v)), top: Math.round(190 - v / niceMax * 190) }));
+    const rightN = this.TRENDS.filter((t, i) => st.picks[i] === t.data[t.hide][1]).length;
+
+    // displacement grid
+    const cells = [];
+    this.HAL.forEach(h => this.SALT.forEach(s => {
+      const key = h.key + s.key;
+      const sRank = this.HAL.find(x => x.key === s.key).rank;
+      const reacts = h.rank < sRank;
+      const p = st.cellPicks[key];
+      cells.push({
+        key, reacts,
+        label: p == null ? "?" : reacts ? "REACTS" : "NO REACTION",
+        mark: p == null ? "" : (p === reacts ? "✓" : "✗"),
+        bg: p == null ? "#faf6ef" : reacts ? this.HAL[sRank].col : h.col,
+        fg: p != null && (reacts ? sRank === 2 : h.rank === 2) ? "#faf6ef" : "#2b2620",
+        border: st.cell === key ? "3px solid #2a6fb0" : "1.5px solid #2b2620",
+        aria: h.name + " added to " + s.name + " solution",
+        onClick: () => this.setState({ cell: key }),
+      });
+    }));
+    const cur = st.cell ? cells.find(c => c.key === st.cell) : null;
+    const curH = st.cell ? this.HAL.find(h => st.cell.indexOf(h.key) === 0) : null;
+    const curS = st.cell ? this.SALT.find(s => st.cell.slice(curH.key.length) === s.key) : null;
+    const curPick = st.cell ? st.cellPicks[st.cell] : null;
+    const EN = { Cl: "Chlorine", Br: "Bromine", I: "Iodine" };
+    let cellText = "";
+    if (cur && curPick != null) {
+      const sH = this.HAL.find(x => x.key === curS.key);
+      if (cur.reacts) cellText = (curPick ? "✓ Yes. " : "✗ It does react. ") + EN[curH.key] + " is higher in Group 7 than " + EN[sH.key].toLowerCase() + ", so it is more reactive and displaces it: " + curH.f + " + 2K" + sH.key + " → 2K" + curH.key + " + " + sH.f + ". The mixture turns " + (sH.key === "Br" ? "orange (bromine)" : "brown (iodine)") + ".";
+      else if (curH.key === curS.key) cellText = (curPick ? "✗ No reaction. " : "✓ Correct, no reaction. ") + "The halogen and the halide are the same element, so there is nothing to displace.";
+      else cellText = (curPick ? "✗ No reaction. " : "✓ Correct, no reaction. ") + EN[curH.key] + " is lower in Group 7 than " + EN[sH.key].toLowerCase() + ", so it is less reactive and cannot displace it. The mixture just keeps the colour of the " + curH.name.toLowerCase() + ".";
+    }
+    const cellRight = cells.filter(c => st.cellPicks[c.key] === c.reacts).length;
+    const answerCell = (val) => this.setState(s => ({ cellPicks: { ...s.cellPicks, [s.cell]: val } }));
+
     return {
-      chartData: cur.data.map(d => d.sym + ":" + d.value).join(","),
-      chartUnit: cur.unit,
-      blurb: cur.blurb,
-      tabs: TRENDS.map((t, i) => ({
-        label: t.label,
-        bg: i === this.state.sel ? "#2b2620" : "#faf6ef",
-        fg: i === this.state.sel ? "#faf6ef" : "#2b2620",
-        onClick: () => this.setState(s => {
-          const seen = { ...s.seen, [i]: true };
-          if (window.Progress && Object.keys(seen).length >= TRENDS.length) window.Progress.markCompleted("periodic-trends");
-          return { sel: i, seen };
-        }),
+      tabs: this.TRENDS.map((t, i) => ({
+        label: (st.picks[i] != null ? (st.picks[i] === t.data[t.hide][1] ? "✓ " : "✗ ") : "") + t.label,
+        bg: i === st.sel ? "#2b2620" : "#faf6ef", fg: i === st.sel ? "#faf6ef" : "#2b2620",
+        onClick: () => this.setState({ sel: i }),
       })),
+      bars, ticks, unit: T.unit, axis: T.axis,
+      question: "Use the pattern: what is the missing value for " + T.data[T.hide][0] + "?",
+      opts: T.opts.map(v => ({
+        label: (answered && v === real ? "✓ " : answered && v === pick ? "✗ " : "") + v,
+        bg: answered && v === real ? "#e4f1e6" : answered && v === pick ? "#fbe7dc" : "#faf6ef",
+        bd: answered && v === real ? "#2f7d3a" : answered && v === pick ? "#a8380a" : "#2b2620",
+        onClick: () => { if (this.state.picks[this.state.sel] == null) this.setState(s => { const picks = { ...s.picks, [s.sel]: v }; this._done(picks); return { picks }; }); },
+      })),
+      answered, notAnswered: !answered,
+      blurb: (pick === real ? "✓ Correct. " : "✗ The real value is " + real + ". ") + T.blurb,
+      blurbCol: pick === real ? "#2f7d3a" : "#a8380a",
+      trendStatus: rightN + " OF " + this.TRENDS.length + " PREDICTED CORRECTLY · 4 COMPLETES THE TOPIC",
+      figAria: T.label + ". Bar chart of " + T.unit.toLowerCase() + " for " + T.data.map(d => d[0]).join(", "),
+
+      rowHeads: this.HAL.map(h => ({ name: h.name, f: h.f, col: h.col })),
+      colHeads: this.SALT.map(s => ({ name: s.name, f: s.f })),
+      gridRows: this.HAL.map((h, r) => ({ name: h.name, f: h.f, col: h.col, cells: cells.slice(r * 3, r * 3 + 3) })),
+      hasCell: !!cur, noCell: !cur,
+      cellTitle: cur ? curH.name + " (" + curH.f + ") added to " + curS.name.toLowerCase() + " solution (" + curS.f + ")" : "",
+      cellAsk: cur != null && curPick == null, cellAnswered: cur != null && curPick != null,
+      sayYes: () => answerCell(true), sayNo: () => answerCell(false),
+      cellText, cellCol: cur && curPick === cur.reacts ? "#2f7d3a" : "#a8380a",
+      gridStatus: cellRight + " OF 9 PREDICTED CORRECTLY",
     };
   }
 }

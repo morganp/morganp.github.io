@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #faf6ef; background-image: repeating-linear-gradient(0deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(43,38,32,0.05) 0 1px, transparent 1px 24px); }
+    a { color: #2a6fb0; } a:hover { color: #1d4f80; }
+  </style>
+  <script src="../lib/progress-store.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; color: #2b2620; display: flex; flex-direction: column;" data-screen-label="Dynamics & Circular Motion">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 32px; border-bottom: 1.5px solid #2b2620; background: rgba(250,246,239,0.9);">
+    <a href="../index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #2b2620;">
+      <div style="width: 36px; height: 36px; border: 2px solid #2b2620; display: grid; place-items: center; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 16px; background: #e8590c; color: #faf6ef;">Ls</div>
+      <div style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;">Lizard-Spock STEM Academy</div>
+    </a>
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6b6156;"><a href="../index.html" style="color: #6b6156; text-decoration: none;">HOME</a> / <a href="physics.html" style="color: #6b6156; text-decoration: none;">PHYSICS</a> / LEVEL L4</span>
+      <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #2b2620; border: 1.5px solid #2b2620; padding: 7px 14px; text-decoration: none; background: #faf6ef; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">← PHYSICS MAP</a>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 44px 40px 8px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #e8590c;">// NEWTON'S LAWS IN ACTION — LEVEL L4 (AS / HIGHER)</div>
+    <h1 style="font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; text-wrap: balance;">Dynamics &amp; circular motion</h1>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 1.55; color: #554c42; max-width: 860px; text-wrap: pretty;">Kinematics describes motion; <b>dynamics</b> explains it. Newton's second law, <b>F = ma</b>, says a <b>resultant</b> force causes acceleration. On a slope, you split the weight into parts along and across the surface. In a circle, something must keep pulling inwards, or the object flies off in a straight line.</div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 16px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 01 — BLOCK ON A SLOPE: RESOLVING FORCES</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SLOPE ANGLE θ</span><input type="range" min="0" max="60" step="1" value="{{ th }}" onInput="{{ onTh }}" style="accent-color: #e8590c; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">θ = {{ th }}°</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">COEFFICIENT OF FRICTION μ</span><input type="range" min="0" max="1" step="0.05" value="{{ mu }}" onInput="{{ onMu }}" style="accent-color: #e8590c; width: 180px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">μ = {{ muStr }}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">MASS m</span><input type="range" min="1" max="10" step="1" value="{{ m }}" onInput="{{ onM }}" style="accent-color: #e8590c; width: 150px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">m = {{ m }} kg</span></div>
+        <div onClick="{{ onRelease }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ relLabel }}</div>
+      </div>
+      <svg viewBox="0 0 640 340" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <polygon points="{{ slopePts }}" fill="#e7ddcd" stroke="#2b2620" stroke-width="2"></polygon>
+        <path d="{{ angArc }}" fill="none" stroke="#2b2620" stroke-width="2"></path>
+        <text x="{{ angLX }}" y="318" font-family="IBM Plex Mono" font-size="11" fill="#2b2620">{{ thLbl }}</text>
+        <g transform="{{ blockTf }}">
+          <rect x="-30" y="-44" width="60" height="44" fill="#f2c14e" stroke="#2b2620" stroke-width="2"></rect>
+        </g>
+        <sc-for list="{{ arrows }}" as="a" hint-placeholder-count="5">
+          <line x1="{{ a.x1 }}" y1="{{ a.y1 }}" x2="{{ a.x2 }}" y2="{{ a.y2 }}" stroke="{{ a.col }}" stroke-width="{{ a.w }}" stroke-dasharray="{{ a.dash }}"></line>
+          <polygon points="{{ a.head }}" fill="{{ a.col }}"></polygon>
+          <text x="{{ a.lx }}" y="{{ a.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="{{ a.col }}">{{ a.label }}</text>
+        </sc-for>
+        <circle cx="{{ cgx }}" cy="{{ cgy }}" r="4" fill="#2b2620"></circle>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2b2620;"></span>weight W = mg</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px dashed #7048a8;"></span>components of W (along / into slope)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>normal reaction R</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #b0472e;"></span>friction F (opposes sliding)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 4px solid #e8590c;"></span>resultant force (if any)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #f4eff9; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #7048a8;">RESOLVING W = {{ W }} N</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6;">along: mg sin θ = {{ along }} N<br>into: mg cos θ = {{ into }} N</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">FRICTION</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6;">max μR = {{ fmax }} N<br>{{ fNote }}</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: {{ verdBg }}; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">F = ma</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 18px;">{{ verdict }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #554c42;">{{ verdSub }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// FIG. 02 — WHIRL A BALL ON A STRING (VIEW FROM ABOVE)</div>
+      <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">SPEED v</span><input type="range" min="1" max="8" step="0.5" value="{{ v }}" onInput="{{ onV }}" style="accent-color: #e8590c; width: 160px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">v = {{ v }} m/s</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #6b6156;">RADIUS r</span><input type="range" min="0.5" max="2" step="0.1" value="{{ r }}" onInput="{{ onR }}" style="accent-color: #e8590c; width: 160px; height: 44px; margin: 0;"><span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 16px;">r = {{ rStr }} m</span></div>
+        <div onClick="{{ onCut }}" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; background: {{ cutBg }}; color: #faf6ef; padding: 10px 18px; border: 2px solid #2b2620; box-shadow: 3px 3px 0 #2b2620; cursor: pointer; min-height: 44px; box-sizing: border-box; display: flex; align-items: center;">{{ cutLabel }}</div>
+      </div>
+      <svg viewBox="0 0 640 360" style="width: 100%; height: auto; border: 1.5px solid #d8d0c4; background: #fbfaf6;">
+        <circle cx="320" cy="180" r="{{ rPx }}" fill="none" stroke="#d8d0c4" stroke-width="2" stroke-dasharray="6 5"></circle>
+        <sc-if value="{{ attached }}">
+          <line x1="320" y1="180" x2="{{ bx }}" y2="{{ by }}" stroke="#2b2620" stroke-width="2"></line>
+        </sc-if>
+        <sc-if value="{{ flying }}">
+          <line x1="{{ cutX }}" y1="{{ cutY }}" x2="{{ bx }}" y2="{{ by }}" stroke="#a89d8e" stroke-width="2" stroke-dasharray="4 4"></line>
+        </sc-if>
+        <circle cx="320" cy="180" r="6" fill="#2b2620"></circle>
+        <circle cx="{{ bx }}" cy="{{ by }}" r="12" fill="#e8590c" stroke="#2b2620" stroke-width="2"></circle>
+        <sc-for list="{{ cArrows }}" as="a" hint-placeholder-count="2">
+          <line x1="{{ a.x1 }}" y1="{{ a.y1 }}" x2="{{ a.x2 }}" y2="{{ a.y2 }}" stroke="{{ a.col }}" stroke-width="3"></line>
+          <polygon points="{{ a.head }}" fill="{{ a.col }}"></polygon>
+          <text x="{{ a.lx }}" y="{{ a.ly }}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="{{ a.col }}">{{ a.label }}</text>
+        </sc-for>
+        <text x="326" y="200" font-family="IBM Plex Mono" font-size="10" fill="#6b6156">centre</text>
+      </svg>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #554c42; align-items: center;">
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 50%; background: #e8590c; border: 1.5px solid #2b2620;"></span>ball, mass 0.5 kg</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #2a6fb0;"></span>velocity v (tangent to the circle)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 3px solid #b0472e;"></span>centripetal force (string tension, towards centre)</span>
+        <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 20px; height: 0; border-top: 2px dashed #a89d8e;"></span>path after the string is cut</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div style="border: 2px solid #2b2620; background: #fdf0e7; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #b0472e;">CENTRIPETAL FORCE</span>
+          <span style="font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 20px;">F = mv²/r = {{ Fc }} N</span>
+        </div>
+        <div style="border: 2px solid #2b2620; background: #faf6ef; padding: 14px; display: flex; flex-direction: column; gap: 4px;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; color: #6b6156;">ANGULAR SPEED &amp; PERIOD</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.6;">ω = v/r = {{ om }} rad/s<br>T = 2πr/v = {{ per }} s</span>
+        </div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; line-height: 1.55; color: #554c42; text-wrap: pretty;">{{ circNote }}</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;">
+        <span style="color: #6b6156;">CHALLENGE:</span>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+          <span style="padding: 6px 10px; border: 1.5px solid #2b2620; background: {{ c.bg }}; color: {{ c.fg }};">{{ c.label }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    <div style="border: 2px solid #2b2620; background: #fff; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// TABLE 01 — NEWTON'S THREE LAWS</div>
+      <div style="display: grid; grid-template-columns: auto 1fr; border: 1.5px solid #2b2620; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">LAW</div>
+        <div style="padding: 8px; background: #2b2620; color: #faf6ef; font-weight: 600;">IN WORDS</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">1st</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">no resultant force → constant velocity (including staying still)</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">2nd</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">F = ma, where F is the resultant force; more generally F = Δp/Δt</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4; font-weight: 600;">3rd</div>
+        <div style="padding: 8px; border-top: 1px solid #d8d0c4;">if A pushes B, B pushes A equally hard in the opposite direction. The pair act on DIFFERENT objects and are the same type of force</div>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42;">R and W in FIG. 01 are <b>not</b> a third-law pair: they act on the same block and are different kinds of force. The partner of W is the block pulling the Earth upwards.</div>
+    </div>
+    <div style="border: 2px solid #2b2620; background: #f6efe2; box-shadow: 6px 6px 0 rgba(43,38,32,0.15); padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">WHY CIRCLES NEED A FORCE</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; line-height: 1.55; color: #554c42; text-wrap: pretty;">Velocity is a vector. Moving in a circle at a steady speed still means constantly changing <b>direction</b>, so the object is accelerating, with a = v²/r towards the centre. By F = ma something must supply that inward force: a string's tension, friction on a car's tyres, or gravity for a satellite. There is no outward "centrifugal" force. Cut the string and the ball goes straight on, along the tangent.</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; line-height: 1.5; color: #554c42; border-top: 1.5px solid #d8d0c4; padding-top: 10px;"><b>Exam boards differ here.</b> AQA, Edexcel and OCR A-level Physics resolve forces on slopes in Year 1 and teach circular motion (ω, a = v²/r = ω²r) in Year 2. SQA Higher Physics (Our Dynamic Universe) covers Newton's laws, resolving forces on slopes and free-body diagrams. Circular motion is in <b>Advanced Higher</b>. GCSE covers F = ma and states that circular motion needs a centripetal force (Higher tier).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 24px 40px 8px;">
+    <div style="margin-bottom: 32px;">
+      <x-import component-from-global-scope="quick-check" from="../lib/quick-check.js" topic="dynamics" bank="../lib/checks/physics.js" hint-size="100%,420px"></x-import>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #2b2620; padding-top: 18px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #e8590c;">// REFERENCES &amp; FURTHER READING</div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <a href="https://en.wikipedia.org/wiki/Newton%27s_laws_of_motion" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Newton's laws of motion ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Centripetal_force" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Centripetal force ↗</a>
+        <a href="https://en.wikipedia.org/wiki/Inclined_plane" target="_blank" rel="noopener" style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #2a6fb0; text-decoration: none; min-height: 32px; display: flex; align-items: center;">Wikipedia — Inclined plane ↗</a>
+      </div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: #6b6156;">Cross-check against your own exam board's specification (AQA, Edexcel, OCR, SQA).</div>
+    </div>
+  </div>
+
+  <div style="max-width: 1080px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: 20px 40px 64px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border-top: 1.5px solid #2b2620; margin-top: 8px;">
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: #6b6156; width: 100%;">NEXT AT THIS LEVEL</span>
+    <a href="impulse.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; background: #e8590c; color: #faf6ef; padding: 13px 22px; border: 2px solid #2b2620; box-shadow: 4px 4px 0 #2b2620; text-decoration: none;">Momentum &amp; impulse (L4) →</a>
+    <a href="physics.html" style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #6b6156; padding: 13px 6px; text-decoration: none;">Physics map</a>
+  </div>
+
+  <div style="border-top: 1.5px solid #2b2620; padding: 14px 32px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6b6156; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+    <span>Lizard-Spock STEM Academy — learn by doing</span><span>PHYSICS / DYNAMICS &amp; CIRCULAR MOTION</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { th: 25, mu: 0.3, m: 4, pos: 0, sliding: false, slid: false, v: 4, r: 1.2, ang: 0, cut: false, cutAt: null, fly: 0, didCut: false, triedV: {} };
+  componentDidMount() {
+    if (window.Progress) window.Progress.markVisited("dynamics");
+    this.timer = setInterval(() => this._tick(), 40);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  _tick() {
+    const s = this.state, patch = {};
+    if (s.sliding) {
+      const g = 9.8, t = s.th * Math.PI / 180, a = g * (Math.sin(t) - s.mu * Math.cos(t));
+      if (a <= 0) patch.sliding = false; else { patch.vel = (s.vel || 0) + a * 0.04; patch.pos = s.pos + patch.vel * 0.04 / 5; if (patch.pos >= 1) { patch.pos = 1; patch.sliding = false; } }
+    }
+    if (!s.cut) patch.ang = (s.ang + s.v / s.r * 0.04 * 0.6) % (2 * Math.PI);
+    else if (s.fly < 400) patch.fly = s.fly + s.v * 4;
+    if (Object.keys(patch).length) this.setState(patch);
+  }
+  _arrow(x1, y1, dx, dy, col, label, w = 3, dash = "0") {
+    const L = Math.hypot(dx, dy); if (L < 4) return null;
+    const ux = dx / L, uy = dy / L, x2 = x1 + dx, y2 = y1 + dy, hl = Math.min(14, L * 0.6), bx = x2 - ux * hl, by = y2 - uy * hl;
+    return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1), col, w, dash,
+      head: `${x2.toFixed(1)},${y2.toFixed(1)} ${(bx - uy * 7).toFixed(1)},${(by + ux * 7).toFixed(1)} ${(bx + uy * 7).toFixed(1)},${(by - ux * 7).toFixed(1)}`,
+      lx: (x2 + ux * 16).toFixed(1), ly: (y2 + uy * 16 + 4).toFixed(1), label: [label] };
+  }
+  _check() { const s = this.state; if (s.slid && s.didCut && Object.keys(s.triedV).length >= 3 && window.Progress) window.Progress.markCompleted("dynamics", { via: "slope-and-circle" }); }
+  renderVals() {
+    const s = this.state, g = 9.8, t = s.th * Math.PI / 180, m = s.m;
+    const W = m * g, along = W * Math.sin(t), into = W * Math.cos(t), R = into, fmax = s.mu * R;
+    const slides = along > fmax + 1e-9, F = slides ? fmax : along, net = slides ? along - fmax : 0, a = net / m;
+    const BX = 590, BY = 300, L = 520;
+    const TX = BX - L * Math.cos(t), TY = BY - L * Math.sin(t);
+    const d = 0.32 + 0.6 * s.pos;
+    const px = TX + (BX - TX) * d, py = TY + (BY - TY) * d;
+    const nx = Math.sin(t), ny = -Math.cos(t);
+    const cx = px + nx * 22, cy = py + ny * 22;
+    const sc = 95 / W;
+    const dsx = Math.cos(t), dsy = Math.sin(t);
+    const arrows = [
+      this._arrow(cx, cy, 0, W * sc, "#2b2620", `W ${W.toFixed(0)} N`),
+      this._arrow(cx, cy, dsx * along * sc, dsy * along * sc, "#7048a8", "mg sinθ", 2.5, "7 5"),
+      this._arrow(cx, cy, -nx * into * sc, -ny * into * sc, "#7048a8", "mg cosθ", 2.5, "7 5"),
+      this._arrow(px + nx * 44, py + ny * 44, nx * R * sc, ny * R * sc, "#2a6fb0", `R ${R.toFixed(0)} N`),
+      this._arrow(px - dsx * 32 + nx * 6, py - dsy * 32 + ny * 6, -dsx * Math.max(F * sc, 0), -dsy * Math.max(F * sc, 0), "#b0472e", `F ${F.toFixed(0)} N`),
+      net > 0.05 ? this._arrow(px + dsx * 60 + nx * 70, py + dsy * 60 + ny * 70, dsx * Math.max(40, net * sc), dsy * Math.max(40, net * sc), "#e8590c", `net ${net.toFixed(1)} N`, 4) : null,
+    ].filter(Boolean);
+    const arcR = 60, ax = BX - arcR, ay = BY, ex = BX - arcR * Math.cos(t), ey = BY - arcR * Math.sin(t);
+    const fm = v => v.toFixed(1);
+
+    // circle
+    const rPx = s.r * 80, v = s.v, mb = 0.5;
+    let bx, by, cutX = 0, cutY = 0;
+    if (!s.cut) { bx = 320 + rPx * Math.cos(s.ang); by = 180 - rPx * Math.sin(s.ang); }
+    else { const a0 = s.cutAt; cutX = 320 + rPx * Math.cos(a0); cutY = 180 - rPx * Math.sin(a0); bx = cutX - Math.sin(a0) * s.fly; by = cutY - Math.cos(a0) * s.fly; }
+    const ang = s.cut ? s.cutAt : s.ang;
+    const tvx = -Math.sin(ang), tvy = -Math.cos(ang);
+    const Fc = mb * v * v / s.r;
+    const cArrows = [this._arrow(bx, by, tvx * (24 + v * 10), tvy * (24 + v * 10), "#2a6fb0", "v")];
+    if (!s.cut) { const len = Math.min(rPx - 12, 30 + Fc * 2.2); cArrows.push(this._arrow(bx, by, (320 - bx) / rPx * len, (180 - by) / rPx * len, "#b0472e", "F")); }
+    const circNote = s.cut ? "No string, no inward force, so no acceleration: the ball carries straight on along the tangent it had at the moment you cut (Newton's first law). It does not fly outwards along the radius." : `Double v and the force needed goes up four times (F ∝ v²). Halve r at the same speed and it doubles. At ${v} m/s on a ${s.r.toFixed(1)} m string, the string has to pull with ${Fc.toFixed(1)} N.`;
+    const chk = (on, l) => ({ label: (on ? "✓ " : "○ ") + l, bg: on ? "#2f7d3a" : "#faf6ef", fg: on ? "#faf6ef" : "#2b2620" });
+
+    return {
+      th: s.th, onTh: e => this.setState({ th: +e.target.value, pos: 0, sliding: false }),
+      mu: s.mu, muStr: s.mu.toFixed(2), onMu: e => this.setState({ mu: +e.target.value, pos: 0, sliding: false }),
+      m, onM: e => this.setState({ m: +e.target.value }),
+      relLabel: s.sliding ? "SLIDING…" : "▶ RELEASE",
+      onRelease: () => this.setState({ pos: 0, vel: 0, sliding: slides, slid: s.slid || slides }, () => this._check()),
+      slopePts: `${TX.toFixed(1)},${BY} ${BX},${BY} ${TX.toFixed(1)},${TY.toFixed(1)}`,
+      angArc: `M ${ax} ${ay} A ${arcR} ${arcR} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`, angLX: BX - arcR - 30, thLbl: [`θ = ${s.th}°`],
+      blockTf: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(s.th).toFixed(1)})`,
+      arrows, cgx: cx.toFixed(1), cgy: cy.toFixed(1),
+      W: W.toFixed(1), along: fm(along), into: fm(into), fmax: fm(fmax),
+      fNote: slides ? `slides: friction is at its maximum, ${fm(fmax)} N` : `holds: friction matches mg sin θ = ${fm(along)} N`,
+      verdict: slides ? `a = ${a.toFixed(2)} m/s² down the slope` : "stays put (a = 0)",
+      verdSub: slides ? `net = ${fm(along)} − ${fm(fmax)} = ${fm(net)} N; a = net ÷ m. The mass cancels: a = g(sin θ − μ cos θ)` : `slides once tan θ > μ, i.e. θ > ${(Math.atan(s.mu) * 180 / Math.PI).toFixed(1)}°`,
+      verdBg: slides ? "#fdf0e7" : "#eef6ef",
+      v, onV: e => { const nv = +e.target.value; this.setState({ v: nv, triedV: { ...s.triedV, [nv]: true } }, () => this._check()); },
+      r: s.r, rStr: s.r.toFixed(1), onR: e => this.setState({ r: +e.target.value }),
+      rPx: rPx.toFixed(1), attached: !s.cut, flying: s.cut, cutX: cutX.toFixed(1), cutY: cutY.toFixed(1), bx: bx.toFixed(1), by: by.toFixed(1),
+      cArrows: cArrows.filter(Boolean), Fc: Fc.toFixed(1), om: (v / s.r).toFixed(2), per: (2 * Math.PI * s.r / v).toFixed(2), circNote,
+      cutLabel: s.cut ? "↺ RESET" : "✂ CUT THE STRING", cutBg: s.cut ? "#2b2620" : "#b0472e",
+      onCut: () => s.cut ? this.setState({ cut: false, fly: 0 }) : this.setState({ cut: true, cutAt: s.ang, fly: 0, didCut: true }, () => this._check()),
+      checks: [chk(s.slid, "make the block slide"), chk(Object.keys(s.triedV).length >= 3, "try 3 speeds"), chk(s.didCut, "cut the string")],
+    };
+  }
+}
+</script>
+</body>
+</html>
