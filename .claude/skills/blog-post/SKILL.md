@@ -36,13 +36,19 @@ per visual family, before committing to any of them.
 Do this before the `technical-writer` outline pass. It decides what the outline
 is for.
 
+**The hook is optional.** Use the experience-first opening below for explainers
+that answer a "why does this happen" question. Skip it for reference, buying
+guide, sizing, how-to and comparison posts, where the reader arrives with a
+task and wants the purpose sentence first. When in doubt, ask in the outline
+and let the user choose. Steps 2 to 4 apply either way.
+
 Follow the four-part formula that makes Hannah Fry's explainers work. The
 structure carries the piece, not the subject matter.
 
-**1. Open with something the reader has experienced, not with the concept.**
+**1. Open with something the reader has experienced, not with the concept (optional hook).**
 Something physical, something they can picture. Never open with "This article
-explains X". Then create a gap: the thing they have seen, without the reason
-for it.
+explains X" when using the hook. Then create a gap: the thing they have seen,
+without the reason for it.
 
 > Concept-first (avoid): "This article explains how AXI4 achieves high throughput."
 >
@@ -68,8 +74,9 @@ curious enough to want the explanation.
 ### Reconciling the hook with the style guide
 
 The `technical-writer` style guide asks the opening to state purpose and
-audience within the first three sentences. That does not conflict with the
-hook, and the order matters:
+audience within the first three sentences. Without a hook, open with that
+purpose sentence directly. With a hook, that does not conflict, and the order
+matters:
 
 1. Two or three sentences of concrete, physical experience, ending in a gap.
 2. Then the purpose and audience sentence.
