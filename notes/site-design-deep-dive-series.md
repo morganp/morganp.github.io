@@ -10,7 +10,8 @@ Built and released as `v2.0.0` on 2026-12-23. Differences from the plan below:
 
 - The header script is injected into built explorer pages by `copy-webapps`, so no
   submodule repo changed. It works on the compiled network explorer bundles.
-- Explorer fonts and colours are unchanged.
+- Explorer fonts and colours are restyled in the built copies by
+  `scripts/restyle_explorers.py`, with light and dark modes and a header toggle.
 - Series definitions are in `seriesconf.py`.
 
 ## Goals
@@ -103,14 +104,17 @@ The AMBA order leaves out LPI, ATB and AXI-Stream, which still need a place.
 
 ## Colour tokens
 
+The light background is the measured cream of the site artwork, with ink softened
+to match.
+
 | Token | Light | Dark |
 |---|---|---|
-| `--bg` | `#F5F4EF` | `#0E0F0F` |
-| `--panel` | `#ECEAE2` | `#191A1A` |
-| `--line` | `#D8D5CA` | `#323433` |
-| `--ink` | `#141516` | `#ECEBE6` |
-| `--muted` | `#55585C` | `#A9ABA6` |
-| `--brand` | `#B0303E` | `#F07A85` |
+| `--bg` | `#F6F0E5` | `#0E0F0F` |
+| `--panel` | `#EDE5D5` | `#191A1A` |
+| `--line` | `#DCD2BF` | `#323433` |
+| `--ink` | `#2E2B27` | `#ECEBE6` |
+| `--muted` | `#5E584E` | `#A9ABA6` |
+| `--brand` | `#A82D3B` | `#F07A85` |
 
 Series hues (oklch hue angle, lightness 0.48 light and 0.78 dark, chroma about
 0.12): SoC 250, SoC Intermediate 275, AMBA 195, digital 140, FFT 60,

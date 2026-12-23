@@ -172,8 +172,12 @@ Design record: `notes/site-design-deep-dive-series.md`.
 - `seriesconf.py` holds the navigation (`SITE_NAV`), category order, series titles, stages and AMBA stops.
 - A post joins a series with two metadata lines, `Series: <key>` and `Part: 04` (two digits).
   A new series also needs a page file in `content/pages-src/` and a `TEMPLATE_PAGES` entry.
-- Explorer pages get the shared header from `/kit/header.js`, injected into the built copies by
-  `copy-webapps`.
+- `scripts/restyle_explorers.py`, run by `copy-webapps`, gives the built explorer pages the site
+  fonts, the shared header (`/kit/header.js`) and a light and dark palette. It rewrites literal
+  `oklch()` colours to `light-dark()`, inside compiled bundles too. Run it on any new explorer folder.
+  Colours built in code, hex colours and canvas drawing are not rewritten.
+- `/kit/theme.js` sets `data-theme` on `<html>`. Style dark mode with `:root[data-theme=dark]`,
+  not a `prefers-color-scheme` query, so the toggle works.
 
 ### Rollback to the old design
 
