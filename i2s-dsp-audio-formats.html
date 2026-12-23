@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+        <head>
+                        <meta charset="utf-8" />
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                        <meta name="generator" content="Pelican" />
+                        <title>I2S and DSP audio formats</title>
+                        <link rel="stylesheet" href="./theme/css/main.css" />
+                                <link rel="stylesheet" type="text/css" href="/static/custom.css" />
+                                <link href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lizard-Spock Atom Feed" />
+                        <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+                             crossorigin="anonymous"></script>
+    <meta name="description" content="How I2S, left-justified, right-justified, DSP and TDM formats place audio samples on the wire, and how sample values map to volts." />
+        </head>
+
+        <body id="index" class="home">
+                <header id="banner" class="body">
+                        <h1><a href="./">Lizard-Spock</a></h1>
+                        <nav><ul>
+                                                <li><a href="./pages/about.html">About</a></li>
+                                                        <li><a href="./category/home-garden.html">Home & Garden</a></li>
+                                                        <li><a href="./category/music.html">Music</a></li>
+                                                        <li><a href="./category/outdoor.html">Outdoor</a></li>
+                                                        <li><a href="./category/photography.html">Photography</a></li>
+                                                        <li><a href="./category/woodwork.html">Woodwork</a></li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tech &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                        <li><a href="./category/engineering.html">Engineering</a></li>
+                                                                        <li><a href="./category/hardware-homelab.html">Hardware & Homelab</a></li>
+                                                                        <li><a href="./category/programming.html">Programming</a></li>
+                                                                        <li><a href="./category/unix-tools.html">Unix & Tools</a></li>
+                                                </ul>
+                                        </li>
+                                        <li class="nav-dropdown">
+                                                <a href="#" aria-haspopup="true">Tools &#9662;</a>
+                                                <ul class="dropdown-menu">
+                                                                <li><a href="./drum_rudiments/">Drum Rudiments</a></li>
+                                                                <li><a href="./wavedrom-editor/">Wavedrom Editor</a></li>
+                                                                <li><a href="./fretdrom-editor/">Fretdrom Editor</a></li>
+                                                                <li><a href="./amba-explorer/">AMBA Explorer</a></li>
+                                                                <li><a href="./openscad-gui/">OpenSCAD GUI</a></li>
+                                                                <li><a href="./stem-academy/">STEM Academy</a></li>
+                                                </ul>
+                                        </li>
+                        </ul></nav>
+                </header><!-- /#banner -->
+  <section id="content" class="body">
+    <article>
+      <header>
+        <h1 class="entry-title">
+          <a href="./i2s-dsp-audio-formats.html" rel="bookmark"
+             title="Permalink to I2S and DSP audio formats">I2S and DSP audio formats</a></h1>
+      </header>
+
+      <div class="entry-content">
+<footer class="post-info">
+        <abbr class="published" title="2026-12-23T00:00:00+00:00">
+                Published: Wed 23 December 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="./author/morgan-prior.html">Morgan Prior</a>
+                </address>
+        <p>In <a href="./category/engineering.html">Engineering</a>.</p>
+<p>tags: <a href="./tag/i2s.html">I2S</a> <a href="./tag/tdm.html">TDM</a> <a href="./tag/audio.html">Audio</a> <a href="./tag/dac.html">DAC</a> <a href="./tag/adc.html">ADC</a> <a href="./tag/wavedrom.html">WaveDrom</a> <a href="./tag/embedded.html">Embedded</a> <a href="./tag/hardware.html">Hardware</a> </p>        
+</footer><!-- /.post-info -->        <p>This post compares the serial audio formats used to feed a DAC (digital to analogue converter) or to read an ADC (analogue to digital converter). It is for engineers who connect a converter or codec to a microcontroller, SoC (System on Chip) or FPGA (field programmable gate array).</p>
+<p>All of these formats carry the same binary samples. They differ in the position of those bits relative to the frame signal.</p>
+<h2>Wires and clock rates</h2>
+<p>A serial audio link uses three signals, plus an optional fourth.</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Other names</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BCLK</td>
+<td>SCK, bit clock</td>
+<td>One cycle per data bit</td>
+</tr>
+<tr>
+<td>LRCLK</td>
+<td>Left/right clock, WS (word select), FSYNC, frame sync</td>
+<td>Marks the start of each sample frame</td>
+</tr>
+<tr>
+<td>SDATA</td>
+<td>SD, DIN, DOUT</td>
+<td>Serial sample data, one direction per wire</td>
+</tr>
+<tr>
+<td>MCLK</td>
+<td>SCK on some parts, system clock</td>
+<td>Faster clock that some converters need internally</td>
+</tr>
+</tbody>
+</table>
+<p>For a DAC, SDATA travels from the processor to the converter. For an ADC, it travels from the converter to the processor. The clock direction is a separate choice. The clock manager drives BCLK and LRCLK, and the subordinate receives them. Older documents call these roles master and slave.</p>
+<p>A frame holds one sample for every channel. The frame rate therefore equals the sample rate. Each channel occupies a slot, and the sample inside the slot can be shorter than the slot. A 24-bit sample in a 32-bit slot leaves eight spare bits. Samples are two's complement and travel with the MSB (most significant bit) first.</p>
+<p>The minimum bit clock frequency is:</p>
+<p><code>BCLK = fs × channels × bit depth</code></p>
+<p>Here <code>fs</code> is the sample rate, with 2 channels for stereo and a bit depth of 32 bits, so the minimum BCLK is 64 × fs.</p>
+<table>
+<thead>
+<tr>
+<th>Sample rate (fs)</th>
+<th>BCLK (64 × fs)</th>
+<th>MCLK (256 × fs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>44.1 kHz</td>
+<td>2.8224 MHz</td>
+<td>11.2896 MHz</td>
+</tr>
+<tr>
+<td>48 kHz</td>
+<td>3.072 MHz</td>
+<td>12.288 MHz</td>
+</tr>
+<tr>
+<td>96 kHz</td>
+<td>6.144 MHz</td>
+<td>24.576 MHz</td>
+</tr>
+</tbody>
+</table>
+<p>The MCLK ratio varies between parts, so take it from the converter datasheet.</p>
+<h2>Sample values and full scale</h2>
+<p>This section covers the meaning of a sample value and the voltage it produces.</p>
+<h3>Number format</h3>
+<p>Converters normally treat a sample as a signed fraction: one sign bit, and every other bit fractional. For 24-bit audio, this format is Q1.23 in ARM notation, which counts the sign bit as an integer bit. It is Q0.23 in Texas Instruments notation, which does not count the sign bit.</p>
+<p>The range is -1.0 to +1.0 minus one LSB (least significant bit). With 23 fractional bits, one LSB is <code>2^-23</code>, about 0.000000119. The maximum value is therefore <code>1 - 2^-23</code>. The value -1.0 is reachable, but +1.0 is not.</p>
+<h3>Mapping to volts</h3>
+<p>Digital full scale maps to the full-scale voltage of the converter and its output amplifier. The datasheet gives this voltage, often as an RMS (root mean square) value. A DAC with a 1 Vrms output produces a full-scale sine wave that peaks at +1.414 V and -1.414 V around its bias point.</p>
+<p>Going from a value of 1.0 to 1.414 V looks like a gain of 3 dB, but it is not a gain. It compares a unitless number with a voltage. The figure of 1.414 V per unit is a scale factor.</p>
+<table>
+<thead>
+<tr>
+<th>24-bit code (hex)</th>
+<th>24-bit code (decimal)</th>
+<th>Peak level</th>
+<th>Output of a 1 Vrms DAC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x7FFFFF</code></td>
+<td>+0.99999988</td>
+<td>0 dBFS</td>
+<td>+1.414 V</td>
+</tr>
+<tr>
+<td><code>0x400000</code></td>
+<td>+0.5</td>
+<td>-6 dBFS</td>
+<td>+0.707 V</td>
+</tr>
+<tr>
+<td><code>0x000001</code></td>
+<td>+0.00000012</td>
+<td>-138 dBFS</td>
+<td>+0.17 µV</td>
+</tr>
+<tr>
+<td><code>0x000000</code></td>
+<td>0</td>
+<td>silence</td>
+<td>0 V</td>
+</tr>
+<tr>
+<td><code>0xC00000</code></td>
+<td>-0.5</td>
+<td>-6 dBFS</td>
+<td>-0.707 V</td>
+</tr>
+<tr>
+<td><code>0x800000</code></td>
+<td>-1.0</td>
+<td>0 dBFS</td>
+<td>-1.414 V</td>
+</tr>
+</tbody>
+</table>
+<p>The voltages are ideal values. Noise in a real converter hides the smallest steps.</p>
+<h3>dBFS and dBV</h3>
+<p>dBFS (decibels relative to full scale) states a level relative to the full-scale output. In the convention of the AES17 standard from the Audio Engineering Society, 0 dBFS is the level of a full-scale sine wave. Some analysis tools use a full-scale square wave as the RMS reference, and report the same sine wave as -3 dBFS.</p>
+<p>To convert to dBV (decibels relative to 1 Vrms), add the full-scale output level in dBV to the AES17 dBFS figure. With a 1 Vrms output, 0 dBFS equals 0 dBV. With a 2 Vrms output, 0 dBFS equals +6 dBV.</p>
+<p>An ADC applies the same mapping in reverse. An input larger than the full-scale voltage clips at the largest or smallest code.</p>
+<h2>I2S</h2>
+<p>I2S (Inter-IC Sound) comes from Philips. LRCLK is low for the left channel and high for the right. The MSB appears one BCLK cycle after the LRCLK edge. The transmitter changes SDATA on the falling edge of BCLK, and the receiver samples it on the rising edge.</p>
+<p>The diagrams in this post use 8-bit samples for readability. <code>L7</code> is the left MSB and <code>R0</code> is the right LSB.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_565d220a9ed78728df95243a472c5206.svg"></p>
+<p>When the sample fills the slot, the last bit of each channel arrives after LRCLK has changed.</p>
+<h2>Left-justified and right-justified</h2>
+<p>These two formats differ in the end of the slot that holds the sample.</p>
+<h3>Left-justified</h3>
+<p>Left-justified data starts on the LRCLK edge, with no delay. LRCLK is usually high for the left channel, the opposite polarity to I2S.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_fb40b0c4378153c0067f1b96e841818f.svg"></p>
+<p>In this packed form the sample fills the slot, so the only differences from I2S are the one-bit delay and the LRCLK polarity. A faster BCLK gives longer slots. The following diagram shows 8-bit samples in 12-bit slots, with the spare bits after each sample.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_1d7c0cb533f178a65050a6686baf63d5.svg"></p>
+<p>A receiver can take a shorter or longer word than the transmitter sends. Extra low bits are ignored, and missing low bits read as zero if the transmitter pads with zeros.</p>
+<h3>Right-justified</h3>
+<p>Right-justified data ends on the next LRCLK edge, so the LSB is the last bit of the slot. The following diagram shows 8-bit samples in 12-bit slots.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_19346e03b4fd8aea49db711d53ce9fdb.svg"></p>
+<p>The position of the MSB depends on the word length. A right-justified receiver must therefore be configured with the same word length as the transmitter.</p>
+<h2>DSP mode A and mode B</h2>
+<p>DSP (digital signal processor) formats replace the left and right level of LRCLK with a short pulse. The pulse marks the start of the frame and is commonly one BCLK cycle wide. The right sample follows the left sample immediately, and any spare bits sit at the end of the frame.</p>
+<p>In mode A, the left MSB appears one BCLK cycle after the rising edge of the frame sync. This is the same one-bit delay that I2S uses.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_4bcd5aff58145f478ad84fd26687ae93.svg"></p>
+<p>In mode B, the left MSB appears in the same cycle as the frame sync pulse. This matches left-justified timing, where the MSB has no delay.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_aa7ca6216524fe06479eefa33b380fc6.svg"></p>
+<p>Names vary between vendors. Some datasheets use the terms PCM (pulse code modulation) mode or short frame sync. Compare the datasheet timing diagram rather than the mode name, and check which BCLK edge samples the data.</p>
+<h2>TDM: more than two channels</h2>
+<p>TDM (time division multiplexing) extends the DSP frame to carry more slots, typically 4, 8 or 16. Microphone arrays and multichannel codecs use it to share one SDATA wire. The following frame has four slots in mode A timing.</p>
+<p><img alt="WaveDrom timing diagram" src="./images/wavedrom/wavedrom_9ea3a9dfed9719f7a045b1b23194fbed.svg"></p>
+<p>Configure each device with the slots it owns, often as a slot mask or an offset in BCLK cycles. A device that shares SDATA must release the line, known as tri-stating, outside its own slots.</p>
+<p>The bit clock rises with the channel count. Eight 32-bit slots at 48 kHz need a BCLK of 12.288 MHz.</p>
+<h2>When it sounds wrong</h2>
+<p>A format mismatch usually still produces sound, so the symptom points to the cause.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Harsh, loud distortion on a recognisable signal</td>
+<td>One-bit offset: I2S against left-justified, or mode A against mode B</td>
+</tr>
+<tr>
+<td>Left and right swapped</td>
+<td>LRCLK polarity inverted</td>
+</tr>
+<tr>
+<td>Very quiet, possibly distorted</td>
+<td>Right-justified data read as left-justified</td>
+</tr>
+<tr>
+<td>Loud noise from a right-justified link</td>
+<td>Receiver word length does not match the transmitter</td>
+</tr>
+<tr>
+<td>Intermittent clicks or crackle</td>
+<td>Data sampled on the wrong BCLK edge, or a signal integrity fault</td>
+</tr>
+<tr>
+<td>Wrong pitch</td>
+<td>Sample rate or clock divider set incorrectly</td>
+</tr>
+</tbody>
+</table>
+<p>A one-bit offset moves the sign bit. The receiver then reads some positive values as negative, or the reverse, which sounds far worse than a change in volume.</p>
+<p>To test a new link:</p>
+<ol>
+<li>Confirm the LRCLK frequency equals the sample rate.</li>
+<li>Count the BCLK cycles in one frame.</li>
+<li>Check the MSB position against the frame edge on a logic analyser.</li>
+<li>Send a tone on the left channel only, at -20 dBFS.</li>
+<li>Measure the output voltage and compare it with the datasheet full-scale figure minus 20 dB.</li>
+</ol>
+      </div><!-- /.entry-content -->
+
+    </article>
+  </section>
+                <section id="extras" class="body">
+                                <div class="social">
+                                        <h2>social</h2>
+                                        <ul>
+                                                        <li><a href="http://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a></li>
+
+                                                        <li><a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a></li>
+                                        </ul>
+                                </div><!-- /.social -->
+                </section><!-- /#extras -->
+
+                <footer id="contentinfo" class="body">
+                        <address id="about" class="vcard body">
+                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
+                        </address><!-- /#about -->
+
+                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
+                </footer><!-- /#contentinfo -->
+
+        </body>
+</html>
