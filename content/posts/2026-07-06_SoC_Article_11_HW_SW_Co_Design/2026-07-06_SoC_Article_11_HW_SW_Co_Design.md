@@ -1,4 +1,6 @@
 Title: SoC Article 11: HW/SW co-design, bridging software and silicon
+Series: soc
+Part: 11
 Date: 2026-07-06
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, Linux, Firmware, Boot, Device Drivers, RTOS

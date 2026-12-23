@@ -1,4 +1,6 @@
 Title: Digital Design 02: Pull-up and pull-down networks
+Series: digital-design
+Part: 02
 Date: 2026-08-19
 Category: Engineering
 Tags: Digital Design, Electronics, CMOS, MOSFET, Logic Gates, NAND, NOR, Standard Cells, Transistors

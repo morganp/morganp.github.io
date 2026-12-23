@@ -1,4 +1,6 @@
 Title: SoC Article 02: What is a System on Chip, anatomy and motivation
+Series: soc
+Part: 02
 Date: 2026-03-15
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems

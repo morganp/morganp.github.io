@@ -1,4 +1,6 @@
 Title: SoC Article 03: The SoC design stack, from transistors to software
+Series: soc
+Part: 03
 Date: 2026-03-21
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, RTL, Verilog, VHDL

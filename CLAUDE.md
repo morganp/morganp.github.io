@@ -163,9 +163,26 @@ ls output/*.png output/*.jpg 2>/dev/null | wc -l
 
 `make github` runs: `pelican content -s publishconf.py` → `make copy-webapps` → `ghp-import` to `gh-pages` → `git push origin gh-pages --force`
 
-## Web Apps (Tools Dropdown)
+## Site Design and Deep Dive Series
 
-Web apps appear in the Tools dropdown nav, configured in `pelicanconf.py` as `WEBAPPS`. Each app is a git submodule under `content/`.
+Design record: `notes/site-design-deep-dive-series.md`.
+
+- Page templates are in `templates/`. Styles are `content/kit/site.css` and `content/kit/tokens.css`.
+  The theme's `main.css` is no longer loaded.
+- `seriesconf.py` holds the navigation (`SITE_NAV`), category order, series titles, stages and AMBA stops.
+- A post joins a series with two metadata lines, `Series: <key>` and `Part: 04` (two digits).
+  A new series also needs a page file in `content/pages-src/` and a `TEMPLATE_PAGES` entry.
+- Explorer pages get the shared header from `/kit/header.js`, injected into the built copies by
+  `copy-webapps`.
+
+### Rollback to the old design
+
+    git push origin 'pages-v1.0.0^{commit}:gh-pages' --force    # live site, immediately
+    git revert <v2.0.0 commit>                                  # source, before the next deploy
+
+## Web Apps (Tools)
+
+Web apps are listed on the Tools page, configured in `pelicanconf.py` as `WEBAPPS`. Each app is a git submodule under `content/`.
 
 **Serving convention:** Submodule repos with a `public/` subfolder are served via `make copy-webapps`, which rsyncs only `public/` into `output/<name>/`. This keeps `CLAUDE.md`, `HANDOFF.md`, and other repo metadata off the public site. Submodules without `public/` (Wavedrom Editor) are listed in `STATIC_PATHS` and copied by Pelican directly.
 

@@ -1,4 +1,6 @@
 Title: SoC Intermediate 04: RTL synthesis and timing closure
+Series: soc-intermediate
+Part: 04
 Date: 2026-08-28
 Category: Engineering
 Tags: SoC, Hardware, Electronics, RTL, Synthesis, Static Timing Analysis, SDC, Timing Closure, ASIC, FPGA

@@ -1,4 +1,6 @@
 Title: SoC Intermediate 09: Memory-mapped I/O and Linux drivers
+Series: soc-intermediate
+Part: 09
 Date: 2026-12-14
 Category: Engineering
 Tags: SoC, Hardware, Linux, Device Drivers, MMIO, Arm, AXI

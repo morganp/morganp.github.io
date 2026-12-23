@@ -1,4 +1,6 @@
 Title: SoC Article 05: Memory Architecture - Caches, DRAM, and On-chip Storage
+Series: soc
+Part: 05
 Date: 2026-04-04
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, Memory, DRAM, SRAM, Cache, ARM

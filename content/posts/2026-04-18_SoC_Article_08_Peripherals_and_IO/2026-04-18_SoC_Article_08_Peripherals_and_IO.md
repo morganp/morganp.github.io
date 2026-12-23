@@ -1,4 +1,6 @@
 Title: SoC Article 08: Peripherals and I/O - Connecting the SoC to the world
+Series: soc
+Part: 08
 Date: 2026-04-24
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, Peripherals, I/O, UART, SPI, I2C, USB, Ethernet, DMA, GPIO

@@ -1,4 +1,6 @@
 Title: SoC Article 09: Hardware Description Languages and RTL Design
+Series: soc
+Part: 09
 Date: 2026-05-01
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, Verilog, SystemVerilog, VHDL, RTL, HDL, FPGA, Synthesis

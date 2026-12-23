@@ -1,4 +1,6 @@
 Title: SoC Article 01: From Room to Silicon — The Story of the Computer System
+Series: soc
+Part: 01
 Date: 2026-03-07
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, History, Electronics

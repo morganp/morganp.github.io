@@ -1,4 +1,6 @@
 Title: Digital Design 03: Metastability
+Series: digital-design
+Part: 03
 Date: 2026-08-29
 Category: Engineering
 Tags: Digital Design, Electronics, CMOS, Flip-Flops, Metastability, Synchronisers, CDC

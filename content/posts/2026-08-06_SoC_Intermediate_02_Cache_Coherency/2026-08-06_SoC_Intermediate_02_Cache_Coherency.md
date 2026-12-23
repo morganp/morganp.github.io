@@ -1,4 +1,6 @@
 Title: SoC Intermediate 02: Cache coherency protocols
+Series: soc-intermediate
+Part: 02
 Date: 2026-08-06
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Multicore, Caches, MESI, Coherency, ARM, Verification

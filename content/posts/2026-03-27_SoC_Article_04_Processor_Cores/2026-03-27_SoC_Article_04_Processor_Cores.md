@@ -1,4 +1,6 @@
 Title: SoC Article 04: Processor Cores - CPU, DSP, GPU and Hardware Accelerators
+Series: soc
+Part: 04
 Date: 2026-03-27
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, CPU, DSP, GPU, NPU, RISC-V, ARM

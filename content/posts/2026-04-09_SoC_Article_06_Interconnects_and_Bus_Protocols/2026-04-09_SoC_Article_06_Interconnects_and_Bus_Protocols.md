@@ -1,4 +1,6 @@
 Title: SoC Article 06: Interconnects and Bus Protocols - AXI, AHB, and APB
+Series: soc
+Part: 06
 Date: 2026-04-09
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, ARM, AMBA, AXI, AHB, APB, Bus Protocols

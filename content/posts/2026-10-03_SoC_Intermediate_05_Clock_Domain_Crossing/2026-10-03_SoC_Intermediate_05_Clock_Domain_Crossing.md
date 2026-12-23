@@ -1,4 +1,6 @@
 Title: SoC Intermediate 05: Clock domain crossing techniques
+Series: soc-intermediate
+Part: 05
 Date: 2026-10-03
 Category: Engineering
 Tags: SoC, Hardware, Electronics, RTL, CDC, Metastability, Synchronisers, FIFO, Verification, ASIC

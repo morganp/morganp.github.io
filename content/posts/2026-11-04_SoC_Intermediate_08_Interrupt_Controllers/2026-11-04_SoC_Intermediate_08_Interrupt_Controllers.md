@@ -1,4 +1,6 @@
 Title: SoC Intermediate 08: Interrupt controllers in depth
+Series: soc-intermediate
+Part: 08
 Date: 2026-11-20
 Category: Engineering
 Tags: SoC, Hardware, Electronics, RTL, Interrupts, GIC, NVIC, Arm

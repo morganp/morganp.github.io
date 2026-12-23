@@ -1,4 +1,6 @@
 Title: SoC Article 10: The SoC design flow - From specification to silicon
+Series: soc
+Part: 10
 Date: 2026-06-03
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, RTL, Verification, Synthesis, Physical Design, Tape-out, VLSI

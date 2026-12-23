@@ -1,4 +1,6 @@
 Title: SoC Intermediate 07: DMA controller architecture
+Series: soc-intermediate
+Part: 07
 Date: 2026-11-04
 Category: Engineering
 Tags: SoC, Hardware, Electronics, RTL, DMA, AXI, Cache, Scatter-Gather

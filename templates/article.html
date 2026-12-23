@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block html_lang %}{{ article.lang }}{% endblock %}
+{% block head %}
+  {{ super() }}
+  {% if article.summary %}<meta name="description" content="{{ article.summary | striptags | safe | truncate(150) }}" />{% endif %}
+{% endblock %}
+{% block title %}{{ article.title|striptags }}{% endblock %}
+{% block section %}{% if article.series is defined and article.series in SERIES %}deep-dives{% else %}articles{% endif %}{% endblock %}
+{% block content %}
+  <main>
+    <article>
+      <header>
+        <h1 class="entry-title"><a href="{{ SITEURL }}/{{ article.url }}" rel="bookmark">{{ article.title }}</a></h1>
+      </header>
+      {% include 'article_infos.html' %}
+      {% if article.series is defined and article.series in SERIES %}
+        {% set info = SERIES[article.series] %}
+        {% set parts = articles|selectattr('series', 'defined')|selectattr('series', 'equalto', article.series)|sort(attribute='part') %}
+        {% for p in parts %}
+          {% if p.slug == article.slug %}
+          <nav class="strip" aria-label="Series">
+            <span><a href="{{ info.page }}">{{ info.title }}</a>: part {{ loop.index }} of {{ loop.length }}</span>
+            <span>
+              {% if not loop.first %}<a href="{{ SITEURL }}/{{ parts[loop.index0 - 1].url }}">&larr; Previous</a>{% endif %}
+              {% if not loop.last %}&nbsp; <a href="{{ SITEURL }}/{{ parts[loop.index0 + 1].url }}">Next &rarr;</a>{% endif %}
+            </span>
+          </nav>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      <div class="entry-content">
+        {{ article.content }}
+      </div>
+    </article>
+  </main>
+{% endblock %}

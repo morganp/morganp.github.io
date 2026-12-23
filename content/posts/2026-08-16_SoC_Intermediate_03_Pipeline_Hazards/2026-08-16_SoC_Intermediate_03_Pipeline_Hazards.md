@@ -1,4 +1,6 @@
 Title: SoC Intermediate 03: Pipeline design and hazards
+Series: soc-intermediate
+Part: 03
 Date: 2026-08-16
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, RISC-V, Pipelines, Branch Prediction, RTL, Verification

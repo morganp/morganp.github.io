@@ -1,4 +1,6 @@
 Title: SoC Intermediate 06: SoC verification with UVM
+Series: soc-intermediate
+Part: 06
 Date: 2026-10-12
 Category: Engineering
 Tags: SoC, Hardware, Electronics, RTL, UVM, Verification, SystemVerilog, Coverage, ASIC

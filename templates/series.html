@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set info = SERIES[series_key] %}
+{% block title %}{{ SITENAME }} - {{ SERIES[series_key].title }}{% endblock %}
+{% block section %}deep-dives{% endblock %}
+{% block content %}
+  {% set info = SERIES[series_key] %}
+  {% set parts = articles|selectattr('series', 'defined')|selectattr('series', 'equalto', series_key)|sort(attribute='part') %}
+  {% set words = 0 %}
+  {% set total = namespace(minutes=0) %}
+  {% for p in parts %}{% set total.minutes = total.minutes + [1, (p.content|striptags|wordcount / 220)|round|int]|max %}{% endfor %}
+  <main class="hue hero" style="--h:{{ info.hue }}">
+    <p><a href="/deep-dives/">&larr; All series</a></p>
+    <div class="art">{{ ART[info.art] }}</div>
+    <h1>{{ info.title }}</h1>
+    <p>{{ info.blurb }}</p>
+    <p class="facts">{{ parts|length }} parts · about {{ total.minutes }} minutes</p>
+    {% if parts %}<a class="start" href="/{{ parts[0].url }}">Start at part 1</a>{% endif %}
+    {% for label, first, last in info.stages %}
+      <h2 class="stage">{{ label }}</h2>
+      <ol class="road">
+      {% for p in parts if first <= p.part|int <= last %}
+        <li><span class="dot">{{ p.part|int }}</span><a class="stop" href="/{{ p.url }}"><b>{{ p.title.split(': ', 1)[-1].split(' — ')[0].split(' - ')[0] }}</b><span>{{ p.summary|striptags }}</span><small>{{ [1, (p.content|striptags|wordcount / 220)|round|int]|max }} min read</small></a></li>
+      {% endfor %}
+      </ol>
+    {% endfor %}
+    {% if info.next is defined %}<div class="next">Next on the road: <a href="{{ SERIES[info.next].page }}">{{ SERIES[info.next].title }}</a></div>{% endif %}
+  </main>
+{% endblock %}

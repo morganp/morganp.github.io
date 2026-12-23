@@ -1,120 +1,51 @@
 <!DOCTYPE html>
 <html lang="{% block html_lang %}{{ DEFAULT_LANG }}{% endblock html_lang %}">
-        <head>
-                {% block head %}
-                        <meta charset="utf-8" />
-                        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-                        <meta name="generator" content="Pelican" />
-                        <title>{% block title %}{{ SITENAME|striptags }}{%endblock%}</title>
-                        <link rel="stylesheet" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/{{ CSS_FILE }}" />
-                        {% if STYLESHEET_URL %}
-                                <link rel="stylesheet" type="text/css" href="{{ STYLESHEET_URL }}" />
-                        {% endif %}
-                        {% if FEED_ALL_ATOM %}
-                                <link href="{{ FEED_DOMAIN }}/{% if FEED_ALL_ATOM_URL %}{{ FEED_ALL_ATOM_URL }}{% else %}{{ FEED_ALL_ATOM }}{% endif %}" type="application/atom+xml" rel="alternate" title="{{ SITENAME|striptags }} Atom Feed" />
-                        {% endif %}
-                        {% if FEED_ALL_RSS %}
-                                <link href="{{ FEED_DOMAIN }}/{% if FEED_ALL_RSS_URL %}{{ FEED_ALL_RSS_URL }}{% else %}{{ FEED_ALL_RSS }}{% endif %}" type="application/rss+xml" rel="alternate" title="{{ SITENAME|striptags }} RSS Feed" />
-                        {% endif %}
-                        {% if article is defined and article.robots %}
-                                <meta name="robots" content="{{ article.robots }}" />
-                        {% elif page is defined and page.robots %}
-                                <meta name="robots" content="{{ page.robots }}" />
-                        {% endif %}
-                        <meta name="google-adsense-account" content="ca-pub-3722123143991195">
-                        {% if article is defined %}
-                        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
-                             crossorigin="anonymous"></script>
-                        {% endif %}
-                        {% block extra_head %}{% endblock extra_head %}
-                {% endblock head %}
-        </head>
-
-        <body id="index" class="home">
-                {% include 'github.html' %}
-                <header id="banner" class="body">
-                        <h1><a href="{{ SITEURL }}/">{{ SITENAME }}{% if SITESUBTITLE %} <strong>{{ SITESUBTITLE }}</strong>{% endif %}</a></h1>
-                        <nav><ul>
-                                {% for title, link in MENUITEMS %}
-                                        <li><a href="{{ link }}">{{ title }}</a></li>
-                                {% endfor %}
-                                {% if DISPLAY_PAGES_ON_MENU -%}
-                                        {% for pg in pages %}
-                                                <li{% if pg == page %} class="active"{% endif %}><a href="{{ SITEURL }}/{{ pg.url }}">{{ pg.title }}</a></li>
-                                        {% endfor %}
-                                {% endif %}
-                                {% if DISPLAY_CATEGORIES_ON_MENU -%}
-                                        {% for cat, null in categories %}
-                                                {% if not (TECH_CATEGORIES and cat.name in TECH_CATEGORIES) %}
-                                                        <li{% if cat == category %} class="active"{% endif %}><a href="{{ SITEURL }}/{{ cat.url }}">{{ cat }}</a></li>
-                                                {% endif %}
-                                        {% endfor %}
-                                {% endif %}
-                                {% if TECH_CATEGORIES %}
-                                        <li class="nav-dropdown">
-                                                <a href="#" aria-haspopup="true">Tech &#9662;</a>
-                                                <ul class="dropdown-menu">
-                                                        {% for cat, null in categories %}
-                                                                {% if cat.name in TECH_CATEGORIES %}
-                                                                        <li><a href="{{ SITEURL }}/{{ cat.url }}">{{ cat }}</a></li>
-                                                                {% endif %}
-                                                        {% endfor %}
-                                                </ul>
-                                        </li>
-                                {% endif %}
-                                {% if WEBAPPS %}
-                                        <li class="nav-dropdown">
-                                                <a href="#" aria-haspopup="true">Tools &#9662;</a>
-                                                <ul class="dropdown-menu">
-                                                        {% for title, link in WEBAPPS %}
-                                                                <li><a href="{{ SITEURL }}{{ link }}">{{ title }}</a></li>
-                                                        {% endfor %}
-                                                </ul>
-                                        </li>
-                                {% endif %}
-                        </ul></nav>
-                </header><!-- /#banner -->
-                {% block content %}
-                {% endblock %}
-                <section id="extras" class="body">
-                        {% if LINKS %}
-                                <div class="blogroll">
-                                        <h2>{{ LINKS_WIDGET_NAME | default('links') }}</h2>
-                                        <ul>
-                                                {% for name, link in LINKS %}
-                                                        <li><a href="{{ link }}">{{ name }}</a></li>
-                                                {% endfor %}
-                                        </ul>
-                                </div><!-- /.blogroll -->
-                        {% endif %}
-                        {% if SOCIAL or FEED_ALL_ATOM or FEED_ALL_RSS %}
-                                <div class="social">
-                                        <h2>{{ SOCIAL_WIDGET_NAME | default('social') }}</h2>
-                                        <ul>
-                                                {% if FEED_ALL_ATOM %}
-                                                        <li><a href="{{ FEED_DOMAIN }}/{% if FEED_ALL_ATOM_URL %}{{ FEED_ALL_ATOM_URL }}{% else %}{{ FEED_ALL_ATOM }}{% endif %}" type="application/atom+xml" rel="alternate">atom feed</a></li>
-                                                {% endif %}
-                                                {% if FEED_ALL_RSS %}
-                                                        <li><a href="{{ FEED_DOMAIN }}/{% if FEED_ALL_RSS_URL %}{{ FEED_ALL_RSS_URL }}{% else %}{{ FEED_ALL_RSS }}{% endif %}" type="application/rss+xml" rel="alternate">rss feed</a></li>
-                                                {% endif %}
-
-                                                {% for name, link in SOCIAL %}
-                                                        <li><a href="{{ link }}">{{ name }}</a></li>
-                                                {% endfor %}
-                                        </ul>
-                                </div><!-- /.social -->
-                        {% endif %}
-                </section><!-- /#extras -->
-
-                <footer id="contentinfo" class="body">
-                        <address id="about" class="vcard body">
-                                Proudly powered by <a rel="nofollow" href="https://getpelican.com/">Pelican</a>, which takes great advantage of <a rel="nofollow" href="https://www.python.org/">Python</a>.
-                        </address><!-- /#about -->
-
-                        <p>The theme is by <a rel="nofollow" href="https://www.smashingmagazine.com/2009/08/designing-a-html-5-layout-from-scratch/">Smashing Magazine</a>, thanks!</p>
-                </footer><!-- /#contentinfo -->
-
-                {% include 'analytics.html' %}
-                {% include 'disqus_script.html' %}
-        </body>
+<head>
+{% block head %}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="generator" content="Pelican" />
+  <title>{% block title %}{{ SITENAME|striptags }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/pygment.css" />
+  {% if STYLESHEET_URL %}<link rel="stylesheet" href="{{ STYLESHEET_URL }}" />{% endif %}
+  <link rel="stylesheet" href="/kit/tokens.css" />
+  <link rel="stylesheet" href="/kit/site.css" />
+  {% if FEED_ALL_ATOM %}
+  <link href="{{ FEED_DOMAIN }}/{% if FEED_ALL_ATOM_URL %}{{ FEED_ALL_ATOM_URL }}{% else %}{{ FEED_ALL_ATOM }}{% endif %}" type="application/atom+xml" rel="alternate" title="{{ SITENAME|striptags }} Atom Feed" />
+  {% endif %}
+  {% if FEED_ALL_RSS %}
+  <link href="{{ FEED_DOMAIN }}/{% if FEED_ALL_RSS_URL %}{{ FEED_ALL_RSS_URL }}{% else %}{{ FEED_ALL_RSS }}{% endif %}" type="application/rss+xml" rel="alternate" title="{{ SITENAME|striptags }} RSS Feed" />
+  {% endif %}
+  {% if article is defined and article.robots %}
+  <meta name="robots" content="{{ article.robots }}" />
+  {% elif page is defined and page.robots %}
+  <meta name="robots" content="{{ page.robots }}" />
+  {% endif %}
+  <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+  {% if article is defined %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+       crossorigin="anonymous"></script>
+  {% endif %}
+  {% block extra_head %}{% endblock extra_head %}
+{% endblock head %}
+</head>
+<body>
+  {% include 'github.html' %}
+  {% set section %}{% block section %}{% if page is defined and page and page.slug == 'about' %}about{% else %}articles{% endif %}{% endblock %}{% endset %}
+  <header>
+    <nav class="kit-bar">
+      <a class="brand" href="/">{{ SITENAME }}</a>
+      {% for title, link, key in SITE_NAV %}
+      <a href="{{ link }}"{% if key == 'deep-dives' %} class="two"{% endif %}{% if key == section|trim %} aria-current="page"{% endif %}>{% if key == 'deep-dives' %}Deep Dive<br>Series{% else %}{{ title }}{% endif %}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+  <footer class="site">
+    {% for name, link in SOCIAL %}<a href="{{ link }}">{{ name }}</a>{% endfor %}
+    {% if FEED_ALL_ATOM %}<a href="{{ FEED_DOMAIN }}/{{ FEED_ALL_ATOM }}" type="application/atom+xml" rel="alternate">atom feed</a>{% endif %}
+  </footer>
+  {% include 'analytics.html' %}
+  {% include 'disqus_script.html' %}
+</body>
 </html>

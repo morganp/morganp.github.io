@@ -1,4 +1,6 @@
 Title: Digital Design 01: Mask sets, and how a transistor gets built
+Series: digital-design
+Part: 01
 Date: 2026-08-18
 Category: Engineering
 Tags: Digital Design, Electronics, Semiconductors, CMOS, MOSFET, Photolithography, Photomask, Fabrication, ASIC

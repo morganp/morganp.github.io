@@ -1,6 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*- #
 import markdown
+import os
+import sys
+
+sys.path.append(os.curdir)
+from seriesconf import SITE_NAV, CATEGORY_ORDER, ART, SERIES, AMBA, PLANNED
 
 AUTHOR = 'morganp'
 SITENAME = 'Lizard-Spock'
@@ -38,7 +43,7 @@ READERS = {'html': None}
 # 'posts' is a static path as well as ARTICLE_PATHS so that folder-style posts
 # can keep their images beside the markdown and still serve from a folder URL.
 # Article sources are skipped by STATIC_EXCLUDE_SOURCES, which defaults to True.
-STATIC_PATHS = ['images', 'pdf', 'models', 'extra', 'wavedrom-editor', 'posts']
+STATIC_PATHS = ['images', 'pdf', 'models', 'extra', 'wavedrom-editor', 'posts', 'kit']
 
 # Defaults plus macOS clutter and the extensionless Jekyll leftover at
 # content/posts/_, none of which should be copied into the built site.
@@ -59,7 +64,15 @@ ARTICLE_PATHS = ['posts']
 ## Adding template pages creating /tag/index.html from tags.html
 TEMPLATE_PAGES = {'tags.html':       'tag/index.html',
                   'categories.html': 'category/index.html',
-                  'pages/CNAME': 'CNAME'}
+                  'pages/CNAME': 'CNAME',
+                  # Header script for explorers, built from SITE_NAV
+                  'kit-src/header.js': 'kit/header.js',
+                  'pages-src/tools.html': 'tools/index.html',
+                  'pages-src/deep-dives.html': 'deep-dives/index.html',
+                  'pages-src/series-soc.html': 'deep-dives/system-on-chip.html',
+                  'pages-src/series-soc-intermediate.html': 'deep-dives/system-on-chip-intermediate.html',
+                  'pages-src/series-digital-design.html': 'deep-dives/digital-design.html',
+                  'pages-src/series-amba.html': 'deep-dives/amba.html'}
 
 # -------------8<----------------------
 # Add an app with multiple files
@@ -89,7 +102,7 @@ TRANSLATION_FEED_ATOM = None
 AUTHOR_FEED_ATOM = None
 AUTHOR_FEED_RSS = None
 DEFAULT_PAGINATION = False
-PAGINATED_TEMPLATES = {'index': 10, 'tag': None, 'category': None, 'author': None}
+PAGINATED_TEMPLATES = {'index': 10, 'tag': None, 'category': 10, 'author': None}
 
 PLUGINS = [
     'pelican.plugins.wavedrom_generator',
@@ -102,20 +115,10 @@ FRETBOARD_CACHE_URL  = '/images/fretboard'
 
 THEME_TEMPLATES_OVERRIDES = ['templates']
 
-# Categories grouped behind a single "Tech" dropdown in the nav. Anything not
-# listed here stays as a top-level nav entry.
-TECH_CATEGORIES = [
-    'Engineering',
-    'Hardware & Homelab',
-    'Programming',
-    'Unix & Tools',
-]
-
 WEBAPPS = [
     ('Drum Rudiments', '/drum_rudiments/'),
     ('Wavedrom Editor', '/wavedrom-editor/'),
     ('Fretdrom Editor', '/fretdrom-editor/'),
-    ('AMBA Explorer', '/amba-explorer/'),
     ('OpenSCAD GUI', '/openscad-gui/'),
     ('STEM Academy', '/stem-academy/'),
 ]

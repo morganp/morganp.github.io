@@ -1,4 +1,6 @@
 Title: SoC Intermediate 01: AXI4 protocol deep dive
+Series: soc-intermediate
+Part: 01
 Date: 2026-08-02
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, ARM, AMBA, AXI, AXI4, Bus Protocols, Verification

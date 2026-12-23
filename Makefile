@@ -61,6 +61,10 @@ copy-webapps:
 	cp "$(BASEDIR)/content/amba-axi-stream-network-explorer/public/ProtocolExplorer.html" "$(OUTPUTDIR)/amba-explorer/AXI-Stream-Network-Explorer.html"
 	cp "$(BASEDIR)/content/amba-chi-network-explorer/public/ProtocolExplorer.html" "$(OUTPUTDIR)/amba-explorer/CHI-Network-Explorer.html"
 	cp "$(BASEDIR)/content/amba-ace-network-explorer/public/ProtocolExplorer.html" "$(OUTPUTDIR)/amba-explorer/ACE-Network-Explorer.html"
+	# Shared site header on every explorer page (built copies only, sources untouched)
+	for f in "$(OUTPUTDIR)"/amba-explorer/*.html; do \
+		perl -0pi -e 's#</head>#<script src="/kit/header.js" defer></script></head>#' "$$f"; \
+	done
 	rsync -a --delete "$(BASEDIR)/content/openscad-gui/public/" "$(OUTPUTDIR)/openscad-gui/"
 	rsync -a --delete "$(BASEDIR)/content/fretdrom-editor/public/" "$(OUTPUTDIR)/fretdrom-editor/"
 	rsync -a --delete "$(BASEDIR)/content/stem-academy/public/" "$(OUTPUTDIR)/stem-academy/"

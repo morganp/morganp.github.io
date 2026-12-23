@@ -1,4 +1,6 @@
 Title: SoC Article 07: Clocking, Reset, and Power Domains
+Series: soc
+Part: 07
 Date: 2026-04-18
 Category: Engineering
 Tags: SoC, Hardware, Computer Architecture, Electronics, Embedded Systems, ARM, Clocking, Power Management, DVFS, PLL

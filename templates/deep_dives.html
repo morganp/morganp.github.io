@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ SITENAME }} - Deep Dive Series{% endblock %}
+{% block section %}deep-dives{% endblock %}
+{% macro route(key) %}
+  {% set parts = articles|selectattr('series', 'defined')|selectattr('series', 'equalto', key)|sort(attribute='part') %}
+  <ol class="route">{% for p in parts %}<li><a href="/{{ p.url }}" title="{{ p.title|striptags|e }}">{{ p.part|int }}</a></li>{% endfor %}</ol>
+  <details><summary>All {{ parts|length }} titles</summary><ol>{% for p in parts %}<li><a href="/{{ p.url }}">{{ p.title.split(': ', 1)[-1].split(' — ')[0].split(' - ')[0] }}</a></li>{% endfor %}</ol></details>
+{% endmacro %}
+{% block content %}
+  <main class="wide">
+    <h1>Deep Dive Series</h1>
+    <p>One subject, taken further than a single article, in order.</p>
+    <div class="grid">
+      <article class="card wide hue" style="--h:{{ SERIES['soc'].hue }}">
+        <div class="art">{{ ART['chip'] }}</div>
+        <div class="in">
+          <span class="tag">Articles · two levels</span>
+          <h2><a href="{{ SERIES['soc'].page }}">System on Chip &rarr;</a></h2>
+          <p>From transistors to software, then into real designs.</p>
+          <h3><a href="{{ SERIES['soc'].page }}">Foundations</a></h3>{{ route('soc') }}
+          <h3><a href="{{ SERIES['soc-intermediate'].page }}">Intermediate</a></h3>{{ route('soc-intermediate') }}
+        </div>
+      </article>
+      <article class="card hue" style="--h:{{ AMBA.hue }}">
+        <div class="art">{{ ART[AMBA.art] }}</div>
+        <div class="in">
+          <span class="tag">Interactive</span>
+          <h2><a href="{{ AMBA.page }}">{{ AMBA.title }} &rarr;</a></h2>
+          <p>{{ AMBA.blurb }}</p>
+          <ol class="route">{% for name, text, url in AMBA.stages[0][1] %}<li><a href="{{ url }}">{{ name }}</a></li>{% endfor %}</ol>
+          <p><a href="/amba-explorer/">Open the explorer &rarr;</a></p>
+        </div>
+      </article>
+      {% set d = SERIES['digital-design'] %}
+      <article class="card hue" style="--h:{{ d.hue }}">
+        <div class="art">{{ ART[d.art] }}</div>
+        <div class="in">
+          <span class="tag">Articles</span>
+          <h2><a href="{{ d.page }}">{{ d.title }} &rarr;</a></h2>
+          <p>{{ d.blurb }}</p>
+          {{ route('digital-design') }}
+        </div>
+      </article>
+      {% for s in PLANNED %}
+      <article class="card planned hue" style="--h:{{ s.hue }}">
+        <div class="art">{{ ART[s.art] }}</div>
+        <div class="in"><span class="tag">Planned</span><h2>{{ s.title }}</h2><p>{{ s.blurb }}</p></div>
+      </article>
+      {% endfor %}
+    </div>
+  </main>
+{% endblock %}
