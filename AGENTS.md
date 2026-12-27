@@ -12,9 +12,9 @@ covers the diagram source only, never the renderer version.
 | Fence | Plugin | Submodule pin | Renderer | Version here | Cache |
 |---|---|---|---|---|---|
 | ` ```fretboard ` | `pelican-fretboard` | `341faff7` | `fretdrom` (npm global, linked to a local checkout) | 0.4.0 | `content/images/fretboard/` |
-| ` ```dot ` | `pelican-fsm` | `887f1683` | `dot` (Homebrew graphviz) | 16.1.0 (20260904.0139) | `content/images/fsm/` |
-| ` ```mermaid ` | `pelican-fsm` | `887f1683` | `mmdc` (`@mermaid-js/mermaid-cli`) | 11.12.0 | `content/images/fsm/` |
-| ` ```wavedrom ` | `pelican-wavedrom` | `4a9d7161` | `wavedrom-cli` | 3.2.0 | `content/images/wavedrom/` |
+| ` ```dot ` | `pelican-fsm` | `87b2ba34` | `dot` (Homebrew graphviz) | 16.1.0 (20260904.0139) | `content/images/fsm/` |
+| ` ```mermaid ` | `pelican-fsm` | `87b2ba34` | `mmdc` (`@mermaid-js/mermaid-cli`) | 11.12.0 | `content/images/fsm/` |
+| ` ```wavedrom ` | `pelican-wavedrom` | `3790662c` | `wavedrom-cli` | 3.2.0 | `content/images/wavedrom/` |
 
 Supporting versions on this machine: Python 3.15.2, Pelican 4.12.0, Node
 v26.9.0.
@@ -42,9 +42,9 @@ only the serialisation.
 ## What this costs
 
 A machine that builds the site without these renderers installed produces a
-syntax-highlighted code block in place of each diagram, and nothing fails. The
-caches no longer travel in the repository, so that failure is now silent and
-publishable.
+syntax-highlighted code block in place of each diagram. `make html` and the
+devserver only log a warning. `make publish` and `make github` run Pelican with
+`--fatal warnings`, so they stop instead of publishing that build.
 
 Before a deploy from a machine that has not deployed before, check all four
 renderers answer:

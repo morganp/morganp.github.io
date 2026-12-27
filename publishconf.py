@@ -8,7 +8,7 @@ sys.path.append(os.curdir)
 from pelicanconf import *
 
 # If your site is available via HTTPS, make sure SITEURL begins with https://
-SITEURL = "http://lizard-spock.co.uk"
+SITEURL = "https://lizard-spock.co.uk"
 RELATIVE_URLS = True
 
 FEED_ALL_ATOM = "feeds/all.atom.xml"
@@ -22,6 +22,9 @@ DRAFT_SAVE_AS = ""
 DRAFT_URL = ""
 DRAFT_LANG_SAVE_AS = ""
 DRAFT_LANG_URL = ""
+
+# Images and downloads used only by drafts stay local too
+PLUGINS = PLUGINS + ["scripts.draft_assets"]
 
 # Following items are often useful when publishing
 

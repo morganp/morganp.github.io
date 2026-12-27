@@ -1,56 +1,54 @@
-#!/usr/bin/python3
-# coding=utf-8
-
-# CLI for creating a new markdown post
-
+#!/usr/bin/env python3
+"""CLI for creating a new draft markdown post."""
 import html
-
+import re
+import sys
 from datetime import datetime
+from pathlib import Path
 
-# datetime object containing current date and time
-now = datetime.now()
- 
-# dd/mm/YY H:M
-dt_string = now.strftime("%Y-%m-%d %H:%M")
-dt_string_simple = now.strftime("%Y-%m-%d")
-
-cat_dict = {
-    2: "Engineering",
-    3: "Home & Garden",
-    4: "Hardware & Homelab",
-    5: "Music",
-    6: "Photography",
-    7: "Programming",
-    8: "Unix & Tools",
-    9: "Outdoor",
-    10: "Woodwork",
-}
-for k, v in cat_dict.items():
-    print(f"  {k}: {v}")
-post_cat = int(input("Enter Post Category number: ").strip())
+CATEGORIES = [
+    "Engineering", "Home & Garden", "Hardware & Homelab", "Music", "Photography",
+    "Programming", "Unix & Tools", "Outdoor", "Woodwork",
+]
+POSTS = Path(__file__).resolve().parent / "content" / "posts"
 
 
+def main():
+    for number, name in enumerate(CATEGORIES, 1):
+        print(f"  {number}: {name}")
+    choice = input("Enter Post Category number: ").strip()
+    if not choice.isdigit() or not 1 <= int(choice) <= len(CATEGORIES):
+        sys.exit(f"Not a category number: {choice!r}")
+
+    title = input("Enter Post Title: ").strip()
+    words = re.findall(r"\w+", title.replace("'", ""))
+    if not words:
+        sys.exit("The title needs at least one letter or number.")
+    tags = input("Enter Tags, comma separated: ").strip()
+    summary = input("Enter Summary: ").strip()
+
+    now = datetime.now()
+    path = POSTS / f"{now:%Y-%m-%d}_{'_'.join(words)}.md"
+    post = f"""Title: {html.escape(title, quote=False)}
+Date: {now:%Y-%m-%d %H:%M}
+Category: {CATEGORIES[int(choice) - 1]}
+Tags: {tags}
+Slug: {'-'.join(words).lower()}
+Author: morganp
+Summary: {summary}
+Status: draft
+
+<!--to publish change draft to published-->
+<!--Image Example: image location content/images/SubFolder/photo-900w.png-->
+<!--![photo]({{static}}/images/SubFolder/photo-900w.png)-->
+"""
+    try:
+        with open(path, "x", encoding="utf-8") as file:
+            file.write(post)
+    except FileExistsError:
+        sys.exit(f"Already exists, not overwritten: {path}")
+    print(path)
 
 
-post_title = input("Enter Post Title : ")
-
-post_title = html.escape(post_title) # sanitize
-post_title_safe = post_title.strip().replace(' ', '_')
-
-new_post_name = dt_string_simple + '_' + post_title_safe
-
-this_file_name = "./content/posts/"+new_post_name+".md"
-
-with open(this_file_name, "w") as file:
-    file.write("Title: " + post_title + "\n")
-    file.write("Date: %s \n" % dt_string)
-    file.write("Category: %s\n" % cat_dict[post_cat])
-    file.write("Tags: python\n")
-    file.write("Author: morganp\n")
-    file.write("Status: draft\n")
-    file.write("<!--to publish change draft to published-->\n")
-    
-    file.write("<!--Image Example: image location content/images/photo.jpg-->\n")
-    file.write("![photo]({attach}/images/photo.jpg)\n")
-
-print(this_file_name)
+if __name__ == "__main__":
+    main()

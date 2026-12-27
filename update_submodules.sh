@@ -63,13 +63,14 @@ for path in "${selected[@]}"; do
         echo "         Commit (and push) that inside $path first, or it won't be captured by this bump."
     fi
 
-    if git diff --quiet -- "$path"; then
+    # Ignore uncommitted files inside the submodule; only a moved pointer can be committed
+    if git diff --quiet --ignore-submodules=dirty -- "$path"; then
         echo "No pointer change for $path."
         continue
     fi
 
     git add "$path"
-    git commit -m "Update $(basename "$path") submodule"
+    git commit -m "Update $(basename "$path") submodule" -- "$path"
     committed+=("$path")
     echo "Committed update for $path."
 done

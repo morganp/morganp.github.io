@@ -55,7 +55,7 @@
       `content/images/Outdoor/OpinelKnives/opinel-sketch-reference.png`, cut from the
       512 px hero prototype, so it is too low resolution to publish. Regenerate at
       2K from the same prompt language when the post is written. Full prototype
-      kept alongside it as `hero-prototype-source-512px.png`.
+      kept at `notes/opinel-knives/hero-prototype-source-512px.png`.
 - [x] **Multi-tool or separate tools.** Published 2026-08-29 at
       `content/posts/2026-08-29_Multi_Tool_Or_Separate_Tools/`.
 

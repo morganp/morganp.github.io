@@ -52,6 +52,7 @@ help:
 	@echo '                                                                          '
 
 copy-webapps:
+	mkdir -p "$(OUTPUTDIR)"
 	rsync -a --delete "$(BASEDIR)/content/amba-explorer/public/" "$(OUTPUTDIR)/amba-explorer/"
 	rsync -a "$(BASEDIR)/content/amba-lpi-network-explorer/public/LPI-Network-Explorer.html" "$(OUTPUTDIR)/amba-explorer/"
 	rsync -a "$(BASEDIR)/content/amba-apb-network-explorer/public/APB-Network-Explorer.html" "$(OUTPUTDIR)/amba-explorer/"
@@ -90,8 +91,9 @@ devserver: copy-webapps
 devserver-global: copy-webapps
 	"$(PELICAN)" -lr "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(CONFFILE)" $(PELICANOPTS) -b 0.0.0.0
 
+# Warnings are fatal so a missing diagram renderer cannot reach the live site
 publish:
-	"$(PELICAN)" "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(PUBLISHCONF)" $(PELICANOPTS)
+	"$(PELICAN)" "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(PUBLISHCONF)" --fatal warnings $(PELICANOPTS)
 	$(MAKE) copy-webapps
 
 github: publish
