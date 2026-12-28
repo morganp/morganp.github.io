@@ -23,7 +23,7 @@ DRAFT_URL = ""
 DRAFT_LANG_SAVE_AS = ""
 DRAFT_LANG_URL = ""
 
-# Images and downloads used only by drafts stay local too
+# Drafts are not read at all, and images and downloads used only by them stay local
 PLUGINS = PLUGINS + ["scripts.draft_assets"]
 
 # Following items are often useful when publishing

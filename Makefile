@@ -91,7 +91,8 @@ devserver: copy-webapps
 devserver-global: copy-webapps
 	"$(PELICAN)" -lr "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(CONFFILE)" $(PELICANOPTS) -b 0.0.0.0
 
-# Warnings are fatal so a missing diagram renderer cannot reach the live site
+# Warnings are fatal so a missing diagram renderer cannot reach the live site.
+# Drafts are skipped (scripts/draft_assets.py), so an unfinished one cannot stop a deploy.
 publish:
 	"$(PELICAN)" "$(INPUTDIR)" -o "$(OUTPUTDIR)" -s "$(PUBLISHCONF)" --fatal warnings $(PELICANOPTS)
 	$(MAKE) copy-webapps

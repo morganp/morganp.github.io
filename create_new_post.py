@@ -25,7 +25,9 @@ def main():
     if not words:
         sys.exit("The title needs at least one letter or number.")
     tags = input("Enter Tags, comma separated: ").strip()
-    summary = input("Enter Summary: ").strip()
+    summary = input("Enter Summary (blank to use the opening text): ").strip()
+    # An empty Summary line would stop Pelican generating one from the body
+    summary_line = f"Summary: {summary}\n" if summary else ""
 
     now = datetime.now()
     path = POSTS / f"{now:%Y-%m-%d}_{'_'.join(words)}.md"
@@ -35,8 +37,7 @@ Category: {CATEGORIES[int(choice) - 1]}
 Tags: {tags}
 Slug: {'-'.join(words).lower()}
 Author: morganp
-Summary: {summary}
-Status: draft
+{summary_line}Status: draft
 
 <!--to publish change draft to published-->
 <!--Image Example: image location content/images/SubFolder/photo-900w.png-->
