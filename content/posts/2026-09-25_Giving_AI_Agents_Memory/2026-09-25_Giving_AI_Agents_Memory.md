@@ -19,7 +19,7 @@ a small MCP (Model Context Protocol) server. Claude Code, the Claude apps and
 Codex all connect to the same vault. Memory, tasks and dates carry over from one
 conversation to the next, and from one client to another. It is part
 1 of 3: part 2 turns the vault into a daily brief on a reMarkable tablet, and
-[part 3]({filename}/posts/2026-09-25_Handwriting_Back_into_the_Second_Brain/2026-09-25_Handwriting_Back_into_the_Second_Brain.md) reads handwriting on that brief back into the vault. Each part links its
+[part 3]({filename}/posts/2026-09-27_Handwriting_Back_into_the_Second_Brain/2026-09-27_Handwriting_Back_into_the_Second_Brain.md) reads handwriting on that brief back into the vault. Each part links its
 own repository. The MCP server built here is at
 [github.com/morganp/secondbrain-mcp](https://github.com/morganp/secondbrain-mcp).
 
@@ -244,4 +244,4 @@ Two earlier posts cover the details.
 walks through the tunnel, the systemd unit and the git credentials, and
 [MCP server OAuth authentication]({filename}/posts/2026-06-03_mcp-server-oauth-authentication.md)
 covers the sign-in flow.
-[Part 2]({filename}/posts/2026-09-25_A_Daily_Brief_on_the_reMarkable/2026-09-25_A_Daily_Brief_on_the_reMarkable.md) uses this vault as the data source for a daily brief on the reMarkable.
+[Part 2]({filename}/posts/2026-09-26_A_Daily_Brief_on_the_reMarkable/2026-09-26_A_Daily_Brief_on_the_reMarkable.md) uses this vault as the data source for a daily brief on the reMarkable.

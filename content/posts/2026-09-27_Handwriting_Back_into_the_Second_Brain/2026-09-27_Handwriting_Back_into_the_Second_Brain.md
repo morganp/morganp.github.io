@@ -18,7 +18,7 @@ This post builds that return path, from pen strokes on the reMarkable to edits
 in the vault from
 [part 1]({filename}/posts/2026-09-25_Giving_AI_Agents_Memory/2026-09-25_Giving_AI_Agents_Memory.md).
 It reads the briefs that
-[part 2]({filename}/posts/2026-09-25_A_Daily_Brief_on_the_reMarkable/2026-09-25_A_Daily_Brief_on_the_reMarkable.md)
+[part 2]({filename}/posts/2026-09-26_A_Daily_Brief_on_the_reMarkable/2026-09-26_A_Daily_Brief_on_the_reMarkable.md)
 delivers, and it runs at the start of the same 05:00 job. The code is at
 [github.com/morganp/rmocr](https://github.com/morganp/rmocr).
 

@@ -309,7 +309,7 @@ The `devm_` calls release their resources in reverse order on unbind. `demo_time
 
 ## Ordering with DMA and interrupts
 
-Device-nGnRE keeps accesses to one device in order. It says nothing about the order between a device access and an access to Normal memory. A DMA (direct memory access) engine from [article I-07]({filename}../2026-10-17_SoC_Intermediate_07_DMA_Controller/2026-10-17_SoC_Intermediate_07_DMA_Controller.md) depends on exactly that order.
+Device-nGnRE keeps accesses to one device in order. It says nothing about the order between a device access and an access to Normal memory. A DMA (direct memory access) engine from [article I-07]({filename}../2026-11-04_SoC_Intermediate_07_DMA_Controller/2026-11-04_SoC_Intermediate_07_DMA_Controller.md) depends on exactly that order.
 
 ### The doorbell write
 
@@ -335,7 +335,7 @@ On arm64, `writel()` issues a `dmb oshst` barrier before the store, so earlier w
 
 ### Flushing a posted write
 
-The handler in the timer driver clears `STATUS` with a W1C write. With early write acknowledgement, that write can still sit in an interconnect buffer when the handler returns. The CPU then writes the EOI (end of interrupt) to the GIC (generic interrupt controller), the level-sensitive line is still high, and the interrupt fires again. [Article I-08]({filename}../2026-11-04_SoC_Intermediate_08_Interrupt_Controllers/2026-11-04_SoC_Intermediate_08_Interrupt_Controllers.md) traced the same spurious interrupt from the controller side.
+The handler in the timer driver clears `STATUS` with a W1C write. With early write acknowledgement, that write can still sit in an interconnect buffer when the handler returns. The CPU then writes the EOI (end of interrupt) to the GIC (generic interrupt controller), the level-sensitive line is still high, and the interrupt fires again. [Article I-08]({filename}../2026-11-20_SoC_Intermediate_08_Interrupt_Controllers/2026-11-20_SoC_Intermediate_08_Interrupt_Controllers.md) traced the same spurious interrupt from the controller side.
 
 The read-back after the clear fixes it. The read goes to the same device, so it cannot overtake the write. Its data returns only after the device has seen the write. A barrier instruction cannot replace the read, because the barrier orders the CPU's accesses and the buffer sits beyond the CPU.
 
@@ -356,5 +356,5 @@ For any register write that must take effect before the next step, find the read
 
 ---
 
-*Previous: [Article I-08: Interrupt controllers in depth]({filename}../2026-11-04_SoC_Intermediate_08_Interrupt_Controllers/2026-11-04_SoC_Intermediate_08_Interrupt_Controllers.md)*
+*Previous: [Article I-08: Interrupt controllers in depth]({filename}../2026-11-20_SoC_Intermediate_08_Interrupt_Controllers/2026-11-20_SoC_Intermediate_08_Interrupt_Controllers.md)*
 *Next: Intermediate Article 10, SoC power management techniques*

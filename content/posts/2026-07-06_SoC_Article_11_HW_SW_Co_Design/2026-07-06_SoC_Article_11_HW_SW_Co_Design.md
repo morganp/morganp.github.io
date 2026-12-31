@@ -251,10 +251,10 @@ We have now traversed the entire SoC landscape:
 4. [Article 04: Processor cores]({filename}../2026-03-27_SoC_Article_04_Processor_Cores/2026-03-27_SoC_Article_04_Processor_Cores.md): CPU, DSP, GPU, NPU, big.LITTLE
 5. [Article 05: Memory architecture]({filename}../2026-04-04_SoC_Article_05_Memory_Architecture/2026-04-04_SoC_Article_05_Memory_Architecture.md): cache hierarchy, DRAM, MMU
 6. [Article 06: Interconnects and bus protocols]({filename}../2026-04-09_SoC_Article_06_Interconnects_and_Bus_Protocols/2026-04-09_SoC_Article_06_Interconnects_and_Bus_Protocols.md): AXI, AHB, APB, crossbar, NoC
-7. [Article 07: Clocking, reset, and power domains]({filename}../2026-04-11_SoC_Article_07_Clocking_Reset_and_Power_Domains/2026-04-11_SoC_Article_07_Clocking_Reset_and_Power_Domains.md): PLL, CDC, DVFS, power gating
-8. [Article 08: Peripherals and I/O]({filename}../2026-04-18_SoC_Article_08_Peripherals_and_IO/2026-04-18_SoC_Article_08_Peripherals_and_IO.md): UART, SPI, I2C, USB, DMA, IRQ
-9. [Article 09: HDL and RTL design]({filename}../2026-04-18_SoC_Article_09_HDL_RTL_Design/2026-04-18_SoC_Article_09_HDL_RTL_Design.md): SystemVerilog, FSM, simulation
-10. [Article 10: The SoC design flow]({filename}../2026-04-24_SoC_Article_10_Design_Flow/2026-04-24_SoC_Article_10_Design_Flow.md): spec to RTL to synthesis to P&R to tape-out
+7. [Article 07: Clocking, reset, and power domains]({filename}../2026-04-18_SoC_Article_07_Clocking_Reset_and_Power_Domains/2026-04-18_SoC_Article_07_Clocking_Reset_and_Power_Domains.md): PLL, CDC, DVFS, power gating
+8. [Article 08: Peripherals and I/O]({filename}../2026-04-24_SoC_Article_08_Peripherals_and_IO/2026-04-24_SoC_Article_08_Peripherals_and_IO.md): UART, SPI, I2C, USB, DMA, IRQ
+9. [Article 09: HDL and RTL design]({filename}../2026-05-01_SoC_Article_09_HDL_RTL_Design/2026-05-01_SoC_Article_09_HDL_RTL_Design.md): SystemVerilog, FSM, simulation
+10. [Article 10: The SoC design flow]({filename}../2026-06-03_SoC_Article_10_Design_Flow/2026-06-03_SoC_Article_10_Design_Flow.md): spec to RTL to synthesis to P&R to tape-out
 
 ---
 
@@ -296,4 +296,4 @@ HW/SW co-design recognises that hardware and software are two facets of the same
 
 ---
 
-*Previous: [Article 10: The SoC design flow]({filename}../2026-04-24_SoC_Article_10_Design_Flow/2026-04-24_SoC_Article_10_Design_Flow.md)*
+*Previous: [Article 10: The SoC design flow]({filename}../2026-06-03_SoC_Article_10_Design_Flow/2026-06-03_SoC_Article_10_Design_Flow.md)*

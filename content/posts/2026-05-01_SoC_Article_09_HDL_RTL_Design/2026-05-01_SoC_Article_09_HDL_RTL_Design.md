@@ -478,4 +478,4 @@ Hardware description languages (HDLs) are the foundation of SoC design. SystemVe
 
 ---
 
-*Previous: [Article 08 -- Peripherals and I/O]({filename}../2026-04-18_SoC_Article_08_Peripherals_and_IO/2026-04-18_SoC_Article_08_Peripherals_and_IO.md)* | *Next: [Article 10 -- The SoC Design Flow]({filename}../2026-04-24_SoC_Article_10_Design_Flow/2026-04-24_SoC_Article_10_Design_Flow.md)*
+*Previous: [Article 08 -- Peripherals and I/O]({filename}../2026-04-24_SoC_Article_08_Peripherals_and_IO/2026-04-24_SoC_Article_08_Peripherals_and_IO.md)* | *Next: [Article 10 -- The SoC Design Flow]({filename}../2026-06-03_SoC_Article_10_Design_Flow/2026-06-03_SoC_Article_10_Design_Flow.md)*

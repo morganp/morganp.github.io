@@ -96,7 +96,7 @@ capture edge + useful skew - uncertainty
 Both terms above assume the launch and capture flip-flops see the same clock
 edge at the same moment, which is what a balanced clock tree is built to
 deliver. [Article 07 covers clock tree
-synthesis]({filename}../2026-04-11_SoC_Article_07_Clocking_Reset_and_Power_Domains/2026-04-11_SoC_Article_07_Clocking_Reset_and_Power_Domains.md)
+synthesis]({filename}../2026-04-18_SoC_Article_07_Clocking_Reset_and_Power_Domains/2026-04-18_SoC_Article_07_Clocking_Reset_and_Power_Domains.md)
 and the H-tree that equalises the paths. Real trees land within tens of
 picoseconds rather than at zero, and useful skew unbalances them deliberately,
 which is where the skew term earns its place.
