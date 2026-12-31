@@ -228,6 +228,56 @@
 <p>With the pins in their original order, the same setting also restores the direction. The count stays at 15.</p>
 <p>That a constraint can lower the count seems wrong, but ELK does not search every possible drawing. Each step works from the result of the step before it, so a better choice in step 1 gives step 3 an easier problem.</p>
 <p>Direction is only one part of a readable drawing. In the <a href="https://ialab.it.monash.edu/~dwyer/papers/hola2015.pdf">HOLA study</a> of general network diagrams, people disliked both crossings and bends. They also valued symmetry and compactness, and many of their best-ranked drawings kept unnecessary bends. A crossing count is a useful measurement and an incomplete goal.</p>
+<h2>Straighter wires with sliding pins</h2>
+<p>Crossings are not the only clutter. The 3-crossing drawing still has 48 right angles, counting each place where a wire turns or splits. Most of the input and output wires make two turns to reach a pin that is slightly too high or too low.</p>
+<p>These corners come from step 4. A block moves as one piece, so a block with 12 pins on one side can line up only a few of them. ELK can also slide each pin along its side of the block. It needs two settings, the first on the whole graph:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">&quot;elk.layered.nodePlacement.strategy&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;NETWORK_SIMPLEX&quot;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+
+<p>The second goes on each block, next to its port constraint:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;elk.portConstraints&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;FIXED_SIDE&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;elk.layered.nodePlacement.networkSimplex.nodeFlexibility&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PORT_POSITION&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>NETWORK_SIMPLEX</code> is another method for step 4, which searches for heights that keep the wires short and straight. <code>PORT_POSITION</code> lets the pins take part in that search. With <code>FIXED_POS</code> it has no effect, because the pins may not move.</p>
+<p><a href="./images/Engineering/AutoSchematics/06-sliding-pins-26-right-angles-HQ.png"><img alt="ELK drawing with the bridge on the left and the UART on the right. Most input and output wires run straight across to pins that are unevenly spaced along the bridge" src="./images/Engineering/AutoSchematics/06-sliding-pins-26-right-angles-900w.png"></a></p>
+<p><em>The same block with sliding pins: 3 crossings and 26 right angles.</em></p>
+<table>
+<thead>
+<tr>
+<th>Measure, the small block</th>
+<th>Basic layout</th>
+<th>ELK, request priority</th>
+<th>ELK, request priority and sliding pins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crossings</td>
+<td>50</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Right angles</td>
+<td>70</td>
+<td>48</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Wire length</td>
+<td>5,746</td>
+<td>4,473</td>
+<td>3,134</td>
+</tr>
+</tbody>
+</table>
+<p>The pins are no longer evenly spaced, and some land on the corner of a block. Draw each outline slightly taller than the block in ELK, to leave room for the pin names.</p>
+<p>One combination fails. Nine of the 18 schematics contain a block with a wire from its own output back to its own input. With <code>FIXED_SIDE</code> and sliding pins, elkjs and elk-rs both crashed on all nine.</p>
+<p>For those schematics, use <code>FIXED_ORDER</code>, which keeps the pin order but still lets the pins slide. ELK then finishes, but it draws the ends of each looping wire at the old pin height, which leaves a slanted line. To repair it, move the bend next to the pin to the height of the pin.</p>
+<p>With <code>FIXED_ORDER</code> and this repair, 14 of the 18 schematics had fewer right angles than with <code>FIXED_POS</code>, and the total wire length fell by 27%. The two processor cores had more right angles, so compare both drawings before you use sliding pins on a large design.</p>
 <h2>Choosing a version of ELK</h2>
 <p>ELK is written in Java. <a href="https://github.com/kieler/elkjs">elkjs</a> is the JavaScript version, and <a href="https://github.com/openedges/elk-rs">elk-rs</a> is an independent port to Rust. I timed the last two on the same 18 schematics.</p>
 <table>
@@ -258,7 +308,7 @@
 <li><strong>For a netlist from Yosys, the open source synthesis tool:</strong> use <a href="https://github.com/nturley/netlistsvg">netlistsvg</a>, which draws an SVG schematic and uses elkjs for the layout.</li>
 <li><strong>In a Rust program, or for large schematics:</strong> try elk-rs.</li>
 </ul>
-<p>Start with two decisions: whether the pins may move, and which wires must read from left to right. Then draw the result and follow one wire through it.</p>
+<p>Start with three decisions: whether the pins may change order, whether they may slide, and which wires must read from left to right. Then draw the result and follow one wire through it.</p>
       </div>
     </article>
   </main>
