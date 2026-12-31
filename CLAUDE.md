@@ -14,6 +14,7 @@ Renderer versions and the diagram cache policy live in `AGENTS.md`.
 - no commentary about the artwork either. Never narrate how a figure was made or claim it was made correctly (`coloured accurately`, `drawn to scale`). Say only what helps the reader use it. This is working notes leaking into the draft.
 - After creating a new draft post, suggest the user preview it with `make devserver` and visit `http://localhost:8000/drafts/<slug>.html`.
 - When moving an article from draft to published, ask the user if the Date metadata should be updated to today's date before publishing.
+- When a post's Date changes at publication, rename its file and folder with `git mv` so the `YYYY-MM-DD` prefix matches, and update any `{filename}` links to the old name. Keep the Slug unchanged.
 - do not use tabs in post, spaces only.
 
 ## Writing a Post
