@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="generator" content="Pelican" />
+  <script src="/kit/theme.js"></script>
+  <title>Untangling auto-drawn schematics</title>
+  <link rel="stylesheet" href="./theme/css/pygment.css" />
+<link rel="stylesheet" href="/static/custom.css" />  <link rel="stylesheet" href="/kit/tokens.css" />
+  <link rel="stylesheet" href="/kit/site.css" />
+  <link href="https://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate" title="Lizard-Spock Atom Feed" />
+  <meta name="google-adsense-account" content="ca-pub-3722123143991195">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722123143991195"
+       crossorigin="anonymous"></script>
+
+<meta name="description" content="How software places blocks and routes wires in a Simulink-style schematic, and how to tell ELK, the Eclipse Layout Kernel, which parts it may move." /></head>
+<body>
+  <header>
+    <nav class="kit-bar">
+      <a class="brand" href="/">Lizard-Spock</a>
+      <a href="/" aria-current="page">Articles</a>
+      <a href="/deep-dives/" class="two">Deep Dive<br>Series</a>
+      <a href="/tools/">Tools</a>
+      <a href="/pages/about.html">About</a>
+      <button class="theme-toggle" type="button" data-theme-toggle></button>
+    </nav>
+  </header>
+  <main>
+    <article>
+      <header>
+        <h1 class="entry-title"><a href="./untangling-auto-drawn-schematics.html" rel="bookmark">Untangling auto-drawn schematics</a></h1>
+      </header>
+<footer class="post-info">
+        <abbr class="published" title="2026-12-31T00:00:00+00:00">
+                Published: Thu 31 December 2026
+        </abbr>
+
+                <address class="vcard author">
+                        By                                 <a class="url fn" href="./author/morganp.html">morganp</a>
+                </address>
+        <p>In <a href="./category/engineering.html">Engineering</a>.</p>
+<p>tags: <a href="./tag/schematics.html">Schematics</a> <a href="./tag/graph-layout.html">Graph Layout</a> <a href="./tag/elk.html">ELK</a> <a href="./tag/elkjs.html">elkjs</a> <a href="./tag/rust.html">Rust</a> <a href="./tag/algorithms.html">Algorithms</a> <a href="./tag/hardware.html">Hardware</a> </p>        
+</footer><!-- /.post-info -->      <div class="entry-content">
+        <p>I tried to follow one wire through a small schematic and lost it. The drawing had two blocks, 15 input and output tags, and 50 places where one wire crossed another.</p>
+<p><a href="./images/Engineering/AutoSchematics/01-basic-layout-50-crossings-HQ.png"><img alt="Schematic with a bridge block on the left and a UART block on the right. Wires between them loop around the blocks and cross each other many times" src="./images/Engineering/AutoSchematics/01-basic-layout-50-crossings-900w.png"></a></p>
+<p><em>The small block from a basic layered layout: 50 crossings.</em></p>
+<p>Nobody placed those blocks by hand. This is a Simulink-style schematic generated from a design: blocks with named pins, joined by wires that turn at right angles. A program chose every position, using one simple rule for each step of the drawing.</p>
+<p>This post explains how such a program works, and how ELK (Eclipse Layout Kernel), a well-known open source layout library, reduces the 50 crossings to 3. It is for engineers who have never thought about graph drawing. In that field, a graph is a set of blocks (nodes) joined by wires (edges).</p>
+<h2>Five steps to a layered drawing</h2>
+<p>Most tools for this kind of drawing use the layered method, often named after Kozo Sugiyama, who <a href="https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html">introduced it with Tagawa and Toda in 1981</a>. It splits one hard problem into five smaller ones.</p>
+<ol>
+<li>
+<p><strong>Break the loops.</strong> If A feeds B and B feeds A, neither can come first. The engine temporarily reverses a few wires until no loop remains.</p>
+<p><a href="./images/Engineering/AutoSchematics/02a-break-the-loops-HQ.png"><img alt="Three blocks in a loop, A to B to C and back to A. In the second drawing the wire between C and A points the other way" src="./images/Engineering/AutoSchematics/02a-break-the-loops-900w.png"></a></p>
+<p><em>The dashed wire is reversed while the engine works. It gets its true direction back at the end.</em></p>
+</li>
+<li>
+<p><strong>Assign the columns.</strong> Each block goes in a column to the right of the blocks that feed it.</p>
+<p><a href="./images/Engineering/AutoSchematics/02b-assign-the-columns-HQ.png"><img alt="Four blocks with wires running left and up, then the same blocks in three columns with every wire running to the right" src="./images/Engineering/AutoSchematics/02b-assign-the-columns-900w.png"></a></p>
+<p><em>A feeds B and C, and both feed D, so the blocks need three columns.</em></p>
+</li>
+<li>
+<p><strong>Order each column.</strong> The engine moves blocks up and down within their columns to reduce crossings.</p>
+<p><a href="./images/Engineering/AutoSchematics/02c-order-the-blocks-HQ.png"><img alt="Two drawings of the same six blocks in two columns. The first order gives three crossings, and the second order gives none" src="./images/Engineering/AutoSchematics/02c-order-the-blocks-900w.png"></a></p>
+<p><em>The same blocks and wires, with a different order in each column.</em></p>
+</li>
+<li>
+<p><strong>Set the heights.</strong> Blocks keep their order but shift vertically, so that more wires run straight.</p>
+<p><a href="./images/Engineering/AutoSchematics/02d-set-the-heights-HQ.png"><img alt="Five blocks in two columns. Moving D and E down makes both of their wires horizontal" src="./images/Engineering/AutoSchematics/02d-set-the-heights-900w.png"></a></p>
+<p><em>D and E move down to line up with B and C. The order in each column does not change.</em></p>
+</li>
+<li>
+<p><strong>Route the wires.</strong> Each wire receives its horizontal and vertical pieces in the gaps between the columns.</p>
+<p><a href="./images/Engineering/AutoSchematics/02e-route-the-wires-HQ.png"><img alt="Blocks joined by sloping lines, then the same blocks joined by horizontal and vertical lines in the gap between the columns" src="./images/Engineering/AutoSchematics/02e-route-the-wires-900w.png"></a></p>
+<p><em>The dot marks a real connection, where one wire from A splits to reach C and D.</em></p>
+</li>
+</ol>
+<p>Step 3 removes most of the tangle. A common method gives each block the average position of its neighbours in the previous column, then sorts the column by that number. The engine sweeps left to right, then right to left, and repeats while the count falls. Different starting orders give different results, so a patient engine tries several and keeps the best.</p>
+<h2>Why schematics are harder than flow charts</h2>
+<p>A wire in a flow chart can touch a box anywhere. A wire in a schematic must end at a particular pin, and three problems follow.</p>
+<ul>
+<li><strong>Pins have a side and an order.</strong> Two blocks in perfect positions still produce crossings if their pins are listed in opposite orders.</li>
+<li><strong>One wire goes to many places.</strong> A clock or a reset can reach every block in the drawing.</li>
+<li><strong>Feedback is normal.</strong> A request goes out and a response returns, so some wires must travel backwards.</li>
+</ul>
+<p>ELK handles the first problem with port constraints, where a port is a pin. Each block has a setting that states how much freedom the engine has. These are the four most useful values.</p>
+<table>
+<thead>
+<tr>
+<th><code>elk.portConstraints</code></th>
+<th>What ELK may change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIXED_POS</code></td>
+<td>Nothing, each pin keeps its exact position</td>
+</tr>
+<tr>
+<td><code>FIXED_ORDER</code></td>
+<td>The spacing of the pins, but not their order</td>
+</tr>
+<tr>
+<td><code>FIXED_SIDE</code></td>
+<td>The order of the pins, but not their side</td>
+</tr>
+<tr>
+<td><code>FREE</code></td>
+<td>The side and the order</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://rtsys.informatik.uni-kiel.de/~biblio/downloads/papers/jvlc13.pdf">paper behind this feature</a> comes from Kiel University. Its authors wanted to draw data flow diagrams, and they name circuit diagrams as another use.</p>
+<p><a href="./images/Engineering/AutoSchematics/03-pin-order-HQ.png"><img alt="Two blocks joined by wires a, b and c. With a fixed pin order two crossings appear, and with a free pin order there are none" src="./images/Engineering/AutoSchematics/03-pin-order-900w.png"></a></p>
+<p><em>Reordering the pins of block B removes both crossings without moving either block.</em></p>
+<h2>The rules of a basic layout</h2>
+<p>The basic layout in this post follows the five steps with one plain rule for each.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Rule in the basic layout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Break the loops</td>
+<td>Follow the wires from block to block, and reverse any wire that returns to a block already on the path</td>
+</tr>
+<tr>
+<td>Assign the columns</td>
+<td>Put input tags in the first column, output tags in the last, and each block one column after the last block that feeds it</td>
+</tr>
+<tr>
+<td>Order each column</td>
+<td>Start from the order in the netlist, sort by average position for up to eight rounds, and keep the best result</td>
+</tr>
+<tr>
+<td>Set the heights</td>
+<td>Move each block towards the height that makes its wires level</td>
+</tr>
+<tr>
+<td>Route the wires</td>
+<td>Give each wire one vertical piece in each gap where it changes height</td>
+</tr>
+</tbody>
+</table>
+<p>Two limits matter most. The basic layout tries only one starting order, so it can settle on a poor one. It also never moves a pin, so any crossing caused by the pin order stays.</p>
+<h2>Measuring the difference</h2>
+<p>I gave the basic layout and ELK the same 18 schematics: test cases, demo blocks and two open source RISC-V processor cores, PicoRV32 and darkriscv. ELK ran twice. The first run used <code>FIXED_POS</code>, which kept the pins of the basic layout. The second used <code>FIXED_SIDE</code>, which let ELK reorder them.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Basic layout</th>
+<th>ELK, pins in the same order</th>
+<th>ELK, pins reordered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crossings, all 18</td>
+<td>21,454</td>
+<td>10,725</td>
+<td>7,149</td>
+</tr>
+<tr>
+<td>Schematics with fewer crossings than the basic layout</td>
+<td></td>
+<td>15 (2 equal, 1 more)</td>
+<td>16 (1 equal, 1 more)</td>
+</tr>
+<tr>
+<td>Straight wire pieces</td>
+<td>5,166</td>
+<td>3,561</td>
+<td>3,702</td>
+</tr>
+<tr>
+<td>Total wire length</td>
+<td>1,439,273</td>
+<td>1,819,215</td>
+<td>1,732,437</td>
+</tr>
+<tr>
+<td>Crossings, the small block above</td>
+<td>50</td>
+<td>15</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Crossings, PicoRV32</td>
+<td>15,399</td>
+<td>7,261</td>
+<td>4,574</td>
+</tr>
+<tr>
+<td>Crossings, darkriscv</td>
+<td>3,880</td>
+<td>2,477</td>
+<td>2,138</td>
+</tr>
+</tbody>
+</table>
+<p><em>Counts exclude clocks and resets drawn as short stubs. The small block draws both as full wires, so its counts include them. Length is in drawing units.</em></p>
+<p>ELK halved the total without moving a pin. PicoRV32 supplies 72% of the crossings in the basic layout, so the total mostly describes one design. The second row is the fairer result: with the same pin order, ELK had fewer crossings on 15 of the 18.</p>
+<p>ELK used more wire to get there, about 26% more with the same pin order.</p>
+<p>I set the <code>thoroughness</code> option to 20 instead of the default 7, which makes ELK try more starting orders. At the default, the reordered small block has 12 crossings, not 6.</p>
+<p><a href="./images/Engineering/AutoSchematics/04-elk-15-and-6-crossings-HQ.png"><img alt="Two ELK drawings of the same schematic. Both put the UART block to the left of the bridge, and long wires run from the right of the bridge back underneath to the UART" src="./images/Engineering/AutoSchematics/04-elk-15-and-6-crossings-900w.png"></a></p>
+<p><em>The small block from ELK, first with the original pin order and then with the pins reordered.</em></p>
+<p>My first version of the 6-crossing picture contained diagonal wires, which a right-angle router should never produce. The drawing script had reused a graph that the previous run had already changed. The table gave no hint of the fault, and the picture showed it immediately.</p>
+<h2>Fewer crossings can still read badly</h2>
+<p>Look at the position of <code>u_uart</code> in the ELK drawings. The bridge sends requests to that peripheral, yet ELK places it to the left of the bridge. The request leaves on the right, runs underneath, and arrives from the left. The count is lower, but the request now reads from right to left.</p>
+<p>The cause is step 1. The request and the response form a loop, so ELK must reverse one of them. Nothing in the graph says which one matters to the reader, and ELK reversed the request.</p>
+<p>ELK accepts that information too. A higher <code>priority.direction</code> on a wire asks ELK to keep it pointing in the direction of the drawing. I set it on the three request wires, <code>psel</code>, <code>penable</code> and <code>paddr</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;psel&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;sources&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;bridge.psel&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;targets&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;uart.psel&quot;</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;layoutOptions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;elk.layered.priority.direction&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;10&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><a href="./images/Engineering/AutoSchematics/05-request-direction-3-crossings-HQ.png"><img alt="ELK drawing with the bridge on the left and the UART on the right. Request wires run straight across, and response wires loop back above and below the bridge" src="./images/Engineering/AutoSchematics/05-request-direction-3-crossings-900w.png"></a></p>
+<p><em>The small block with the request wires given priority and the pins reordered: 3 crossings.</em></p>
+<p>The bridge returns to the left, the request reads from left to right, and only the response loops back. The drawing also improves by both measures. It has 3 crossings instead of 6, and about 30% less wire.</p>
+<p>With the pins in their original order, the same setting also restores the direction. The count stays at 15.</p>
+<p>That a constraint can lower the count seems wrong, but ELK does not search every possible drawing. Each step works from the result of the step before it, so a better choice in step 1 gives step 3 an easier problem.</p>
+<p>Direction is only one part of a readable drawing. In the <a href="https://ialab.it.monash.edu/~dwyer/papers/hola2015.pdf">HOLA study</a> of general network diagrams, people disliked both crossings and bends. They also valued symmetry and compactness, and many of their best-ranked drawings kept unnecessary bends. A crossing count is a useful measurement and an incomplete goal.</p>
+<h2>Choosing a version of ELK</h2>
+<p>ELK is written in Java. <a href="https://github.com/kieler/elkjs">elkjs</a> is the JavaScript version, and <a href="https://github.com/openedges/elk-rs">elk-rs</a> is an independent port to Rust. I timed the last two on the same 18 schematics.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>All 18 schematics</th>
+<th>PicoRV32 only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>elk-rs 0.12.7</td>
+<td>81 ms</td>
+<td>24 ms</td>
+</tr>
+<tr>
+<td>elkjs 0.12.2</td>
+<td>5.6 s</td>
+<td>2.2 s</td>
+</tr>
+</tbody>
+</table>
+<p><em>Median times on an Apple M1, with pins in the same order and <code>thoroughness</code> at 20. The first column adds up the 18 medians.</em></p>
+<p>Both gave the same totals for crossings, wire pieces and wire length. Treat the times as rough figures, because the computer was busy with other work. I did not time the Java version.</p>
+<ul>
+<li><strong>In a web page:</strong> use elkjs. It calculates positions only, so you draw the result yourself.</li>
+<li><strong>For a netlist from Yosys, the open source synthesis tool:</strong> use <a href="https://github.com/nturley/netlistsvg">netlistsvg</a>, which draws an SVG schematic and uses elkjs for the layout.</li>
+<li><strong>In a Rust program, or for large schematics:</strong> try elk-rs.</li>
+</ul>
+<p>Start with two decisions: whether the pins may move, and which wires must read from left to right. Then draw the result and follow one wire through it.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="site">
+<a href="https://buymeacoffee.com/lizardspock">Buy Me a Coffee</a><a href="https://lizard-spock.co.uk/feeds/all.atom.xml" type="application/atom+xml" rel="alternate">atom feed</a>  </footer>
+</body>
+</html>
